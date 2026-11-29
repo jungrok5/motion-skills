@@ -38,6 +38,15 @@ follows is the part of it that is not about that one game.
 - Motion is judged per frame at the film's rate: an angle or a speed that jumps between two frames is a snap
   (`references/MOTION-QUALITY.md` 7).
 - Big bodies in a film move; standing ones read as dead. They can notice the viewer's character (a slow glance).
+- Frames are judged at the film's own size over consecutive frames, never on a contact sheet or a single still (2026-11-29,
+  "프레임을 보면서도 이상한것들을 못찾는 이유는 뭔지 개선하고 … 새세션이나 컴팩트후에도"): a flicker, a sizzle or a block lives
+  between two frames at a pixel's size. A skill that renders film keeps a QA list of every fault found (how it showed, the
+  cause, what catches it, the fix) and, where a machine can see it, a check — machine-wilds' `frame-audit.py` (what goes and
+  comes back between frames) and `references/FILM-QA.md` are the model. A live page is looked at on its lower quality
+  tiers too, not only the one the checks happen to run on. A fault the owner has found never comes back ("그동안 나왔던
+  문제점은 다음에는 발생하지않도록").
+- Old things do not shine: paint goes matte, chips to dull metal and rusts; a new material starts worn, never mirror or chrome
+  (2026-11-29, "낡은 기계니까 광택은 잃었을것같아 페인트가 벗겨지고 녹이슬엇을거잖아").
 - What carries a character fits what it passes through (a lift through a real hatch, flush at the top); a cut has a
   reason (no shot ends on a character walking into a wall).
 
