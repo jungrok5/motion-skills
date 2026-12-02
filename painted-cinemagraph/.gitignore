@@ -1,0 +1,3 @@
+# painted-cinemagraph: renders, stills and sheets stay local; video-model references stay in ref/
+out/
+ref/

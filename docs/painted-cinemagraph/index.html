@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>painted-cinemagraph · motion-skills</title>
+<meta name="description" content="주제를 주면 눈 · 비 오는 밤에 불 켜진 작은 장소 하나를 디지털 과슈 붓 자국으로 코드가 그리고, 그 그림이 숨 쉬듯 움직이는 시네마그래프 영상을 만듭니다.">
+<meta property="og:title" content="painted-cinemagraph · motion-skills">
+<meta property="og:description" content="주제를 주면 눈 · 비 오는 밤에 불 켜진 작은 장소 하나를 디지털 과슈 붓 자국으로 코드가 그리고, 그 그림이 숨 쉬듯 움직이는 시네마그래프 영상을 만듭니다.">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/painted-cinemagraph/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/painted-cinemagraph">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / painted-cinemagraph</nav>
+  <h1>painted-cinemagraph</h1>
+  <p>주제를 주면 눈 · 비 오는 밤에 불 켜진 작은 장소 하나를 디지털 과슈 붓 자국으로 코드가 그리고, 그 그림이 숨 쉬듯 움직이는 시네마그래프 영상을 만듭니다. 차가운 밤색 위에 따뜻한 불빛 하나가 눈 · 젖은 길에 번지고, 눈 · 비가 네 겹의 깊이로 내리고, 형광등이 떨리고, 창문이 켜졌다 꺼지고, 지붕의 눈이 미끄러져 떨어집니다. 원본: <a href="https://www.threads.com/share/BAPqVJKupq">@jwo9500_illust의 Threads 게시물</a>(눈보라 속 아파트 단지 앞 작은 매점을 그린 그림을 움직이게 한 영상)을 보고 만들었습니다.</p>
+  <ul class="tags"><li>디지털 과슈 붓 자국 · 코드로 칠함</li><li>차가운 밤 · 따뜻한 불빛 하나</li><li>눈 · 비 · 꽃잎 네 겹 깊이</li><li>장소 · 빛 · 날씨 · 움직임을 주제마다 설계</li><li>1920×1080 MP4 · 끊김 없는 루프</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>불 켜진 장소 하나의 주제 (막차 정류장, 코인 빨래방, 포장마차, 책방, 등대 …)</dd>
+      <dt>브리프</dt><dd>장소와 이유, 시각과 날씨, 이끄는 불빛과 그 빛이 닿는 곳, 먼 곳에서 가까운 곳까지의 레이어, 팔레트, 순간들(예비 동작 · 마무리), 카메라, 문구</dd>
+      <dt>칠하기</dt><dd>불빛을 먼저 모은 뒤 레이어마다 평면 → 빛 → 짧은 방향 붓 자국 → 깨진 가장자리, 먼 레이어는 흐림과 안개 (수만 번의 붓질)</dd>
+      <dt>움직임</dt><dd>네 겹의 눈 · 비, 불빛의 숨과 떨림, 창문, 김, 빗방울 고리, 지붕 눈 미끄러짐, 지나가는 차 불빛, 주제만의 <code>live</code> 부분, 이징된 느린 카메라</dd>
+      <dt>검사 · 출력</dt><dd>check.mjs(결정성 · 붓 자국 · 깊이 · 밤과 불빛 · 살아 있되 잔잔함 · 시차 · 카메라 이징 · 루프 이음매 · 문구 · 주제별 설계)와 스틸 검토, 라이브 HTML 페이지와 무음 MP4</dd>
+    </dl>
+    <pre><code>node painted-cinemagraph/scripts/new-film.mjs my-film --title "제목"
+node painted-cinemagraph/scripts/check.mjs my-film
+node painted-cinemagraph/scripts/render.mjs my-film --shots
+node painted-cinemagraph/scripts/render.mjs my-film   # → out/my-film.mp4</code></pre>
+    <p class="mute">요구 사항: Node + Playwright Chromium (Canvas 2D, GPU 필요 없음), ffmpeg. 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/SKILL.md">SKILL.md</a>에 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:16/9;--demo-bg:#0b0f1e">
+    <iframe data-src="demo/starter/?scale=.5" title="painted-cinemagraph 예제 실시간 재생" allow="fullscreen" allowfullscreen></iframe>
+    <noscript><a href="demo/starter/">데모 열기</a></noscript>
+    <div class="bar"><span data-cap-target>스타터 「Last Bus」 · 눈 · 14초</span>
+      <span class="btns" role="group" aria-label="데모 예제">
+        <button class="btn" type="button" data-src="demo/starter/?scale=.5" data-cap="스타터 「Last Bus」 · 눈 · 14초" aria-pressed="true">Last Bus</button>
+        <button class="btn" type="button" data-src="demo/spin-cycle/?scale=.5" data-cap="예제 「Spin Cycle」 · 비 · 15초">Spin Cycle</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">스타터와 예제의 순간입니다. 카드를 누르면 라이브 페이지가 그 순간에 멈춘 채 열립니다(클릭 · 스페이스로 재생).</p>
+  <div id="gallery">
+    <div class="group">
+      <h3>Spin Cycle <small>새 주제로 만든 예제 · 비 · 15초</small></h3>
+      <p>원본에 없는 주제와 날씨입니다. 비 오는 밤, 녹색 타일 2층 건물 1층의 24시간 코인 빨래방. 키트 없이 붓으로 직접 그린 건물과 세탁기, 네온 간판, 줄무늬 차양, 젖은 길에 거꾸로 비친 불빛. 세탁기 네 대의 빨래는 <code>live</code>로 저마다 다른 속도로 돌고 한 대는 비어 있습니다.</p>
+      <div class="grid">
+        <a class="tile" href="demo/spin-cycle/?t=2.7" target="_blank" rel="noopener">
+          <img src="samples/spin-cycle-2-7.jpg" alt="비 오는 밤 녹색 타일 건물 1층의 코인 빨래방, 분홍 네온 간판 COIN LAUNDRY 24가 깜빡이는 순간, 젖은 길에 비친 불빛" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">순간 · 3초</span><b>네온이 떨림</b><span class="how">간판의 네온이 몇 프레임 깜빡였다가 다시 버팀</span></div></a>
+        <a class="tile" href="demo/spin-cycle/?t=9.2" target="_blank" rel="noopener">
+          <img src="samples/spin-cycle-9-2.jpg" alt="빨래방 앞 젖은 길 위로 버스 불빛이 왼쪽에서 오른쪽으로 지나가는 모습, 세탁기 안에서 도는 색색의 빨래" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">순간 · 9초</span><b>버스가 지나감</b><span class="how">젖은 길 위를 지나는 불빛, 기울어지는 빗줄기</span></div></a>
+        <a class="tile" href="demo/spin-cycle/?t=14.6" target="_blank" rel="noopener">
+          <img src="samples/spin-cycle-14-6.jpg" alt="빨래방 전경 아래에 「OPEN 24 HOURS · RAIN」「Spin Cycle」 제목과 한 줄 설명" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">끝 · 15초</span><b>Spin Cycle</b><span class="how">천천히 물러나는 카메라, 제목과 설명</span></div></a>
+      </div>
+    </div>
+    <div class="group">
+      <h3>Last Bus <small>스타터 · 눈 · 14초</small></h3>
+      <p>원본의 느낌에 가장 가까운 스타터입니다. 아파트 단지 앞 눈 내리는 밤의 버스 정류장, 광고판의 복숭앗빛이 정류장 앞 눈에 번지고, 자판기 두 대가 웅웅거립니다.</p>
+      <div class="grid">
+        <a class="tile" href="demo/starter/?t=1" target="_blank" rel="noopener">
+          <img src="samples/starter-1.jpg" alt="눈 내리는 밤 파란 아파트들 앞의 버스 정류장, 빛나는 광고판과 분홍 · 하늘색 자판기, 앞 눈에 번진 복숭앗빛" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 1초</span><b>정류장의 불빛</b><span class="how">차가운 밤색 위 따뜻한 불빛 하나와 네 겹의 눈</span></div></a>
+        <a class="tile" href="demo/starter/?t=3" target="_blank" rel="noopener">
+          <img src="samples/starter-3.jpg" alt="정류장 광고판의 형광등이 떨려 어두워진 순간" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">순간 · 3초</span><b>형광등이 떨림</b><span class="how">광고판이 몇 프레임 떨리다 다시 켜짐</span></div></a>
+        <a class="tile" href="demo/starter/?t=5.8" target="_blank" rel="noopener">
+          <img src="samples/starter-5-8.jpg" alt="정류장 앞 눈길 위로 차 불빛이 오른쪽에서 왼쪽으로 지나가는 모습" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">순간 · 6초</span><b>차 불빛</b><span class="how">눈 위를 가로지르는 불빛, 천천히 들어가는 카메라</span></div></a>
+        <a class="tile" href="demo/starter/?t=8.6" target="_blank" rel="noopener">
+          <img src="samples/starter-8-6.jpg" alt="정류장 지붕 끝의 눈덩이가 떨리며 미끄러지기 직전" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">순간 · 9초</span><b>지붕의 눈</b><span class="how">떨린 뒤 세 조각으로 떨어져 바닥에서 흩어짐</span></div></a>
+        <a class="tile" href="demo/starter/?t=13.6" target="_blank" rel="noopener">
+          <img src="samples/starter-13-6.jpg" alt="정류장 전경 아래에 「SNOWFALL · 11:48 PM」「Last Bus」 제목과 한 줄 설명" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">끝 · 14초</span><b>Last Bus</b><span class="how">제목과 설명이 어두운 막 위에 떠오름</span></div></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">이 레포에서 만든 스킬입니다. 원본 게시물의 그림에서 붓의 말투 · 팔레트 · 빛 · 날씨의 느낌을 읽고, 그 그림 · 구도는 가져오지 않고 생성 영상도 쓰지 않은 채 붓, 빛, 날씨, 움직임을 모두 코드로 처음부터 만들었습니다.</p>
+  <div class="works">
+    <a class="work" href="demo/spin-cycle/" target="_blank" rel="noopener"><b>「Spin Cycle」</b><span>비 · 코인 빨래방 · 15초</span><span class="url">painted-cinemagraph/examples/spin-cycle</span></a>
+    <a class="work" href="demo/starter/" target="_blank" rel="noopener"><b>「Last Bus」</b><span>스타터 · 눈 · 버스 정류장 · 14초</span><span class="url">painted-cinemagraph/starter</span></a>
+    <a class="work" href="https://www.threads.com/share/BAPqVJKupq"><b>원본 · @jwo9500_illust의 Threads 게시물</b><span>눈보라 속 아파트 단지 앞 작은 매점 그림을 움직이게 한 영상</span><span class="url">threads.com/share/BAPqVJKupq</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/SKILL.md">SKILL.md</a> <span>워크플로</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/painted-cinemagraph">폴더</a> <span>lib · scripts · references · starter · examples</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/references/BRIEF.md">references/BRIEF.md</a> <span>브리프 틀과 스틸 검토</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/references/LOOK.md">references/LOOK.md</a> <span>붓 · 빛 · 레이어 · 키트 · 직접 그리기</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/references/LIFE.md">references/LIFE.md</a> <span>날씨 · 불빛 · 창문 · 순간 · live · 카메라 · 루프</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/references/SOURCE.md">references/SOURCE.md</a> <span>원본에서 가져온 것과 가져오지 않은 것</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/painted-cinemagraph/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 모든 그림은 이 스킬의 코드로 렌더링 · 글꼴 SIL OFL 1.1
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

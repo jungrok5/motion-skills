@@ -3980,6 +3980,46 @@
      "url": "https://www.threads.com/share/BAJMYuMY94"
     }
    ]
+  },
+  {
+   "id": "painted-cinemagraph",
+   "name": "painted-cinemagraph",
+   "tagline": "주제를 주면 눈 · 비 오는 밤에 불 켜진 작은 장소 하나를 디지털 과슈 붓 자국으로 코드가 그리고, 그 그림이 숨 쉬듯 움직이는 시네마그래프 영상을 만듭니다. 차가운 밤색 위 따뜻한 불빛 하나가 눈과 젖은 길에 번지고, 눈 · 비 · 꽃잎이 네 겹의 깊이로 내리고, 형광등이 떨리고, 창문이 켜졌다 꺼지고, 지붕의 눈이 떨리다 미끄러지고, 차 불빛이 지나가고, 카메라가 천천히 다가갑니다. 장소 · 빛 · 날씨 · 레이어 · 움직임 · 문구는 주제마다 새로 설계하고, 검사 스크립트가 결정성, 붓 자국의 양, 깊이, 밤과 불빛, 살아 있되 잔잔한 움직임, 시차, 카메라 이징, 루프 이음매, 문구를 숫자로 확인합니다.",
+   "poster": "painted-cinemagraph/poster.jpg",
+   "posterAlt": "painted-cinemagraph의 네 순간: 눈 내리는 밤 파란 아파트들 앞 버스 정류장의 빛나는 광고판과 분홍 · 하늘색 자판기, 비 오는 밤 녹색 타일 건물 1층의 코인 빨래방과 분홍 네온 간판, 정류장 앞 눈 위에 번진 복숭앗빛, 젖은 길에 거꾸로 비친 빨래방의 불빛",
+   "tags": [
+    "디지털 과슈 붓 자국 · 코드로 칠함",
+    "차가운 밤 · 따뜻한 불빛 하나",
+    "눈 · 비 · 꽃잎 네 겹 깊이",
+    "장소 · 빛 · 날씨 · 움직임을 주제마다 설계",
+    "1920×1080 MP4 · 끊김 없는 루프"
+   ],
+   "stats": [
+    "예제 「Spin Cycle」 · 비 · 코인 빨래방 · 15초",
+    "스타터 「Last Bus」 · 눈 · 버스 정류장 · 14초"
+   ],
+   "page": "painted-cinemagraph/",
+   "source": "painted-cinemagraph/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "painted-cinemagraph/examples/spin-cycle/"
+   },
+   "workedExample": [
+    {
+     "title": "「Spin Cycle」 · 비 · 24시간 코인 빨래방 · 도는 세탁기와 네온 · 15초",
+     "url": "https://jungrok5.github.io/motion-skills/painted-cinemagraph/demo/spin-cycle/"
+    },
+    {
+     "title": "「Last Bus」 · 스타터 · 눈 · 아파트 단지 앞 버스 정류장 · 14초",
+     "url": "https://jungrok5.github.io/motion-skills/painted-cinemagraph/demo/starter/"
+    }
+   ],
+   "sources": [
+    {
+     "title": "@jwo9500_illust의 Threads 게시물: 중3부터 그림을 그려 온 작가가 AI 앞에서도 계속 그리는 방법을 찾는다는 글과, 눈보라 속 아파트 단지 앞 작은 매점을 그린 그림을 움직이게 한 영상",
+     "url": "https://www.threads.com/share/BAPqVJKupq"
+    }
+   ]
   }
  ]
 }
