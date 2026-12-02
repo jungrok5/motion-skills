@@ -11,10 +11,10 @@ const DEPTHS = ['far', 'mid', 'near', 'bokeh'];
 // per kind and depth: count (at amount 1, 1920×1080), size px [lo, hi], fall px/s [lo, hi], sway px, parallax, alpha
 const SPEC = {
   snow: {
-    far: { n: 1300, size: [2.6, 5.5], fall: [40, 66], sway: 10, par: .45, a: [.5, .85] },
-    mid: { n: 560, size: [6, 12], fall: [80, 125], sway: 20, par: .95, a: [.75, 1] },
-    near: { n: 120, size: [14, 26], fall: [150, 210], sway: 32, par: 1.35, a: [.8, 1] },
-    bokeh: { n: 14, size: [50, 100], fall: [210, 280], sway: 40, par: 1.9, a: [.16, .3] },
+    far: { n: 2200, size: [2.6, 5], fall: [55, 85], sway: 10, par: .45, a: [.45, .8] },
+    mid: { n: 900, size: [5, 9.5], fall: [105, 150], sway: 18, par: .95, a: [.7, .95] },
+    near: { n: 210, size: [10, 18], fall: [190, 260], sway: 28, par: 1.35, a: [.8, 1] },
+    bokeh: { n: 18, size: [34, 64], fall: [260, 330], sway: 40, par: 1.9, a: [.22, .4] },
   },
   rain: {
     far: { n: 700, size: [.8, 1.2], fall: [900, 1200], sway: 0, par: .45, a: [.14, .26] },
@@ -37,7 +37,7 @@ export function makeWeather(cfg = {}, { W, H, D, loop, seed, scale = 1 }) {
   const R = rng(seed * 31 + 7), amount = cfg.amount ?? 1, sizeK = cfg.size ?? 1, U = Math.min(W, H) / 1080;
   const color = rgb(cfg.color || (kind === 'rain' ? '#c9d6f2' : kind === 'petals' ? '#f6c3cf' : '#f4f7ff'));
   // wind (px/s at mid depth) with gusts; its integral, tabulated (pure: built once from the config)
-  const base = cfg.wind ?? (kind === 'rain' ? -60 : -24), gusts = cfg.gusts || [];
+  const base = cfg.wind ?? (kind === 'rain' ? -60 : -70), gusts = cfg.gusts || [];
   const wind = t => base * (1 + gusts.reduce((s, g) => { const u = (t - g.at) / (g.dur || 2); return s + (u > 0 && u < 1 ? (g.k ?? 1.5) * Math.sin(Math.PI * u) ** 2 : 0); }, 0));
   const HZ = 120, NT = Math.ceil(D * HZ) + 2, Wc = new Float32Array(NT + 1);
   for (let i = 1; i <= NT; i++) Wc[i] = Wc[i - 1] + wind((i - .5) / HZ) / HZ;
@@ -58,8 +58,16 @@ export function makeWeather(cfg = {}, { W, H, D, loop, seed, scale = 1 }) {
     const g = x.createLinearGradient(-20, 0, 20, 0); g.addColorStop(0, css(c1)); g.addColorStop(.5, css(c0)); g.addColorStop(1, css(c1)); x.fillStyle = g;
     x.beginPath(); x.moveTo(-22, 0); x.bezierCurveTo(-12, -15, 12, -14, 22, -2); x.lineTo(16, 2); x.bezierCurveTo(10, 12, -12, 13, -22, 0); x.fill();
   });
+  // a snow chip: an irregular flat dab of paint (5–7 corners), white or a pale tint, a hair soft at the edge
+  const tints = cfg.tints || [color, color, color, mix(color, '#c9c4ee', .55), mix(color, '#b9cdf2', .5), mix(color, '#e8d2ec', .45), '#aab2df', '#9ea8d8'];   /* a few cool-grey chips read against white */
+  const chip = (soft, c) => mk(64, x => {
+    x.filter = `blur(${soft}px)`; x.fillStyle = css(c); x.beginPath(); const n = 5 + Math.floor(R() * 3), a0 = R() * 6.283;
+    for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283 + (R() - .5) * .5, rr = 15 + R() * 13; x.lineTo(32 + Math.cos(a) * rr * 1.25, 32 + Math.sin(a) * rr * .8); }
+    x.closePath(); x.fill();
+    x.globalAlpha = .35; x.fillStyle = css(mix(c, '#8f97cc', .35)); x.beginPath(); x.ellipse(36, 37, 10 + R() * 6, 5 + R() * 4, R() * 3, 0, 6.283); x.fill();
+  });
   if (kind === 'snow') {
-    for (let i = 0; i < 6; i++) { sprites.far.push(blob(1.6, 2)); sprites.mid.push(blob(1.2, 3 + (i % 3))); sprites.near.push(blob(1.8, 3 + (i % 3))); }
+    for (let i = 0; i < 12; i++) { const c = tints[i % tints.length]; sprites.far.push(chip(.5, c)); sprites.mid.push(chip(.3, c)); sprites.near.push(chip(.4, c)); }
     for (let i = 0; i < 3; i++) sprites.bokeh.push(blob(5, 3));
   } else if (kind === 'petals') {
     for (let i = 0; i < 5; i++) { const s = petal(.1 + i * .08); sprites.far.push(s); sprites.mid.push(s); sprites.near.push(s); }
@@ -67,6 +75,11 @@ export function makeWeather(cfg = {}, { W, H, D, loop, seed, scale = 1 }) {
   } else if (kind === 'rain') {
     for (let i = 0; i < 3; i++) sprites.bokeh.push(mk(64, x => { const g = x.createRadialGradient(28, 26, 2, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.55, css(color, .25)); g.addColorStop(.85, css(color, .6)); g.addColorStop(1, css(color, 0)); x.fillStyle = g; x.beginPath(); x.ellipse(32, 32, 24 - i * 2, 28, 0, 0, 6.283); x.fill(); }));
   }
+
+  // a warm twin of every sprite: flakes passing in front of a light take its colour
+  const warmOf = cv => { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const x = c2.getContext('2d');
+    x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = css(cfg.lit || '#ffd3b8'); x.fillRect(0, 0, c2.width, c2.height); return c2; };
+  const warm = {}; for (const d of DEPTHS) warm[d] = sprites[d].map(warmOf);
 
   // particles
   const P = {}, margin = 90 * U, spanX = W + margin * 2, spanY = H + margin * 2;
@@ -76,8 +89,9 @@ export function makeWeather(cfg = {}, { W, H, D, loop, seed, scale = 1 }) {
     for (let i = 0; i < n; i++) {
       const f = { d, i, x0: R() * spanX, y0: R() * spanY, size: (s.size[0] + R() * (s.size[1] - s.size[0])) * sizeK * U, a: s.a[0] + R() * (s.a[1] - s.a[0]),
         vy: (s.fall[0] + R() * (s.fall[1] - s.fall[0])) * U * (cfg.speed ?? 1), sway: s.sway * (.4 + R() * .6) * U, hz: .15 + R() * .35, ph: R() * 6.283,
-        spr: Math.floor(R() * 8), spin: (R() - .5) * 3, tilt: R() * 6.283, par: s.par, wk: s.par * (.8 + R() * .4) };
-      if (loop) { f.vy += wraps(f.vy * D, spanY) / D; f.hz = Math.max(1, Math.round(f.hz * D)) / D; f.spin = Math.round(f.spin * D / 6.283) * 6.283 / D; }
+        spr: Math.floor(R() * 12), spin: (R() - .5) * 3, tilt: R() * 6.283, par: s.par, wk: s.par * (.8 + R() * .4) };
+      f.turn = f.spin * .25;   /* a chip's slow turn */
+      if (loop) { f.vy += wraps(f.vy * D, spanY) / D; f.hz = Math.max(1, Math.round(f.hz * D)) / D; f.spin = Math.round(f.spin * D / 6.283) * 6.283 / D; f.turn = Math.round(f.turn * D / 6.283) * 6.283 / D; }
       f.xfix = loop ? wraps(f.x0 * 0 + windCum(D) * f.wk * U, spanX) : 0;
       if (kind === 'rain' && d === 'bokeh') { f.t0 = R() * D; f.life = 2.5 + R() * 3; f.vy = 0; }
       list.push(f);
@@ -97,7 +111,7 @@ export function makeWeather(cfg = {}, { W, H, D, loop, seed, scale = 1 }) {
   api.flakes = (t, d, cam) => P[d].map(f => { const [x, y, z] = pos(f, t, cam); return { x, y, s: f.size * z }; });
   api.count = d => P[d].length;
 
-  api.draw = (ctx, t, d, cam) => {
+  api.draw = (ctx, t, d, cam, lights = []) => {
     const list = P[d]; if (!list.length) return;
     if (kind === 'rain' && d !== 'bokeh') {
       // streaks: length = what the drop covers in a 1/45 s shutter, angled by the wind
@@ -122,8 +136,17 @@ export function makeWeather(cfg = {}, { W, H, D, loop, seed, scale = 1 }) {
       if (kind === 'petals' && d !== 'bokeh') {
         ctx.save(); ctx.translate(x, y); ctx.rotate(f.tilt + f.spin * t); ctx.scale(1, .35 + .65 * Math.abs(Math.sin(f.ph + t * f.hz * 9))); ctx.drawImage(spr, -s, -s, s * 2, s * 2); ctx.restore();
       } else {
-        const st = kind === 'snow' && d !== 'far' ? 1 + Math.min(.5, f.vy * z / 45 / s * .35) : 1;    // a little shutter stretch
-        ctx.drawImage(spr, x - s, y - s * st, s * 2, s * 2 * st);
+        // how much a light falls on this flake (screen distance to each light, its reach and level)
+        let lf = 0; if (kind !== 'rain' && d !== 'far') for (const L of lights) { const q = 1 - Math.hypot(x - L.x, (y - L.y) * 1.3) / L.r; if (q > 0) lf = Math.max(lf, q * q * L.lv); }
+        if (kind === 'snow' && d !== 'bokeh') {        // a chip, turned its own way, stretched a little along its path
+          const vx = wind(t) * f.wk * U, ang = Math.atan2(f.vy, vx), st = 1 + Math.min(.7, Math.hypot(vx, f.vy) * z / 30 / s * .3), rot = f.tilt + f.turn * t;
+          const ca = Math.cos(ang), sa = Math.sin(ang), cr = Math.cos(rot - ang), sr = Math.sin(rot - ang);
+          // M = T(x,y) · R(ang) · S(st, 1) · R(rot − ang)
+          const m11 = st * cr, m12 = st * sr, m21 = -sr, m22 = cr;
+          ctx.save(); ctx.transform(ca * m11 - sa * m21, sa * m11 + ca * m21, ca * m12 - sa * m22, sa * m12 + ca * m22, x, y); ctx.drawImage(spr, -s, -s, s * 2, s * 2);
+          if (lf > .02) { ctx.globalAlpha = Math.min(1, al * lf * 1.4); ctx.drawImage(warm[d][f.spr % warm[d].length], -s, -s, s * 2, s * 2); }
+          ctx.restore();
+        } else { ctx.drawImage(spr, x - s, y - s, s * 2, s * 2); if (lf > .02) { ctx.globalAlpha = Math.min(1, al * lf * 1.4); ctx.drawImage(warm[d][f.spr % warm[d].length], x - s, y - s, s * 2, s * 2); } }
       }
     }
     ctx.globalAlpha = 1;

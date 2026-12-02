@@ -10,6 +10,7 @@ import { painter, rng, hash, rgb, css, mix } from './paint.js';
 import { makeWeather } from './weather.js';
 import { keys, E, clamp, lerp, noise, stretchFromVelocity } from './principles.js';
 import * as kit from './kits.js';
+import { repaint } from './repaint.js';
 
 const Q = new URLSearchParams(location.search);
 const FONTS = { serif: '"PCSerif", Georgia, serif', sans: '"PCSans", "PCKR", system-ui, sans-serif' };
@@ -45,7 +46,10 @@ export async function film(cfg) {
     L.paint(p, kit);
     strokes += p.count();
     let out = cv;
-    if (L.blur) { out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; const y = out.getContext('2d'); y.filter = `blur(${L.blur * SC}px)`; y.drawImage(cv, 0, 0); }
+    // repaint: the clean layer becomes gouache dabs (brush sizes per layer; far layers loose, the subject finer)
+    const par = L.par ?? 1, byDepth = par < .5 ? { brushes: [26, 12], threshold: 30, spread: 35 } : par < .9 ? { brushes: [20, 9, 4.5], threshold: 26 } : par <= 1.1 ? { brushes: [12, 5.5, 2.6], threshold: 20 } : { brushes: [22, 10], threshold: 28 };
+    if (L.repaint !== false && cfg.repaint !== false) { const o = { ...byDepth, ...(typeof cfg.repaint === 'object' ? cfg.repaint : {}), ...(typeof L.repaint === 'object' ? L.repaint : {}) }; const t0 = performance.now(); out = repaint(cv, { scale: SC, seed: seed + i * 13, ...o }); strokes += out.dabs; console.debug(`repaint ${L.name}: ${out.dabs} dabs, ${Math.round(performance.now() - t0)} ms`); }
+    if (L.blur) { const b = document.createElement('canvas'); b.width = cv.width; b.height = cv.height; const y = b.getContext('2d'); y.filter = `blur(${L.blur * SC}px)`; y.drawImage(out, 0, 0); out = b; }
     layers.push({ name: L.name || 'layer' + i, par: L.par ?? 1, cv: out, strokes: p.count(), live: L.live || null });
   }
   const layerIndex = n => typeof n === 'number' ? n : layers.findIndex(l => l.name === n);
@@ -174,14 +178,18 @@ export async function film(cfg) {
   function seek(t) {
     t = clamp(t, 0, DURATION); curT = t;
     const cam = camAt(t);
+    // the lights in screen space this frame (flakes passing in front of them warm up)
+    const litFlakes = lights.filter(L => L.warmFlakes !== false).map(L => { const [x, y] = toScreen(layers[L.layer].par, cam, L.x, L.y); return { x, y, r: L.r * 2.2 * (1 + (cam.zoom - 1) * layers[L.layer].par), lv: Math.min(1, lightLevel(L, t)) * Math.min(1, L.a * 1.8) }; });
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = css(bg); c.fillRect(0, 0, canvas.width, canvas.height);
     layers.forEach((L, i) => {
       setXf(L.par, cam);
       c.drawImage(L.cv, -PX, -PY, W + 2 * PX, H + 2 * PY);
       // live windows
       reg.windows.forEach((w, k) => { if (w.layer !== i) return; const lv = winLevel(k, t); if (lv <= .001) return;
-        c.globalAlpha = lv; c.fillStyle = css(w.c); c.fillRect(w.x, w.y, w.w, w.h);
-        c.globalAlpha = lv * .35; c.fillStyle = css(mix(w.c, '#ffffff', .35)); c.fillRect(w.x + w.w * .1, w.y + w.h * .12, w.w * .5, w.h * .35);
+        // a soft lit patch (the painted windows around it are brush notes, not crisp panes)
+        c.globalAlpha = lv; c.fillStyle = css(w.c); c.filter = `blur(${Math.max(.6, Math.min(w.w, w.h) * .12) * SC}px)`;
+        if (w.q) { c.beginPath(); c.moveTo(...w.q[0]); for (const q of w.q.slice(1)) c.lineTo(...q); c.closePath(); c.fill(); } else c.fillRect(w.x, w.y, w.w, w.h);
+        c.filter = 'none'; c.globalAlpha = lv * .3; c.fillStyle = css(mix(w.c, '#ffffff', .45)); c.fillRect(w.x + w.w * .2, w.y + w.h * .2, w.w * .45, w.h * .35);
         c.globalAlpha = 1; c.globalCompositeOperation = 'screen'; const r = Math.max(w.w, w.h) * 1.5, g = c.createRadialGradient(w.x + w.w / 2, w.y + w.h / 2, 0, w.x + w.w / 2, w.y + w.h / 2, r);
         g.addColorStop(0, css(w.c, .3 * lv)); g.addColorStop(1, css(w.c, 0)); c.fillStyle = g; c.fillRect(w.x + w.w / 2 - r, w.y + w.h / 2 - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over'; });
       // the topic's own moving parts (a drum tumbling, a sign blinking): live(c, t, x) in scene pixels, pure in t
@@ -219,7 +227,7 @@ export async function film(cfg) {
         c.globalCompositeOperation = 'source-over'; }
       // weather buckets that sit after this layer
       c.setTransform(SC, 0, 0, SC, 0, 0);
-      for (const d of weather.depths) if (bucketAt[d] === i) weather.draw(c, t, d, cam);
+      for (const d of weather.depths) if (bucketAt[d] === i) weather.draw(c, t, d, cam, litFlakes);
     });
     // grade
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;

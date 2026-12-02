@@ -253,6 +253,106 @@ export function painter(ctx, { seed = 1, layer = 0, W, H, reg }) {
     gr.addColorStop(0, css(c, a * .45)); gr.addColorStop(1, css(c, a1 ?? a)); ctx.fillStyle = gr; ctx.fillRect(-W, -H, W * 3, H * 3); ctx.restore();
   };
 
+  // ── perspective (lib/persp.js): paint on a face of a box in its own (u, v) units ──
+  p.face = (face, u0, v0, u1, v1, o = {}) => p.poly(face.quad(u0, v0, u1, v1), o);
+  // a lumpy snow band lying along a screen polyline (a roof edge seen at an angle): h px thick, rising above the line
+  p.snowline = (pts, o = {}) => {
+    const h = o.h ?? 14, col = o.color || '#eef2fb', top = [], bot = [], s0 = r() * 60; let L = 0;
+    const seg = []; for (let k = 0; k < pts.length - 1; k++) { const d = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); seg.push(d); L += d; }
+    const n = Math.max(8, Math.round(L / 7));
+    const along = u => { let d = u * L, k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const t = seg[k] ? d / seg[k] : 0; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]; };
+    for (let i = 0; i <= n; i++) { const u = i / n, [x, y] = along(u), e = Math.pow(Math.sin(Math.PI * Math.min(1, Math.min(u, 1 - u) * (o.taper ?? 3) + .02)), .5), hh = h * (o.hk ? o.hk(u) : 1);
+      top.push([x, y - hh * e * (.6 + .4 * noise2(s0 + i * .33, 0))]); bot.push([x, y + (o.drip ?? hh * .25) * e * noise2(s0 + i * .8, 5)]); }
+    p.poly([...top, ...bot.reverse()], { color: col, to: o.under || mix(col, '#a3aedb', .5), brush: o.brush ?? Math.max(4, h * .4), dir: 0, spread: 10, rough: .6, jitter: { h: 4, s: .1, l: .03 }, alpha: [.3, .6], lit: o.lit });
+    return { top, bot };
+  };
+  // a grid of windows on a face (margins in u / v); lit warm or dark cool, `live` of them switch in the film; each is
+  // a quad in perspective. Returns the quads.
+  p.faceWindows = (face, o = {}) => {
+    const cols = o.cols ?? 6, rows = o.rows ?? 10, [mu0, mu1] = o.mu || [.06, .06], [mv0, mv1] = o.mv || [.05, .06], gx = o.gx ?? .42, gy = o.gy ?? .45;
+    const warm = o.warm || ['#ffd27a', '#ffb866', '#ffe2a6', '#f6a77e', '#ffc98f'], dark = rgb(o.dark || '#3d4a7c'), out = [];
+    const cw = (1 - mu0 - mu1) / cols, ch = (1 - mv0 - mv1) / rows;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      if (o.skip && r() < o.skip) continue;
+      const u0 = mu0 + (i + gx / 2) * cw, v0 = mv0 + (j + gy / 2) * ch, u1 = u0 + cw * (1 - gx), v1 = v0 + ch * (1 - gy);
+      out.push({ q: face.quad(u0, v0, u1, v1), on: r() < (o.lit ?? .3), c: rgb(pick(warm)) });
+    }
+    const live = new Set(); const nLive = Math.min(o.live ?? 0, out.length); while (live.size < nLive) live.add(Math.floor(r() * out.length));
+    out.forEach((b, k) => {
+      const isLive = live.has(k), xs = b.q.map(q => q[0]), ys = b.q.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      ctx.beginPath(); ctx.moveTo(...b.q[0]); for (const q of b.q.slice(1)) ctx.lineTo(...q); ctx.closePath();
+      if (b.on && !isLive) { ctx.fillStyle = css(mix(b.c, '#ffffff', r() * .3)); ctx.globalAlpha = rr(.85, 1); ctx.fill(); ctx.globalAlpha = 1; if (o.glow !== 0) p.glow(x + w / 2, y + h / 2, Math.max(w, h) * 1.6, b.c, .2); }
+      else { ctx.fillStyle = css(jit(dark, { h: 8, s: .12, l: .04 })); ctx.globalAlpha = rr(.7, .95); ctx.fill(); ctx.globalAlpha = 1; }
+      if (isLive) reg.windows.push({ layer, x, y, w, h, q: b.q, on: b.on, c: b.c, id: reg.windows.length });
+      strokes++;
+    });
+    return out;
+  };
+  // text on a face (a sign), mapped by the face's affine frame at (u0, v0)–(u1, v1)
+  p.faceText = (face, u0, v0, u1, v1, txt, o = {}) => {
+    const A = face.at(u0, v1), B = face.at(u1, v1), C = face.at(u0, v0), w = 1000, h = 1000 * (o.aspect ?? .22);   /* top-left, top-right, bottom-left: canvas y runs down */
+    ctx.save(); ctx.transform((B[0] - A[0]) / w, (B[1] - A[1]) / w, (C[0] - A[0]) / h, (C[1] - A[1]) / h, A[0], A[1]);
+    ctx.font = o.font || `600 ${h * .62}px PCSerif, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = css(o.color || '#fff');
+    if (o.glow) { ctx.shadowColor = css(o.glow); ctx.shadowBlur = o.blur ?? 30; }
+    ctx.fillText(txt, w / 2, h / 2, w * .94); ctx.restore();
+  };
+
+  const blot = (x, y, w, h, ang, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = css(c); ctx.beginPath(); const k = 6 + (r() * 3 | 0), ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let j = 0; j < k; j++) { const t = j / k * 6.2832, jr = .7 + r() * .45, px = Math.cos(t) * w * jr, py = Math.sin(t) * h * jr; ctx.lineTo(x + px * ca - py * sa, y + px * sa + py * ca); }
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; strokes++; };
+  p.blot = blot;
+  // the light at an opening, the way the source paints it: the snow is banked against the base and has height, so
+  // the light lands on the bank's top (cream at the threshold, peach at the crest), the crest is the brightest line,
+  // just under it the light glows through the snow's lip (pink-orange, soft: the snow is translucent), and the bank's
+  // front falls at once into lilac shadow. Beyond it the ground stays cool; only a few lumps close by catch a little
+  // light on their tops. The light does not travel far. A–B: the threshold on screen; out: down from it, its length is
+  // the bank's depth on screen.
+  p.spill = (A, B, out, o = {}) => {
+    const hot = rgb(o.hot || '#fff3e6'), crestC = rgb(o.crest || '#ffe6d2'), lip = rgb(o.color || '#f2a99b'), shadow = rgb(o.cool || '#9a9bd0'), ground = rgb(o.ground || '#93a5c9');
+    const sc = o.scale ?? 1, ax = B[0] - A[0], ay = B[1] - A[1], L = Math.hypot(ax, ay) || 1, ux = ax / L, uy = ay / L;
+    const dl = Math.hypot(out[0], out[1]) || 1, nx = out[0] / dl, ny = out[1] / dl, s0 = r() * 60;
+    const over = o.over ?? .06;                                                  // the bank runs a little past the opening
+    const taper = u => Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (u + over) / (1 + 2 * over))))), .8);
+    // the bank is a run of drifts, not a board: big rolls and small lumps along it
+    const roll = u => .5 * noise2(s0 + u * 4, 1) + .35 * noise2(s0 + u * 11, 4) + .15 * noise2(s0 + u * 27, 7);
+    const crest = u => dl * .46 * (.35 + 1.1 * roll(u)) * taper(u);                // depth of the lit top, below the threshold
+    const foot = u => crest(u) + dl * .5 * (.6 + .8 * noise2(s0 + u * 6, 9)) * taper(u);
+    const frame = (x, y) => { const dx = x - A[0], dy = y - A[1]; return [(dx * ux + dy * uy) / L, dx * nx + dy * ny]; };
+    const xs = [A[0], B[0], A[0] + out[0] * 2.2, B[0] + out[0] * 2.2], ys = [A[1], B[1], A[1] + out[1] * 2.2, B[1] + out[1] * 2.2];
+    const x0 = Math.min(...xs) - L * over - 20, x1 = Math.max(...xs) + L * over + 20, y0 = Math.min(...ys) - 10, y1 = Math.max(...ys) + 10;
+    const n = Math.round((x1 - x0) * (y1 - y0) / (34 * sc * sc)), front = [], top = [], beyond = [];
+    for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), [u, t] = frame(x, y); if (u < -over || u > 1 + over || t < -2) continue;
+      const c = crest(u), f = foot(u); if (c <= 1) continue;
+      if (t < c) top.push([x, y, t / c]); else if (t < f) front.push([x, y, (t - c) / Math.max(1, f - c)]); else if (t < f + dl * 1.1) beyond.push([x, y, (t - f) / (dl * 1.1)]); }
+    // the two surfaces as smooth gradient planes first (the modelling), then broad strokes over them (the hand)
+    const line = (fn, k) => { const o2 = []; for (let i = 0; i <= 60; i++) { const u = -over + (1 + 2 * over) * i / 60, d = fn(u) * k; o2.push([A[0] + ux * L * u + nx * d, A[1] + uy * L * u + ny * d]); } return o2; };
+    const zero = () => 0, cTop = line(crest, 1), fBot = line(foot, 1), thr = line(zero, 1);
+    const plane = (upper, lower, stops) => { ctx.save(); ctx.beginPath(); ctx.moveTo(...upper[0]); for (const q of upper.slice(1)) ctx.lineTo(...q); for (const q of [...lower].reverse()) ctx.lineTo(...q); ctx.closePath();
+      const mxp = (A[0] + B[0]) / 2, myp = (A[1] + B[1]) / 2, d0 = (upper.reduce((t, q) => t + (q[0] - mxp) * nx + (q[1] - myp) * ny, 0)) / upper.length, d1 = (lower.reduce((t, q) => t + (q[0] - mxp) * nx + (q[1] - myp) * ny, 0)) / lower.length;
+      const g = ctx.createLinearGradient(mxp + nx * d0, myp + ny * d0, mxp + nx * d1, myp + ny * d1); for (const [u, c, a] of stops) g.addColorStop(u, css(c, a)); ctx.fillStyle = g; ctx.fill(); ctx.restore(); };
+    // three steps, wide and blended (the source's light): cream at the threshold → a broad warm peach-pink middle that
+    // runs over the crest and down the lip → a light lilac that sinks into the ground. No step is narrow, none is dark.
+    const s1 = hot, s2 = mix(lip, hot, .22), s3 = mix(mix(lip, shadow, .62), ground, .15);                                    // cream · peach-pink · mauve
+    plane(thr, cTop, [[0, s1, .95], [.35, s1, .95], [1, mix(s1, s2, .75), .95]]);                                                // the lit top
+    plane(cTop, fBot, [[0, mix(s1, s2, .85), .95], [.4, s2, .93], [.75, s3, .88], [1, mix(s3, ground, .5), 0]]);                  // the lip and the front
+    const mk = (pts, size, col, al, keep = 1) => { for (const [x, y, k] of pts) { if (r() > keep) continue; const w = size * sc * (.7 + r() * .8); blot(x, y, w, w * (.22 + r() * .14), (r() - .5) * .18, col(k), al(k)); } };
+    // broad strokes that straddle the steps, so each one melts into the next
+    mk(top, 18, k => mix(s1, s2, Math.min(1, k * .9 + (r() - .5) * .35)), k => .5, .35);
+    mk(front, 18, k => k < .5 ? mix(s2, s3, Math.max(0, k * 2 + (r() - .5) * .5)) : mix(s3, ground, Math.min(1, (k - .5) * 2 + (r() - .5) * .3)), k => .5 * (1 - k * .5), .4);
+    for (let i = 0; i < 90; i++) { const u = -over + (1 + 2 * over) * r(), c = crest(u); if (c < 3) continue; const d = c * (.55 + r() * .9), x = A[0] + ux * L * u + nx * d, y = A[1] + uy * L * u + ny * d, w = (14 + r() * 26) * sc;
+      blot(x, y, w, w * .26, Math.atan2(uy, ux) + (r() - .5) * .2, mix(s1, s2, .35 + r() * .5), .45); }
+    // each roll modelled: rising sides a touch lighter, dips a touch warmer
+    for (let i = 0; i < 60; i++) { const u = -over + (1 + 2 * over) * r(), c = crest(u); if (c < 3) continue; const slope = crest(u + .01) - crest(u - .01);
+      const d = c * (.2 + r() * .6), x = A[0] + ux * L * u + nx * d, y = A[1] + uy * L * u + ny * d, w = (12 + r() * 22) * sc;
+      blot(x, y, w, w * .28, Math.atan2(uy, ux) + (r() - .5) * .2, slope < 0 ? mix(s1, '#ffffff', .4) : mix(s1, s2, .6), .4); }
+    // the crest itself: the brightest line, lumpy
+    const cr = []; for (let i = 0; i <= 60; i++) { const u = -over + (1 + 2 * over) * i / 60, c = crest(u); if (c <= 1) continue; cr.push([A[0] + ux * L * u + nx * c, A[1] + uy * L * u + ny * c]); }
+    for (let i = 0; i < cr.length - 1; i++) blot((cr[i][0] + cr[i + 1][0]) / 2, (cr[i][1] + cr[i + 1][1]) / 2, Math.hypot(cr[i + 1][0] - cr[i][0], cr[i + 1][1] - cr[i][1]) * .7, 2.2 * sc, Math.atan2(cr[i + 1][1] - cr[i][1], cr[i + 1][0] - cr[i][0]), mix(s1, '#ffffff', .5), .35);
+    // beyond the bank: a few lumps close by catch a little light on top, with their shadow under
+    for (const [x, y, k] of beyond) { if (r() > .22 * (1 - k)) continue; const w = (6 + r() * 10) * sc, q = (1 - k) * (1 - k);
+      blot(x, y + w * .22, w, w * .22, 0, mix(ground, shadow, .35), .6); blot(x, y - w * .05, w * .85, w * .2, 0, mix(ground, crestC, .25 + .5 * q), .85); }
+  };
+
   // registers (the film animates these)
   p.ledge = (id, x0, x1, y, o = {}) => { reg.ledges[id] = { id, layer, x0, x1, y, ground: o.ground ?? y + 120, color: rgb(o.color || '#eef2fb') }; };
   p.steam = (o) => { reg.steam.push({ layer, x: o.x, y: o.y, rate: o.rate ?? 2.2, rise: o.rise ?? 46, spread: o.spread ?? 24, size: o.size ?? 26, life: o.life ?? 3.2, color: rgb(o.color || '#dfe6f5'), a: o.a ?? .22, seed: reg.steam.length + 1 }); };

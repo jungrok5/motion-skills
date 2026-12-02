@@ -1,42 +1,46 @@
 # Spin Cycle — brief
 
 ## The look
-- **Topic, in one line:** a 24-hour coin laundry on a rainy night — somebody's week going round in the only bright room.
-- **The place** (what stands in the light; why this place for this topic): the ground floor of an old two-storey
-  walk-up in green tile; a wide window onto five washers (one empty and still), a detergent shelf, a neon sign above, a
-  striped awning over the side door, a dryer vent breathing steam. Next door a shuttered shop under a street lamp.
-- **The hour and the weather:** late night, steady rain (`amount` 1) blown left, a gust at 9 s; the street is wet and
-  holds every light upside down; drops land on the lens.
-- **The light:** the room (`fluo`, mint #d6f2e2) leads, cool-white but bright against the dark street; the neon sign
-  (#ff5d7a) washes the tile pink; warm windows upstairs and a sodium lamp (#ffc982) give the warm accents. All of them
-  are pulled down into the wet street (`p.reflect`) and broken by ripple bands.
-- **Layers, far → near:** sky (0) · a ragged skyline of low roofs, tanks and antennas (.3, blur 2.6, haze) · the street
-  (1: the building, the room, the washers, the sign, the awning, the lamp, the wet road) · the near kerb and a bollard
-  out of focus (1.4, blur 2).
-- **Palette:** deep blue key (#0e1630 → #33406a, road #1c2238), green tile #4f6e68, mint room, neon pink accent, red-and-
-  cream awning.
-- **Frame:** 1920×1080; the building centred, the shop window across the middle third, the wet road below holding it.
+- **Topic, in one line:** a 24-hour coin laundry on the night of the first heavy snow — somebody's week going round in
+  the only bright room on the street.
+- **The place** (what stands in the light; why this place for this topic): a one-storey laundry box in teal render at
+  the end of a row of brick walk-ups, turned 32° so its left wall (with the dryer vent) shows: a dark fascia with
+  `COIN LAUNDRY 24` in pink neon, a wide window onto a wall of machines (five washers below, five dryers stacked
+  above, one washer empty and still), a detergent shelf, a lit glass door with an OPEN card; a red car parked at the
+  right, going under the snow. Built from boxes with no kit shared with the starter except the blocks, the post and the
+  snow field.
+- **The hour and the weather:** late night, the first heavy snow (`amount` 1.15) blowing down-left, a gust at 9 s.
+- **The light:** the room (`fluo`, #ffe0b8) leads: landing on the snow banked under the window and the door (lit top,
+  bright crest, a pink glow through the lip, a shadowed front, stopping short), a bright sill line; the neon (#ff6f93) washes the
+  fascia; warm windows upstairs in the walk-ups; a sodium lamp at the left.
+- **Layers, far → near:** towers (.28: three apartment blocks at 120–150 m leaving the frame) · walk-ups (.6: five
+  four-storey brick walk-ups with snow on their roofs and balcony rails) · street (1: snow field, the hedge band, the
+  lamp, the laundry, its spills, the car) · near (1.35: snow banks at the corners).
+- **Palette:** the same azure key as the form (walk-ups #677aa3–#7d7896, ground #92a4c8 → #8196bf), teal render
+  #5f8f97, peach room light, neon pink; accent the red car.
+- **Frame:** 1920×1080; eye 1.45 m, horizon .56; the laundry 14.5 m away at yaw 32°, left of centre.
 
 ## The life
-- **What always moves:** rain streaks in three depths and drops on the lens; rings on the road; the four loaded drums
-  tumbling, each at its own speed and direction (`live`), the empty one still; drips running off the awning; steam from
-  the vent bending with the wind.
-- **Moments:** 2.6 s the neon stutters (.5 s) · 4.0 s and 7.2 s upstairs windows switch · 6.8 s the room's tube
-  stutters (.35 s) · 7.8–11.0 s a bus's lights cross the wet road left to right · 9 s a gust leans the rain.
-- **Camera:** a slow pull back ×1.04 → ×1 and 26 px left, eased.
+- **What always moves:** chip snow in four depths (warming in front of the window); four loaded drums tumbling, each at
+  its own speed and direction (`live`), the empty one still; steam from the vent bending with the wind.
+- **Moments:** 2.4 s the neon stutters (.55 s) · 3.6, 6.4, 9.2 s windows switch in the walk-ups · 6.8–7.6 s the snow on
+  the roof's front edge trembles, at 7.6 s it slides off and puffs · 9 s a gust leans the snow · 9.4–12.6 s a car's
+  lights cross the snow left to right (eased).
+- **Camera:** a slow pull back ×1.05 → ×1 and 20 px left, eased.
 - **Duration:** 15 s.
 
 ## Words
-- **Kicker / title / caption:** Open 24 hours · rain / Spin Cycle / Somebody’s week, going round in the only bright room on the street.
+- **Kicker / title / caption:** Open 24 hours · first snow / Spin Cycle / Somebody’s week, going round in the only bright room on the street.
 
 ## Stills review
-- [x] Is it a painting? Strokes show in the sky, the walls and the ground, not only in the subject; no flat vector fills.
-- [x] Does the light tell the story? One warm light against a cool night, and it lands on the ground in front of it. — the room is mint-white, not warm; its light and the neon land on the wet road as reflections; the warm notes are the windows and the lamp.
+- [x] Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
+      (rough, crisp, not foggy), the same light on snow? — yes: measured median .55 (source .56), crisp 18.1 (source 15.2); it reads as the same painting with a laundry in it.
+- [x] Does the light land the way the source's does — on a bank of snow with height (lit top, bright crest, a glow through the lip, a shadowed front), stopping short?
 - [x] Is the subject the brightest, clearest thing, sitting where the eye lands first?
 - [x] Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 - [x] Is the weather the right weight — present in every part of the frame, never hiding the subject?
 - [x] Is every moment of the film alive (something moves in every second) and still calm (nothing jumps)?
 - [x] Do the moments have their anticipation and settle (a tremble before snow slides, a tube that stutters before it holds)?
-- [x] Is anything here borrowed from the starter or the example rather than designed for this topic? — no: rain not snow, a laundry not a shelter, its own drums, sign, awning and wet street.
+- [x] Is anything here borrowed from the starter or the example rather than designed for this topic? — no: its own place, built from boxes, its own life (drums, vent, neon, car).
 - [x] Do the words read at phone size, held at the end, clear of the subject?
 - [x] Would it pass for a frame of a hand-painted illustration if someone paused it?

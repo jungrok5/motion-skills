@@ -49,6 +49,12 @@ row('length', D >= 6 && D <= 30, `${f2(D)} s (6–30: a living illustration is a
   await page.goto(page.url().replace('?render=1', '?render=1&grain=0'), { waitUntil: 'commit' });
   for (let k = 0; k < 400 && !(await page.evaluate(() => window.__ready === true).catch(() => false)); k++) await new Promise(r => setTimeout(r, 150));
   const m = await measure(D * .5, 960);
+  // crisp, not hazy: mean neighbour difference at 480×270 (the source painting measures 15.2; a blurred, bloomed
+  // version of the starter measured 12.7 and read as fog)
+  const crisp = await page.evaluate(() => { const s = document.getElementById('film'), c = document.createElement('canvas'); c.width = 480; c.height = 270; const x = c.getContext('2d'); x.drawImage(s, 0, 0, 480, 270);
+    const d = x.getImageData(0, 0, 480, 270).data, L = i => .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; let t = 0;
+    for (let y = 0; y < 269; y++) for (let xx = 0; xx < 479; xx++) { const i = (y * 480 + xx) * 4; t += Math.abs(L(i) - L(i + 4)) + Math.abs(L(i) - L(i + 1920)); } return t / (479 * 269); });
+  row('crisp', crisp >= 13.5, `mean neighbour difference ${f2(crisp)} at 480×270, grain off (≥ 13.5; the source painting 15.2 — below it the frame reads as fog)`);
   row('texture', m.flat < .12, `${pc(m.flat)} of 16 px tiles are flat colour without grain (< 12 %: strokes show everywhere, not only in the subject)`);
   await page.goto(page.url().replace('&grain=0', ''), { waitUntil: 'commit' });
   for (let k = 0; k < 400 && !(await page.evaluate(() => window.__ready === true).catch(() => false)); k++) await new Promise(r => setTimeout(r, 150));
@@ -61,7 +67,7 @@ const mid = D * .45;
   const warm = await page.evaluate(() => { const s = document.getElementById('film'), W = 480, H = Math.round(W * s.height / s.width), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(s, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data; let w = 0, cool = 0;
     for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s2 = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)); let h = 0; if (mx !== mn) { h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h = (h * 60 + 360) % 360; }
       if ((h < 60 || h > 320) && s2 > .25 && l > .5) w++; if (h > 190 && h < 290 && s2 > .12) cool++; } return { warm: w / (d.length / 4), cool: cool / (d.length / 4) }; });
-  row('key', key !== 'night' || (m.p50 < .55 && warm.cool > .35), `median luminance ${f2(m.p50)}, cool pixels ${pc(warm.cool)} (night: median < .55, cool > 35 %)${key !== 'night' ? ` — key "${key}" set in film()` : ''}`);
+  row('key', key !== 'night' || (m.p50 > .38 && m.p50 < .68 && warm.cool > .45), `median luminance ${f2(m.p50)}, cool pixels ${pc(warm.cool)} (a snowstorm night: median .38–.68 — the source .56 — and cool > 45 %)${key !== 'night' ? ` — key "${key}" set in film()` : ''}`);
   row('warm light', warm.warm > .004, `${pc(warm.warm)} of the frame is lit warm (> 0.4 %: the light is the subject's colour against the cool)`);
   row('contrast', m.p99 - m.p05 > .45, `p05 ${f2(m.p05)} → p99 ${f2(m.p99)} (spread > .45)`);
   const bad = [];
