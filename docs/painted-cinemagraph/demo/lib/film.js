@@ -10,6 +10,7 @@ import { painter, rng, hash, rgb, css, mix } from './paint.js';
 import { makeWeather } from './weather.js';
 import { keys, E, clamp, lerp, noise, stretchFromVelocity } from './principles.js';
 import * as kit from './kits.js';
+import { repaint } from './repaint.js';
 
 const Q = new URLSearchParams(location.search);
 const FONTS = { serif: '"PCSerif", Georgia, serif', sans: '"PCSans", "PCKR", system-ui, sans-serif' };
@@ -45,7 +46,9 @@ export async function film(cfg) {
     L.paint(p, kit);
     strokes += p.count();
     let out = cv;
-    if (L.blur) { out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; const y = out.getContext('2d'); y.filter = `blur(${L.blur * SC}px)`; y.drawImage(cv, 0, 0); }
+    // repaint: the clean layer becomes gouache dabs (brush sizes per layer; far layers loose, the subject finer)
+    if ((cfg.repaint || L.repaint) && L.repaint !== false && cfg.repaint !== false) { /* opt-in while the v2 look is being built */ const o = { ...(cfg.repaint || {}), ...(L.repaint || {}) }; const t0 = performance.now(); out = repaint(cv, { scale: SC, seed: seed + i * 13, ...o }); strokes += out.dabs; console.debug(`repaint ${L.name}: ${out.dabs} dabs, ${Math.round(performance.now() - t0)} ms`); }
+    if (L.blur) { const b = document.createElement('canvas'); b.width = cv.width; b.height = cv.height; const y = b.getContext('2d'); y.filter = `blur(${L.blur * SC}px)`; y.drawImage(out, 0, 0); out = b; }
     layers.push({ name: L.name || 'layer' + i, par: L.par ?? 1, cv: out, strokes: p.count(), live: L.live || null });
   }
   const layerIndex = n => typeof n === 'number' ? n : layers.findIndex(l => l.name === n);
