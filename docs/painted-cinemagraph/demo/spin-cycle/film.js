@@ -72,8 +72,8 @@ film({
       const fe = [shop.left.at(0, 1), shop.front.at(0, 1), shop.front.at(1, 1)]; p.snowline(fe, { h: S * .4, taper: 2.4 });
       p.ledge('roof', fe[1][0], fe[2][0], (fe[1][1] + fe[2][1]) / 2 - S * .12, { ground: cam.ground(SZ - 2.8) });
       // the light thrown out of the window and the glass door onto the snow, and the rim it puts on the sill
-      k.spill(p, cam, shop.front, { u0: .04, u1: .74, drop: .5, spread: .45, color: '#efb9a8' });
-      k.spill(p, cam, shop.front, { u0: .77, u1: .95, drop: .4, spread: .3, color: '#f2c4b0', bankH: .1 });
+      k.spill(p, cam, shop.front, { u0: .03, u1: .75, drop: .42, color: '#f2a99b' });
+      k.spill(p, cam, shop.front, { u0: .76, u1: .96, drop: .34, color: '#f4b8a4' });
       k.rim(p, shop.front.at(.06, .08), shop.front.at(.72, .08), { width: S * .04, color: '#fff2dc' });
       // a car parked at the right, going under the snow
       const car = box(cam, { x: 6.2, z: 11.5, w: 4.2, d: 1.8, h: .75, y0: .3, yaw: 28 }), cab = box(cam, { x: 6.4, z: 11.6, w: 2.2, d: 1.6, h: .55, y0: 1.05, yaw: 28 });

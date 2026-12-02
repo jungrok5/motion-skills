@@ -27,8 +27,8 @@ v1 measured .47 / 11.0 and v2's hazy draft 12.7; v2 measures .55–.56 / 16–18
 - The form: a low 3/4 view of a small lit place in the lower middle, blocks close behind leaving the frame, a lamp
   post rising out of it, a dark low band behind the place, the snow field to the bottom edge.
 - The hand: rough digital gouache — flat opaque hard-edged marks, broken colour, no outlines, no haze.
-- The light: one warm place whose light is thrown onto the snow below it as a blotchy field with lit crust, a glowing
-  bank, a lit underside, rims; flakes warming in front of it; warm windows scattered over azure blocks; chip-shaped snow.
+- The light: one warm place whose light lands on the snow banked against its base (lit top, bright crest, a translucent
+  lip, a shadowed front — it stops short), a lit underside, rims; flakes warming in front of it; warm windows scattered over azure blocks; chip-shaped snow.
 - The idea of a still painting that moves only where life would: the weather, the light, a little air.
 
 ## What it does not take

@@ -24,3 +24,29 @@ What v1 got wrong, and the rule each became (v2):
   snowstorm (median .56, blocks ≈ #6c89ad, ground ≈ #8798bc, interior ≈ #dfac99). → `check.mjs` key: median .38–.68.
 - **The example uses the same form.** v1's example changed the weather to rain; the owner asked for snow, so that the
   example reads as "the same painting, another topic".
+
+## 2026-12-02 — the light on the snow (v2 → v2.1)
+> "원본의 빛은 눈의 쌓인 느낌 높낮이 때문에 빛도 딱 그렇게 반사되고 눈의 투명함까지 느껴지는데 우리는 뭔가 저만큼 반사
+> 안될것 같은데까지 멀리 반사되네"
+
+- **The snow has height, and the light follows it.** In the source the snow is banked against the base: the light lands
+  on the bank's top, the crest is the brightest line, and the bank's front drops at once into lilac shadow. Beyond it
+  the ground stays cool. v2 laid a flat field of light far out over the snow. → `p.spill` is now a lit drift: a run of
+  rolls and lumps (crest and foot from layered noise), its top modelled cream → peach (rising sides brighter), the crest
+  a lumpy bright line, a few lumps close by lit on top; nothing lit past a short distance.
+- **The snow is translucent.** Under the crest the light glows through the lip — a broad soft pink-orange band fading
+  into the shadow. → the bank's front is painted as a gradient plane (lip → shadow → ground), then broad strokes.
+- **The light starts at the base.** The ground under a lit roof is the brightest snow (`k.litFloor`), running into the
+  bank, so there is no cool gap between the place and its light.
+- **The field barely takes the scene's light.** The snow field's tint from the lights is .15: light on snow is the
+  spill's, not a glow over the whole ground.
+
+## 2026-12-02 — three steps, not two
+> "너무 경계가 뚜렷해 원본은 한 3가지 단계로 빛을 표현했다면 우리는 그게 좁아서 어둡고 밝고 이런느낌인데"
+
+- **The light comes down in three wide steps.** Cream at the threshold → a broad peach-pink middle running over the
+  crest and down the lip → a mauve that sinks into the blue ground. v2.1 went from cream straight to a dark lilac shadow
+  in a narrow band, so it read as just "bright / dark". → `p.spill` paints s1 cream, s2 peach-pink (the lip colour with a
+  little cream), s3 mauve (lip and shadow mixed), each a wide band; broad strokes straddle the steps so each melts into
+  the next; the crest line is soft; nothing in the bank is dark. Banks are deeper (`drop` .42–.46 at a place, .26 at a
+  machine) to give the three steps room.

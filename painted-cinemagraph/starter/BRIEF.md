@@ -7,9 +7,9 @@
   bench — with two vending machines (pink, blue) beside it. The only lit thing at street level, waiting for whoever is
   still out.
 - **The hour and the weather:** 11:48 pm, a heavy snowstorm (`amount` 1.1) blowing down-left, a gust at 5.5 s.
-- **The light:** the shelter's tube (`fluo`, #ffc39c) leads: its light is thrown below the open front as a blotchy
-  pink-peach field with lit crust (`k.spill`, drop .7), the bank at the base glows, the roof's underside and its front
-  edge are bright; the machines throw a smaller spill and carry a rim; a lamp on the post out of frame.
+- **The light:** the shelter's tube (`fluo`, #ffc39c) leads: its light lands on the snow banked against the base —
+  the lit floor under the roof, the bank's lit top and bright crest, a pink glow through its lip, its shadowed front,
+  stopping short (`k.litFloor`, `k.spill`, drop .46, three wide steps: cream · peach-pink · mauve); the roof's underside and its front edge are bright; the machines throw a smaller spill and carry a rim; a lamp on the post out of frame.
 - **Layers, far → near:** blocks (.3: five apartment blocks at 95–150 m, cropped by the top, upright dabs) ·
   near-blocks (.62: two nearer blocks) · street (1: snow field, the dark hedge band, a low shut shop, the post, the
   shelter, the machines, footprints) · near (1.35: snow banks at the corners).
@@ -32,7 +32,7 @@
 ## Stills review
 - [x] Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
       (rough, crisp, not foggy), the same light on snow? — yes: measured median .56 (source .56), crisp 18.6 (source 15.2).
-- [x] Does the light land the way the source's does — a blotchy lit field below the opening with lit lumps, a glowing bank, a bright underside?
+- [x] Does the light land the way the source's does — on a bank of snow with height (lit top, bright crest, a glow through the lip, a shadowed front), stopping short?
 - [x] Is the subject the brightest, clearest thing, sitting where the eye lands first?
 - [x] Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 - [x] Is the weather the right weight — present in every part of the frame, never hiding the subject?

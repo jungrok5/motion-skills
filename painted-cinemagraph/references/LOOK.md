@@ -33,7 +33,7 @@ a face in its own units; they come out in perspective.
 | `p.faceText(face, u0, v0, u1, v1, txt, o)` | a sign's words on a face | `color`, `glow`, `aspect` |
 | `p.snowline(pts, o)` | lumpy snow lying along a screen polyline (a roof edge at an angle) | `h`, `taper`, `color` |
 | `p.light(id, o)` | registers a light: tints paint near it, glows / flickers per frame, warms flakes | `x, y, r, color, a, kind, reach, k, sx, sy, area` |
-| `k.spill(p, cam, face, o)` · `p.spill(A, B, out, o)` | the light thrown below an opening onto the snow: a blotchy field + lit crust + a glowing bank at the base | `u0`, `u1`, `drop` (× the opening's height), `spread`, `color`, `hot`, `cool` |
+| `k.spill(p, cam, face, o)` · `p.spill(A, B, out, o)` | the light at an opening landing on the snow banked below it: lit top, bright crest, translucent lip, shadowed front, a few lit lumps close by | `u0`, `u1`, `drop` (× the opening's height), `spread`, `color`, `hot`, `cool` |
 | `k.rim(p, a, b, o)` | a bright line on an edge that faces the light | `width`, `color` |
 | `p.line` · `p.wire` · `p.dabs` · `p.mound` · `p.glow` · `p.pool` · `p.shade` · `p.haze` · `p.blot` | posts, wires, goods, banks, air light, ground light, shadow, atmosphere, a flat mark | |
 | `p.ledge` · `p.steam` · `p.ground` | registers: snow that can slide · a rising plume · where rain rings land | |
@@ -49,20 +49,25 @@ near `[22, 10]`. Per layer: `repaint: { … }`, or `false` to keep a layer clean
   the darkest.
 
 ## Light on snow (how the source paints it)
-- The place's light falls **below its opening** on screen (painted, not projected): `k.spill(p, cam, face, { u0, u1,
-  drop: .5–.75, spread: .35–.45 })`. It is a field of blotches: near-white at the threshold, warm pink further out,
-  sparse and sinking into the cool snow at a ragged edge.
-- Inside it every lump of snow is lit on top (warm white) and keeps a cool hollow under it.
-- The snow banked at the base glows (the spill's bank); the roof's underside is bright and its front edge carries a line
-  (`k.rim`); edges of machines and shelves facing the light get a rim.
-- Flakes passing in front of a light take its colour (automatic for every registered light).
-- Glows (`p.light` `a`) stay modest: .4–.55. The light makes the bright, not the bloom.
+The snow has height, so the light follows it and stops short (`references/FEEDBACK.md`, the second note):
+- The snow is **banked against the base** of the lit place: `k.spill(p, cam, face, { u0, u1, drop: .4–.46 })` paints a
+  run of drifts below the opening, `drop` × the opening's height deep. Its **top** takes the light — cream at the
+  threshold, peach toward the crest, rising sides brighter; the **crest** is the brightest line; under it the light
+  **glows through the lip** (soft pink-orange, the snow is translucent) and the bank's **front** goes to mauve, then the
+  blue ground. Three wide steps — cream, peach-pink, mauve — blended by strokes that straddle them; never a narrow jump
+  from bright to dark (`references/FEEDBACK.md`, the third note). Past the foot only a few lumps close by catch a little
+  light on top. Nothing is lit far out.
+- Under a lit roof the ground is the brightest snow (`k.litFloor`), running into the bank: no gap between the place and
+  its light.
+- The roof's underside is bright and its front edge carries a line (`k.rim`); machine and shelf edges facing the light
+  get a rim; flakes passing in front of a light take its colour (automatic).
+- The snow field takes almost none of the scene's light (`lit: .15`); glows (`p.light` `a`) stay .4–.55.
 
 ## The kits (examples of the hand)
 `k.block` (apartment block in the camera: faces, dense window grid, darker bays, floor bands), `k.post` (pole, crossarm,
 wires, optional lamp), `k.vend` (a vending machine with its panel, rim and spill), `k.shelter3` (posts, a lit back
 panel, a lightbox, a bench, a roof slab with a lit underside and its ledge, the spill), `k.snowfield` (ground with
-crust, drifts, tracks), `k.solid`, `k.spill`, `k.rim`. The flat v1 kits (`sky`, `tower`, `kiosk`, `shelter`, `vending`,
+crust, drifts, tracks), `k.solid`, `k.spill`, `k.litFloor`, `k.rim`. The flat v1 kits (`sky`, `tower`, `kiosk`, `shelter`, `vending`,
 `ground`, `pole`, `lamp`, `tree`) remain for layouts outside the form.
 
 ## Drawing your own

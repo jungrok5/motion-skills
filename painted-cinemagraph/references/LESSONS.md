@@ -6,6 +6,17 @@ Problem → cause → fix, from building the starter and the example. v2 (after 
   stage with a sky band, soft strokes, blur and bloom, a dark navy night. → Measure the source frame (value, hue per
   region, crispness) and put a still beside it at the same size at every step; the form is fixed (`lib/persp.js`), the
   hand is `repaint`, the light is `spill`. `check.mjs` gained `crisp` and a key taken from the source's numbers.
+- **The light travelled too far over flat snow (v2).** A field of blotches lit half the foreground evenly; the source's
+  light stops at a bank of snow with height. → A lit drift (top, crest, translucent lip, shadowed front), lumps beyond
+  only close by; the ground's tint from scene lights cut to .15; the floor under a roof lit (`litFloor`), painted before
+  the panel and bench so it doesn't cover their feet.
+- **The bank's light read as two tones, bright and dark.** Cream ran straight into a dark lilac front in a narrow band.
+  → Three wide steps (cream · peach-pink · mauve) on gradient planes, broad strokes straddling them, a soft crest line,
+  deeper banks.
+- **The bank read as a flat board, then as popcorn.** A crest of constant depth gave a strip with cut ends; small dense
+  white dabs gave a speckle. → Crest and foot from three octaves of noise with a soft taper; each surface a gradient
+  plane first, then broad sparse strokes and a modelling pass (rising sides lighter, dips peach).
+- **A light measured dim because its point sat on a red poster.** → Register a lightbox's light on its white part.
 - **Painted light came out as a carpet.** A polygon spill with inset bands read as a rug with a border. → The spill is a
   field of blotches whose colour and density follow a noisy distance from the threshold.
 - **Projected spill lay sideways.** Throwing the light "2.3 m out" from a face turned −18° projects mostly sideways on

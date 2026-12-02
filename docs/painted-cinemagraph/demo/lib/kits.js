@@ -142,12 +142,17 @@ export function spill(p, cam, face, o = {}) {
   // painted, not projected: the light lies below the threshold on screen, as deep as `drop` × the opening's height
   const tx = P1[0] - P0[0], ty = P1[1] - P0[1], tl = Math.hypot(tx, ty) || 1, H0 = Math.abs(face.at(.5, 1)[1] - face.at(.5, 0)[1]);
   let ox = -ty / tl, oy = tx / tl; if (oy < 0) { ox = -ox; oy = -oy; }
-  const drop = (o.drop ?? .6) * H0;
-  p.spill(P0, P1, [ox * drop, oy * drop], { color: o.color, hot: o.hot, cool: o.cool, widen: sp, scale: cam.s(face.depth) / 120 });
-  // the snow banked against the base catches the light full on: a bright lumpy band along the threshold
-  if (o.bank !== false) p.snowline([cam.P(A[0] + nx * .15, 0, A[2] + nz * .15), cam.P(B[0] + nx * .15, 0, B[2] + nz * .15)], { h: cam.s(face.depth) * (o.bankH ?? .2), taper: 4, color: o.hot || '#fff3e6', under: o.color || '#ebb8b0', lit: 0 });
+  const drop = (o.drop ?? .3) * H0;
+  p.spill(P0, P1, [ox * drop, oy * drop], { color: o.color, hot: o.hot, cool: o.cool, crest: o.crest, ground: o.ground, over: o.over, scale: cam.s(face.depth) / 120 });
   const pts = [P0, P1];
   return pts;
+}
+
+// the ground under a lit roof (a shelter, an awning, a stall): its footprint lit, brightest of all, running into the
+// spill's bank in front so the light is unbroken from the base out
+export function litFloor(p, b, o = {}) {
+  const q = [b.front.at(0, 0), b.front.at(1, 0), b.back.at(0, 0), b.back.at(1, 0)], ys = q.map(v => v[1]);
+  p.poly(q, { color: o.far || '#ffe2c8', to: o.color || '#fff4e8', grad: [0, Math.min(...ys), 0, Math.max(...ys)], brush: 6, dir: 0, spread: 8, alpha: [.4, .7], rough: .8, lit: 0 });
 }
 
 // a warm bright line along an edge that faces a light (the rim the source puts on every shelf and machine edge)
@@ -164,7 +169,7 @@ export function solid(p, b, o = {}) {
 // the snow field from the horizon down: far lavender → near pale, laid in flat strokes, with soft drifts and tracks
 export function snowfield(p, cam, o = {}) {
   const near = o.color || '#dfe4f6', far = o.far || '#a9b2dc', y0 = cam.hy - 6;
-  p.rect(-p.W * .2, y0, p.W * 1.4, p.H * 1.3 - y0, { color: far, to: near, grad: [0, y0, 0, p.H], brush: o.brush ?? 18, dir: 0, spread: 6, density: 1.2, alpha: [.3, .6], jitter: { h: 8, s: .14, l: .06 }, rough: .6 });
+  p.rect(-p.W * .2, y0, p.W * 1.4, p.H * 1.3 - y0, { color: far, to: near, grad: [0, y0, 0, p.H], brush: o.brush ?? 18, dir: 0, spread: 6, density: 1.2, alpha: [.3, .6], jitter: { h: 8, s: .14, l: .06 }, rough: .6, lit: o.lit ?? .15 });   // the field barely takes the scene's light: light on snow is the spill's
   for (const t of o.tracks || []) p.line(t.map(([x, z]) => cam.P(x, 0, z)), { width: o.trackW ?? 7, color: o.trackColor || mix(far, '#6f78b4', .3), alpha: .35 });
   // the crust: bright wind-packed dabs and cool hollows, denser and bigger toward the eye
   const R = p.r; for (let i = 0; i < (o.crust ?? 700); i++) { const v = Math.pow(R(), .7), y = y0 + 8 + v * (p.H - y0 + 40), sc = .3 + v * 1.4, x = -100 + R() * (p.W + 200), bright = R() < .55;
@@ -214,7 +219,7 @@ export function vend(p, cam, o) {
   p.face(f, .62, .3, .82, .4, { color: mix(col, '#3a2c4a', .4), brush: 2, alpha: [.4, .6] });
   p.snowline([b.front.at(0, 1), b.front.at(1, 1), b.right.vis ? b.right.at(1, 1) : b.front.at(1, 1)], { h: s * .13, taper: 4 });
   if (o.rim !== false) rim(p, f.at(0, .02), f.at(0, .98), { width: s * .03, color: '#ffe8dc', alpha: .7 });
-  if (o.spill !== false) spill(p, cam, f, { u0: .02, u1: .98, drop: .35, spread: .3, color: o.spillColor || mix(o.light || '#fff0e4', col, .45), bankH: .12 });
+  if (o.spill !== false) spill(p, cam, f, { u0: .02, u1: .98, drop: .26, color: o.spillColor || mix(o.light || '#fff0e4', col, .5) });
   const c = f.at(.5, .7);
   return p.light(o.id || 'vend', { x: c[0], y: c[1], r: o.r ?? s * 1.4, color: o.light || '#fff0e4', a: o.a ?? .4, kind: o.kind || 'neon', reach: o.reach ?? s * 3, k: o.k ?? .45, sy: .8, area: [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)] });
 }
@@ -227,9 +232,10 @@ export function shelter3(p, cam, o) {
   const B = (lx, lz, bw, bd, bh, y0 = 0) => { const a = yaw * Math.PI / 180; return box(cam, { x: x + lx * Math.cos(a) - lz * Math.sin(a), z: z + lx * Math.sin(a) + lz * Math.cos(a), w: bw, d: bd, h: bh, y0, yaw }); };
   const inside = B(0, 0, w, d, h), c0 = inside.front.at(.5, .55);
   const tube = p.light('shelter-tube', { x: c0[0], y: c0[1], r: s * 3, color: o.light || '#ffe2d8', a: .5, kind: 'fluo', reach: s * 4.2, k: o.k ?? .85, sx: 1.6, sy: .7, area: (() => { const q = inside.front.quad(0, 0, 1, 1), xs = q.map(v => v[0]), ys = q.map(v => v[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; })() });
-  const adB = B(w / 2 - .7, .05, 1.25, .28, 2.0, .1), ac = adB.front.at(.5, .5);
+  const adB = B(w / 2 - .7, .05, 1.25, .28, 2.0, .1), ac = adB.front.at(.5, .88);   // the lightbox's white top, above the poster
   const ad = p.light('shelter-ad', { x: ac[0], y: ac[1], r: s * 1.5, color: o.adLight || '#fff1e6', a: .45, kind: 'fluo', reach: s * 3.6, k: .75, sy: .9 });
   // back panel (lit glass), bench, posts behind; the ad box; the roof; the front posts
+  litFloor(p, inside, { color: o.floor || '#fff2e4' });                              // the lit ground under the roof first
   const back = solid(p, B(-.6, d / 2 - .06, w - 1.5, .08, 2.0, .25), { color: glass, to: mix(glass, '#ffb08a', .55), side: mix(glass, '#b9a2c8', .3), brush: Math.max(3, s * .06), dir: 90 });
   // what shows through the lit glass: a route map, a timetable, the frame between panes, a bin
   p.face(back.front, .08, .42, .34, .86, { color: '#f6d9c6', brush: 3, alpha: [.3, .5], lit: .3 });
@@ -253,6 +259,6 @@ export function shelter3(p, cam, o) {
   // under the roof: the overhang's underside glows, and its front edge carries a bright line of light
   rim(p, roof.front.at(0, 0), roof.front.at(1, 0), { width: s * .05, color: '#fff2d6' });
   // the light thrown onto the snow in front, shaped by the shelter's open front
-  spill(p, cam, inside.front, { u0: -.1, u1: 1.2, drop: .7, spread: .35, color: o.spill });
+  spill(p, cam, inside.front, { u0: -.04, u1: 1.08, drop: .46, color: o.spill });
   return { tube, ad, inside, roof, cap };
 }

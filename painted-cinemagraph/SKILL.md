@@ -1,6 +1,6 @@
 ---
 name: painted-cinemagraph
-description: Make a living painted illustration in one fixed form — a small lit place (a bus stop, a coin laundry, a kiosk, a pojangmacha, a bookshop) seen low and at 3/4 in a snowstorm at night, apartment blocks close behind it leaving the frame, painted in code as rough digital gouache (flat hard-edged broken-colour dabs, a mid-value azure key, one warm light thrown onto the snow as a blotchy lit field with every lump catching it) — then brought to life as a cinemagraph: chip-shaped snow through four depths that warms as it passes the light, lights that glow and stutter, windows that switch, steam, snow that trembles and slides off a roof, a passing car's light, the topic's own moving parts, a slow eased camera with parallax, a held title. Give it a topic and it paints that topic's own place in the same form — the place, its light, the layers, what moves and when, the words — all from code (no images, models or generated video). Output is a live HTML page and an MP4 (1920×1080 or 1080×1920, optionally a seamless loop). Use for "painted cinemagraph", "living illustration", "animated illustration", "cozy night illustration", "snowy night animation", "rainy night lofi scene", "painting that moves", "움직이는 그림", "살아 있는 일러스트", "그림 같은 영상", "눈 오는 밤 일러스트 영상", "비 오는 밤 풍경 애니메이션", "시네마그래프", "이 느낌으로 만들어줘", "이 스타일로 ○○ 만들어줘", "주제만 바꿔서". Source — made from https://www.threads.com/share/BAPqVJKupq.
+description: Make a living painted illustration in one fixed form — a small lit place (a bus stop, a coin laundry, a kiosk, a pojangmacha, a bookshop) seen low and at 3/4 in a snowstorm at night, apartment blocks close behind it leaving the frame, painted in code as rough digital gouache (flat hard-edged broken-colour dabs, a mid-value azure key, one warm light landing on a bank of snow with height — lit top, bright crest, a translucent lip, a shadowed front) — then brought to life as a cinemagraph: chip-shaped snow through four depths that warms as it passes the light, lights that glow and stutter, windows that switch, steam, snow that trembles and slides off a roof, a passing car's light, the topic's own moving parts, a slow eased camera with parallax, a held title. Give it a topic and it paints that topic's own place in the same form — the place, its light, the layers, what moves and when, the words — all from code (no images, models or generated video). Output is a live HTML page and an MP4 (1920×1080 or 1080×1920, optionally a seamless loop). Use for "painted cinemagraph", "living illustration", "animated illustration", "cozy night illustration", "snowy night animation", "rainy night lofi scene", "painting that moves", "움직이는 그림", "살아 있는 일러스트", "그림 같은 영상", "눈 오는 밤 일러스트 영상", "비 오는 밤 풍경 애니메이션", "시네마그래프", "이 느낌으로 만들어줘", "이 스타일로 ○○ 만들어줘", "주제만 바꿔서". Source — made from https://www.threads.com/share/BAPqVJKupq.
 ---
 
 # painted-cinemagraph
@@ -9,10 +9,10 @@ One painted illustration that breathes, in the source's form. A person standing 
 across a small lit place (low eye, 3/4); apartment blocks stand close behind it and leave the frame at the top; the
 snow field runs to the bottom edge. Every layer is first painted cleanly in code — in metres, through the style's camera
 (`lib/persp.js`), lit by the scene's own lights — and then re-laid as rough gouache: flat, hard-edged, squarish marks,
-each its own value and hue (`lib/repaint.js`). The place's light is thrown onto the snow below its opening as a blotchy
-field (near-white at the threshold, warm pink further out, sinking into the cool snow at a ragged edge) where every
-lump of snow is lit on top and hollow below; the snow banked at its base glows; its underside and its edges carry bright
-lines. Then it lives: chip-shaped snow falls through four depths and warms as it passes the light, the tube stutters,
+each its own value and hue (`lib/repaint.js`). The place's light lands on the snow banked against its
+base — the bank's top lit cream to peach, its crest the brightest line, the light glowing through the snow's lip and
+dropping into lilac shadow on the bank's front — and stops short; the roof's underside and the edges facing it carry
+bright lines. Then it lives: chip-shaped snow falls through four depths and warms as it passes the light, the tube stutters,
 windows switch, steam rises, snow trembles and slides off the roof, a car's light crosses, a slow eased camera lets the
 layers part. Every frame is `seek(t)`; `render.mjs` writes the MP4.
 
@@ -32,8 +32,10 @@ Built and proven in this repo on the starter 「Last Bus」 (a bus shelter) and 
 - The hand: rough digital gouache — flat opaque hard-edged dabs, neighbours differing in value and hue, edges broken,
   no blur, no outlines, bloom ≤ .1. Measured: crisp ≥ 13.5 (the source 15.2).
 - The key: a mid-value azure snowstorm (median luminance .38–.68; the source .56), one warm place.
-- Light on snow as the source paints it: a blotchy lit field below the opening with lit crust, a glowing bank at the
-  base, a bright line under the roof, rims on edges facing the light, flakes warming as they pass it.
+- Light on snow as the source paints it: the snow banked against the base has height — the light lands on the bank's
+  top, the crest is the brightest line, it glows through the translucent lip and drops into shadow on the front; it
+  does not travel far. The ground under a lit roof is the brightest snow; a bright line under the roof, rims on edges
+  facing the light, flakes warming as they pass it.
 - Life, calm: something moves in every second, nothing jumps; moments keyed with anticipation and settle.
 - A slow eased camera (held, a push or a pull ≤ ×1.16), the title held at the end (or none). Silent MP4.
 - Code only: no images, models, video, generated or captured motion. Bundled OFL fonts; no network.
@@ -44,7 +46,7 @@ Built and proven in this repo on the starter 「Last Bus」 (a bus shelter) and 
 - Its lights (where, what kind: steady, fluo, neon, flame) and how they fall; the accent colour.
 - What lives: which windows, steam, a drum, a sign, a slide, a passing light — and when; the camera; the duration.
 - New things are built as boxes in metres (`box`, `k.solid`, `p.face`, `p.faceWindows`, `p.faceText`, `p.snowline`,
-  `k.spill`, `k.rim`) and moved with a layer's `live(c, t, x)` hook. The kits (`block`, `post`, `vend`, `shelter3`,
+  `k.spill`, `k.litFloor`, `k.rim`) and moved with a layer's `live(c, t, x)` hook. The kits (`block`, `post`, `vend`, `shelter3`,
   `snowfield` …) are examples of the hand, used only where they fit the topic.
 - Every word: kicker, title, caption — English on screen unless the brief says otherwise
   (`references/OWNER-FEEDBACK.md`).
@@ -112,8 +114,8 @@ Requirements: Node + Playwright Chromium (Canvas 2D, no GPU), ffmpeg; Python 3 o
   skill (`pixel-diorama`, `cinematic-3d`, `storybook-short` …).
 - **Rough, never hazy.** Every layer is repainted as hard-edged broken-colour dabs (`repaint`, on by default); no layer
   `blur`, bloom ≤ .1, haze light. `check.mjs` → crisp ≥ 13.5 (the source 15.2), brushwork, texture < 12 % flat tiles.
-- **Light on snow is painted.** A place's light is thrown below its opening as a blotchy lit field with lit crust
-  (`k.spill`), never a soft round pool alone; the bank at the base glows, edges facing it get a `k.rim`, flakes in front
+- **Light on snow follows the snow.** A place's light lands on a bank of snow with height below its opening (`k.spill`,
+  `drop` .4–.46) in three wide blended steps — cream, peach-pink, mauve — and stops there — never a soft round pool or a flat field reaching far out; the bank at the base glows, edges facing it get a `k.rim`, flakes in front
   of it warm. It is the brightest warm thing in a mid-value azure frame (`check.mjs` → key .38–.68, warm light, lights
   read).
 - **Alive and calm.** Every second moves a little (frame-to-frame change > .25), nothing jumps (< 9; particles wrap off

@@ -10,8 +10,8 @@
   right, going under the snow. Built from boxes with no kit shared with the starter except the blocks, the post and the
   snow field.
 - **The hour and the weather:** late night, the first heavy snow (`amount` 1.15) blowing down-left, a gust at 9 s.
-- **The light:** the room (`fluo`, #ffe0b8) leads: thrown below the window and the door onto the snow as a blotchy
-  peach-pink field with lit crust, a bright sill line, the bank at the base glowing; the neon (#ff6f93) washes the
+- **The light:** the room (`fluo`, #ffe0b8) leads: landing on the snow banked under the window and the door (lit top,
+  bright crest, a pink glow through the lip, a shadowed front, stopping short), a bright sill line; the neon (#ff6f93) washes the
   fascia; warm windows upstairs in the walk-ups; a sodium lamp at the left.
 - **Layers, far → near:** towers (.28: three apartment blocks at 120–150 m leaving the frame) · walk-ups (.6: five
   four-storey brick walk-ups with snow on their roofs and balcony rails) · street (1: snow field, the hedge band, the
@@ -35,7 +35,7 @@
 ## Stills review
 - [x] Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
       (rough, crisp, not foggy), the same light on snow? — yes: measured median .55 (source .56), crisp 18.1 (source 15.2); it reads as the same painting with a laundry in it.
-- [x] Does the light land the way the source's does — a blotchy lit field below the opening with lit lumps, a glowing bank, a bright underside?
+- [x] Does the light land the way the source's does — on a bank of snow with height (lit top, bright crest, a glow through the lip, a shadowed front), stopping short?
 - [x] Is the subject the brightest, clearest thing, sitting where the eye lands first?
 - [x] Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 - [x] Is the weather the right weight — present in every part of the frame, never hiding the subject?

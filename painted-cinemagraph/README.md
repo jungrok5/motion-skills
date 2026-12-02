@@ -2,7 +2,8 @@
 
 A living painted illustration in one fixed form: a small lit place seen low and at 3/4 in a snowstorm at night, apartment
 blocks close behind it leaving the frame, painted in code as rough digital gouache (hard-edged broken-colour dabs, a
-mid-value azure key) with its light thrown onto the snow as a blotchy lit field — then brought to life as a cinemagraph:
+mid-value azure key) with its light landing on the snow banked against its base (a lit top, a bright crest, the glow through
+the snow's lip, a shadowed front) — then brought to life as a cinemagraph:
 chip-shaped snow through four depths that warms in front of the light, a stuttering tube, switching windows, steam, snow
 sliding off the roof, a passing car's light, a slow eased camera. Give it a topic and it builds that topic's own place
 in the same form, then renders a 1920×1080 (or 1080×1920) MP4, optionally a seamless loop.

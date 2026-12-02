@@ -21,8 +21,8 @@
 <header class="hero"><div class="wrap">
   <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / painted-cinemagraph</nav>
   <h1>painted-cinemagraph</h1>
-  <p>주제를 주면 그 주제의 불 켜진 작은 장소를 원본 그림과 같은 형식으로 코드가 그리고, 그 그림이 숨 쉬듯 움직이는 시네마그래프 영상을 만듭니다. 눈보라 치는 밤, 낮은 눈높이에서 3/4로 본 장소, 프레임 위로 잘려 나가는 아파트, 딱딱한 가장자리의 거친 붓 자국, 입구 아래 눈 위로 얼룩지게 쏟아지는 따뜻한 빛은 고정이고, 주제마다 바뀌는 것은 장소와 그 안의 삶입니다. 원본: <a href="https://www.threads.com/share/BAPqVJKupq">@jwo9500_illust의 Threads 게시물</a>(눈보라 속 아파트 단지 앞 작은 매점을 그린 그림을 움직이게 한 영상)을 보고 만들었습니다.</p>
-  <ul class="tags"><li>원본과 같은 형식 · 주제만 바꿈</li><li>낮은 3/4 시점 · 잘려 나가는 아파트</li><li>거친 디지털 과슈 붓 자국</li><li>눈 위에 쏟아지는 빛</li><li>1920×1080 MP4 · 끊김 없는 루프</li></ul>
+  <p>주제를 주면 그 주제의 불 켜진 작은 장소를 원본 그림과 같은 형식으로 코드가 그리고, 그 그림이 숨 쉬듯 움직이는 시네마그래프 영상을 만듭니다. 눈보라 치는 밤, 낮은 눈높이에서 3/4로 본 장소, 프레임 위로 잘려 나가는 아파트, 딱딱한 가장자리의 거친 붓 자국, 밑동에 쌓인 눈 둔덕의 높낮이를 따라 맺히는 따뜻한 빛은 고정이고, 주제마다 바뀌는 것은 장소와 그 안의 삶입니다. 원본: <a href="https://www.threads.com/share/BAPqVJKupq">@jwo9500_illust의 Threads 게시물</a>(눈보라 속 아파트 단지 앞 작은 매점을 그린 그림을 움직이게 한 영상)을 보고 만들었습니다.</p>
+  <ul class="tags"><li>원본과 같은 형식 · 주제만 바꿈</li><li>낮은 3/4 시점 · 잘려 나가는 아파트</li><li>거친 디지털 과슈 붓 자국</li><li>눈 둔덕을 따라 맺히는 빛</li><li>1920×1080 MP4 · 끊김 없는 루프</li></ul>
 </div></header>
 
 <main>
@@ -31,8 +31,8 @@
     <h2>작업 흐름</h2>
     <dl>
       <dt>입력</dt><dd>불 켜진 장소 하나의 주제 (막차 정류장, 코인 빨래방, 포장마차, 책방, 붕어빵 노점 …)</dd>
-      <dt>브리프</dt><dd>고정된 형식 안에서 장소(미터 단위 상자, 3/4 방향), 그 불빛과 빛이 쏟아지는 입구, 뒤 건물 배치, 순간들(예비 동작 · 마무리), 카메라, 문구</dd>
-      <dt>칠하기</dt><dd>원근 카메라로 깨끗하게 그린 레이어를 딱딱한 가장자리의 각진 붓 조각으로 다시 칠함(큰 붓 → 차이가 큰 곳만 작은 붓, 조각마다 다른 명도 · 색), 입구 아래 눈 위의 얼룩진 빛과 빛을 받는 눈 덩어리</dd>
+      <dt>브리프</dt><dd>고정된 형식 안에서 장소(미터 단위 상자, 3/4 방향), 그 불빛과 빛이 닿는 입구 밑동, 뒤 건물 배치, 순간들(예비 동작 · 마무리), 카메라, 문구</dd>
+      <dt>칠하기</dt><dd>원근 카메라로 깨끗하게 그린 레이어를 딱딱한 가장자리의 각진 붓 조각으로 다시 칠함(큰 붓 → 차이가 큰 곳만 작은 붓, 조각마다 다른 명도 · 색), 밑동 눈 둔덕의 윗면 · 꼭대기 선에 맺히고 눈 속으로 분홍빛이 스며든 뒤 앞면 그림자로 끊기는 빛</dd>
       <dt>움직임</dt><dd>각진 물감 조각 눈 네 겹(불빛 앞에서 물듦), 불빛의 숨과 떨림, 창문, 김, 지붕 눈 미끄러짐, 지나가는 차 불빛, 주제만의 <code>live</code> 부분, 이징된 느린 카메라</dd>
       <dt>검사 · 출력</dt><dd>check.mjs(원본에서 잰 명도 · 선명도, 결정성, 붓 자국, 깊이, 불빛, 살아 있되 잔잔함, 시차, 카메라 이징, 루프 이음매, 문구, 주제별 설계)와 원본 옆 스틸 검토, 라이브 HTML 페이지와 무음 MP4</dd>
     </dl>
@@ -62,7 +62,7 @@ node painted-cinemagraph/scripts/render.mjs my-film   # → out/my-film.mp4</cod
       <p>원본에 없는 주제를 같은 형식으로 그렸습니다. 4층 빌라 줄 끝의 단층 24시간 코인 빨래방을 3/4로 보고, 키트 없이 상자와 면 도구로 직접 지었습니다. 창 너머 세탁기 네 대에서 빨래가 저마다 다른 속도로 돌고(<code>live</code>) 한 대는 비어 있으며, 옆벽 배기구에서 김이 나고, 오른쪽 빨간 차가 눈에 묻혀 갑니다.</p>
       <div class="grid">
         <a class="tile" href="demo/spin-cycle/?t=2.6" target="_blank" rel="noopener">
-          <img src="samples/spin-cycle-2-6.jpg" alt="눈보라 속 빌라 줄 앞, 3/4로 보이는 청록색 단층 코인 빨래방의 분홍 네온 간판이 떨리는 순간, 창 아래 눈 위에 쏟아진 살구빛" loading="lazy" width="640" height="360">
+          <img src="samples/spin-cycle-2-6.jpg" alt="눈보라 속 빌라 줄 앞, 3/4로 보이는 청록색 단층 코인 빨래방의 분홍 네온 간판이 떨리는 순간, 창 아래 눈 둔덕에 맺힌 살구빛" loading="lazy" width="640" height="360">
           <div class="cap"><span class="no">순간 · 3초</span><b>네온이 떨림</b><span class="how">간판의 네온이 몇 프레임 깜빡였다가 다시 버팀</span></div></a>
         <a class="tile" href="demo/spin-cycle/?t=7.4" target="_blank" rel="noopener">
           <img src="samples/spin-cycle-7-4.jpg" alt="빨래방 지붕 앞쪽 눈이 떨리며 미끄러지기 직전, 창 너머 세탁기들" loading="lazy" width="640" height="360">
@@ -77,11 +77,11 @@ node painted-cinemagraph/scripts/render.mjs my-film   # → out/my-film.mp4</cod
     </div>
     <div class="group">
       <h3>Last Bus <small>스타터 · 눈 · 14초</small></h3>
-      <p>원본과 같은 형식의 스타터입니다. 아파트 단지 앞 눈보라 속 버스 정류장을 낮은 3/4로 보고, 형광등이 정류장 아래 눈 위로 살구빛을 얼룩지게 쏟아 내며, 자판기 두 대가 옆에서 웅웅거립니다.</p>
+      <p>원본과 같은 형식의 스타터입니다. 아파트 단지 앞 눈보라 속 버스 정류장을 낮은 3/4로 보고, 형광등 빛이 정류장 밑동에 쌓인 눈 둔덕 윗면에 살구빛으로 맺히고, 자판기 두 대가 옆에서 웅웅거립니다.</p>
       <div class="grid">
         <a class="tile" href="demo/starter/?t=1" target="_blank" rel="noopener">
-          <img src="samples/starter-1.jpg" alt="눈보라 속 아파트 단지 앞, 겨자색 지붕의 버스 정류장과 분홍 · 하늘색 자판기, 정류장 아래 눈 위에 얼룩지게 번진 살구빛" loading="lazy" width="640" height="360">
-          <div class="cap"><span class="no">장면 · 1초</span><b>정류장의 불빛</b><span class="how">낮은 3/4 시점, 눈 위에 쏟아진 빛과 빛을 받는 눈 덩어리</span></div></a>
+          <img src="samples/starter-1.jpg" alt="눈보라 속 아파트 단지 앞, 겨자색 지붕의 버스 정류장과 분홍 · 하늘색 자판기, 정류장 밑동 눈 둔덕 윗면에 맺힌 살구빛" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 1초</span><b>정류장의 불빛</b><span class="how">낮은 3/4 시점, 눈 둔덕을 따라 맺히는 빛</span></div></a>
         <a class="tile" href="demo/starter/?t=3.1" target="_blank" rel="noopener">
           <img src="samples/starter-3-1.jpg" alt="정류장 형광등이 떨려 어두워진 순간" loading="lazy" width="640" height="360">
           <div class="cap"><span class="no">순간 · 3초</span><b>형광등이 떨림</b><span class="how">정류장이 몇 프레임 떨리다 다시 켜짐</span></div></a>
@@ -101,7 +101,7 @@ node painted-cinemagraph/scripts/render.mjs my-film   # → out/my-film.mp4</cod
 
 <section id="works"><div class="wrap">
   <h2>실제 작품</h2>
-  <p class="lead">이 레포에서 만든 스킬입니다. 원본 그림의 형식(시점 · 구도), 붓의 거칠기, 명도와 색, 눈 위의 빛을 원본 프레임 옆에 놓고 재서 맞췄습니다. 그 그림과 매점은 가져오지 않았고 생성 영상도 쓰지 않은 채 붓, 빛, 날씨, 움직임을 모두 코드로 만들었습니다.</p>
+  <p class="lead">이 레포에서 만든 스킬입니다. 원본 그림의 형식(시점 · 구도), 붓의 거칠기, 명도와 색, 눈 둔덕을 따라 맺히는 빛을 원본 프레임 옆에 놓고 재서 맞췄습니다. 그 그림과 매점은 가져오지 않았고 생성 영상도 쓰지 않은 채 붓, 빛, 날씨, 움직임을 모두 코드로 만들었습니다.</p>
   <div class="works">
     <a class="work" href="demo/spin-cycle/" target="_blank" rel="noopener"><b>「Spin Cycle」</b><span>첫눈 · 코인 빨래방 · 15초</span><span class="url">painted-cinemagraph/examples/spin-cycle</span></a>
     <a class="work" href="demo/starter/" target="_blank" rel="noopener"><b>「Last Bus」</b><span>스타터 · 눈 · 버스 정류장 · 14초</span><span class="url">painted-cinemagraph/starter</span></a>
