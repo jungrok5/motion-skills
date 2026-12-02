@@ -6,7 +6,7 @@ four small moments. Everything is a closed-form function of t, so `seek(t)` draw
 ## Weather (`weather: { … }`)
 | kind | what | notes |
 |---|---|---|
-| `snow` | painterly blobs in four depths: far (behind the middle ground), mid, near (in front of all), bokeh (out of focus) | sizes and speeds grow with nearness; near flakes stretch a little with speed |
+| `snow` | painted chips (5–7 corners, white with pale lilac / blue / grey tints) in four depths: far (behind the middle ground), mid, near (in front of all), bokeh (out of focus) | sizes and speeds grow with nearness; each chip keeps its own turn and stretches along its diagonal path; chips passing in front of a light take its colour |
 | `rain` | streaks (a 1/45 s shutter, angled by the wind) + drops that land on the lens and slide | with `p.ground` bands, rings spread on the wet street |
 | `petals` | tumbling petals (rotating, foreshortening) | spring nights, a cherry tree in a lamp's light |
 | `none` | no particles | steam, windows and moments carry the life |

@@ -253,6 +253,80 @@ export function painter(ctx, { seed = 1, layer = 0, W, H, reg }) {
     gr.addColorStop(0, css(c, a * .45)); gr.addColorStop(1, css(c, a1 ?? a)); ctx.fillStyle = gr; ctx.fillRect(-W, -H, W * 3, H * 3); ctx.restore();
   };
 
+  // ── perspective (lib/persp.js): paint on a face of a box in its own (u, v) units ──
+  p.face = (face, u0, v0, u1, v1, o = {}) => p.poly(face.quad(u0, v0, u1, v1), o);
+  // a lumpy snow band lying along a screen polyline (a roof edge seen at an angle): h px thick, rising above the line
+  p.snowline = (pts, o = {}) => {
+    const h = o.h ?? 14, col = o.color || '#eef2fb', top = [], bot = [], s0 = r() * 60; let L = 0;
+    const seg = []; for (let k = 0; k < pts.length - 1; k++) { const d = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); seg.push(d); L += d; }
+    const n = Math.max(8, Math.round(L / 7));
+    const along = u => { let d = u * L, k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const t = seg[k] ? d / seg[k] : 0; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]; };
+    for (let i = 0; i <= n; i++) { const u = i / n, [x, y] = along(u), e = Math.pow(Math.sin(Math.PI * Math.min(1, Math.min(u, 1 - u) * (o.taper ?? 3) + .02)), .5), hh = h * (o.hk ? o.hk(u) : 1);
+      top.push([x, y - hh * e * (.6 + .4 * noise2(s0 + i * .33, 0))]); bot.push([x, y + (o.drip ?? hh * .25) * e * noise2(s0 + i * .8, 5)]); }
+    p.poly([...top, ...bot.reverse()], { color: col, to: o.under || mix(col, '#a3aedb', .5), brush: o.brush ?? Math.max(4, h * .4), dir: 0, spread: 10, rough: .6, jitter: { h: 4, s: .1, l: .03 }, alpha: [.3, .6], lit: o.lit });
+    return { top, bot };
+  };
+  // a grid of windows on a face (margins in u / v); lit warm or dark cool, `live` of them switch in the film; each is
+  // a quad in perspective. Returns the quads.
+  p.faceWindows = (face, o = {}) => {
+    const cols = o.cols ?? 6, rows = o.rows ?? 10, [mu0, mu1] = o.mu || [.06, .06], [mv0, mv1] = o.mv || [.05, .06], gx = o.gx ?? .42, gy = o.gy ?? .45;
+    const warm = o.warm || ['#ffd27a', '#ffb866', '#ffe2a6', '#f6a77e', '#ffc98f'], dark = rgb(o.dark || '#3d4a7c'), out = [];
+    const cw = (1 - mu0 - mu1) / cols, ch = (1 - mv0 - mv1) / rows;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      if (o.skip && r() < o.skip) continue;
+      const u0 = mu0 + (i + gx / 2) * cw, v0 = mv0 + (j + gy / 2) * ch, u1 = u0 + cw * (1 - gx), v1 = v0 + ch * (1 - gy);
+      out.push({ q: face.quad(u0, v0, u1, v1), on: r() < (o.lit ?? .3), c: rgb(pick(warm)) });
+    }
+    const live = new Set(); const nLive = Math.min(o.live ?? 0, out.length); while (live.size < nLive) live.add(Math.floor(r() * out.length));
+    out.forEach((b, k) => {
+      const isLive = live.has(k), xs = b.q.map(q => q[0]), ys = b.q.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      ctx.beginPath(); ctx.moveTo(...b.q[0]); for (const q of b.q.slice(1)) ctx.lineTo(...q); ctx.closePath();
+      if (b.on && !isLive) { ctx.fillStyle = css(mix(b.c, '#ffffff', r() * .3)); ctx.globalAlpha = rr(.85, 1); ctx.fill(); ctx.globalAlpha = 1; if (o.glow !== 0) p.glow(x + w / 2, y + h / 2, Math.max(w, h) * 1.6, b.c, .2); }
+      else { ctx.fillStyle = css(jit(dark, { h: 8, s: .12, l: .04 })); ctx.globalAlpha = rr(.7, .95); ctx.fill(); ctx.globalAlpha = 1; }
+      if (isLive) reg.windows.push({ layer, x, y, w, h, q: b.q, on: b.on, c: b.c, id: reg.windows.length });
+      strokes++;
+    });
+    return out;
+  };
+  // text on a face (a sign), mapped by the face's affine frame at (u0, v0)–(u1, v1)
+  p.faceText = (face, u0, v0, u1, v1, txt, o = {}) => {
+    const A = face.at(u0, v1), B = face.at(u1, v1), C = face.at(u0, v0), w = 1000, h = 1000 * (o.aspect ?? .22);   /* top-left, top-right, bottom-left: canvas y runs down */
+    ctx.save(); ctx.transform((B[0] - A[0]) / w, (B[1] - A[1]) / w, (C[0] - A[0]) / h, (C[1] - A[1]) / h, A[0], A[1]);
+    ctx.font = o.font || `600 ${h * .62}px PCSerif, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = css(o.color || '#fff');
+    if (o.glow) { ctx.shadowColor = css(o.glow); ctx.shadowBlur = o.blur ?? 30; }
+    ctx.fillText(txt, w / 2, h / 2, w * .94); ctx.restore();
+  };
+
+  // light thrown out of an opening onto the snow — not a shape but a field of blotches: from the threshold A–B out
+  // along `out` (screen vector), dense near-white at the threshold, warm pink further out, sparse and sinking into the
+  // cool snow at its ragged edge; on top, every lump of snow catches the light on its top and keeps a cool hollow
+  // under it. That is how the source paints light on snow.
+  const blot = (x, y, w, h, ang, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = css(c); ctx.beginPath(); const k = 6 + (r() * 3 | 0), ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let j = 0; j < k; j++) { const t = j / k * 6.2832, jr = .7 + r() * .45, px = Math.cos(t) * w * jr, py = Math.sin(t) * h * jr; ctx.lineTo(x + px * ca - py * sa, y + px * sa + py * ca); }
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; strokes++; };
+  p.blot = blot;
+  p.spill = (A, B, out, o = {}) => {
+    const hot = rgb(o.hot || '#fff4e8'), warm = rgb(o.color || '#ebb8b0'), cool = rgb(o.cool || '#9e98c9'), sc = o.scale ?? 1, spr = o.widen ?? .5;
+    const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ax = B[0] - A[0], ay = B[1] - A[1], hw = Math.hypot(ax, ay) / 2, ux = ax / (2 * hw), uy = ay / (2 * hw);
+    const len = Math.hypot(out[0], out[1]), nx = out[0] / len, ny = out[1] / len, s0 = r() * 50;
+    const field = (x, y) => { const dx = x - mx, dy = y - my, t = (dx * nx + dy * ny) / len, s = (dx * ux + dy * uy) / (hw * (1 + Math.max(0, t) * spr));
+      if (t < -.04) return 9; return Math.hypot(Math.max(0, t), Math.max(0, Math.abs(s) - .7) / .3) + (noise2(s0 + x * .012, y * .02) - .5) * .5; };
+    const corners = [A, B, [B[0] + out[0] + ux * hw * spr * 1.3, B[1] + out[1] + uy * hw * spr * 1.3], [A[0] + out[0] - ux * hw * spr * 1.3, A[1] + out[1] - uy * hw * spr * 1.3]];
+    const xs = corners.map(q => q[0]), ys = corners.map(q => q[1]), x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 10, y1 = Math.max(...ys) + 30;
+    const col = d => d < .22 ? mix('#fffaf2', hot, d / .22) : d < .6 ? mix(hot, warm, (d - .22) / .38) : mix(warm, cool, Math.min(1, (d - .6) / .5));
+    // the field, far blotches first so the bright threshold sits on top
+    const pts = []; const n = Math.round((x1 - x0) * (y1 - y0) / (90 * sc * sc));
+    for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), d = field(x, y); if (d < 1.1) pts.push([x, y, d]); }
+    pts.sort((p1, p2) => p2[2] - p1[2]);
+    for (const [x, y, d] of pts) { if (d > .75 && r() < (d - .75) * 2.4) continue;                       // sparse at the edge
+      const w = (9 + r() * 16) * sc * (1 + d * .5), h = w * (.3 + r() * .2); blot(x, y, w, h, (r() - .5) * .3, col(d + (r() - .5) * .08), d > .8 ? .55 : .85); }
+    // the crust: lumps lit on top, hollow below
+    for (let i = 0; i < n * .35; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), d = field(x, y); if (d > .95) continue;
+      const w = (7 + r() * 16) * sc * (.8 + d * .6), h = w * (.3 + r() * .15);
+      blot(x, y + h * .55, w * 1.05, h * .55, (r() - .5) * .2, mix(cool, warm, .25 - d * .2), .7);
+      blot(x, y - h * .1, w * .9, h * .45, (r() - .5) * .2, mix('#fffdf8', warm, d * .75), .9 * (1 - d * .4)); }
+  };
+
   // registers (the film animates these)
   p.ledge = (id, x0, x1, y, o = {}) => { reg.ledges[id] = { id, layer, x0, x1, y, ground: o.ground ?? y + 120, color: rgb(o.color || '#eef2fb') }; };
   p.steam = (o) => { reg.steam.push({ layer, x: o.x, y: o.y, rate: o.rate ?? 2.2, rise: o.rise ?? 46, spread: o.spread ?? 24, size: o.size ?? 26, life: o.life ?? 3.2, color: rgb(o.color || '#dfe6f5'), a: o.a ?? .22, seed: reg.steam.length + 1 }); };

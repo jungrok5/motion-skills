@@ -6,8 +6,9 @@
 // melt into colour notes, far layers stay loose. Deterministic (seeded).
 import { rng } from './paint.js';
 
-// brushes: radii in scene px, big → small. loose: 0 (follow detail) … 1 (stop early, keep it abstract).
-export function repaint(src, { scale = 1, brushes = [16, 7, 3], seed = 1, dir = 0, spread = 28, threshold = 26, alpha = .92, jitter = 1 } = {}) {
+// brushes: radii in scene px, big → small; follow: dabs turn along edges (off for far blocks: vertical dabs keep
+// windows as soft upright notes).
+export function repaint(src, { scale = 1, brushes = [16, 7, 3], seed = 1, dir = 0, spread = 28, threshold = 26, alpha = .92, jitter = 1, follow = true, aspect = 2.2, vary = 24, broken = .16 } = {}) {
   const W = src.width, H = src.height, sx = src.getContext('2d', { willReadFrequently: true });
   const ref = sx.getImageData(0, 0, W, H).data;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
@@ -32,12 +33,18 @@ export function repaint(src, { scale = 1, brushes = [16, 7, 3], seed = 1, dir = 
       }
       // direction: along an edge if there is one, else the layer's direction
       const q = Math.max(1, r * .6), gx = lum(at(x + q, y)) - lum(at(x - q, y)), gy = lum(at(x, y + q)) - lum(at(x, y - q)), gm = Math.hypot(gx, gy);
-      const ang = gm > 18 ? Math.atan2(gy, gx) + Math.PI / 2 + (R() - .5) * .25 : d0 + (R() - .5) * 2 * sp;
-      const v = (R() - .5) * 14, w = (R() - .5) * 10;
+      const ang = follow && gm > 18 ? Math.atan2(gy, gx) + Math.PI / 2 + (R() - .5) * .25 : d0 + (R() - .5) * 2 * sp;
+      // broken colour: every dab its own value, some pushed warm or cool — neighbours differ, the surface reads rough
+      const v = (R() - .5) * vary, w = (R() - .5) * vary * .6 + (R() < broken ? (R() < .5 ? 1 : -1) * vary * .9 : 0);
       const rr = Math.max(0, Math.min(255, ref[i] + v + w)), gg = Math.max(0, Math.min(255, ref[i + 1] + v)), bb = Math.max(0, Math.min(255, ref[i + 2] + v - w));
       c.globalAlpha = alpha * Math.min(1, a * 1.1); c.fillStyle = `rgb(${rr | 0},${gg | 0},${bb | 0})`;
-      const L = r * (1.1 + R() * 1.1), T = r * (.45 + R() * .4);
-      c.beginPath(); c.ellipse(x, y, L, T, ang, 0, 6.2832); c.fill(); dabs++;
+      const T = r * (.45 + R() * .4), L = Math.max(T, T * (aspect * (.75 + R() * .5)));   /* aspect: dab length / width */
+      // a flat, hard-edged mark: a squarish blade with a slightly ragged outline (a gouache brush laid down and lifted)
+      const ca = Math.cos(ang), sa = Math.sin(ang), nk = 5 + (R() * 3 | 0);
+      c.beginPath();
+      for (let j = 0; j < nk; j++) { const t = j / nk * 6.2832, ex = Math.cos(t), ey = Math.sin(t), sq = 1 / Math.max(Math.abs(ex), Math.abs(ey)) * .85 + .15, jr = .82 + R() * .3;
+        const px = ex * sq * L * jr, py = ey * sq * T * jr; c.lineTo(x + px * ca - py * sa, y + px * sa + py * ca); }
+      c.closePath(); c.fill(); dabs++;
     }
   });
   c.globalAlpha = 1;

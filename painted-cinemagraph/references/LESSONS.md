@@ -1,6 +1,25 @@
 # Lessons
 
-Problem → cause → fix, from building the starter and the example.
+Problem → cause → fix, from building the starter and the example. v2 (after the owner's review, `FEEDBACK.md`) first.
+
+- **It did not look like the source at all (v1).** The skill took the source's nouns and painted them frontally on a
+  stage with a sky band, soft strokes, blur and bloom, a dark navy night. → Measure the source frame (value, hue per
+  region, crispness) and put a still beside it at the same size at every step; the form is fixed (`lib/persp.js`), the
+  hand is `repaint`, the light is `spill`. `check.mjs` gained `crisp` and a key taken from the source's numbers.
+- **Painted light came out as a carpet.** A polygon spill with inset bands read as a rug with a border. → The spill is a
+  field of blotches whose colour and density follow a noisy distance from the threshold.
+- **Projected spill lay sideways.** Throwing the light "2.3 m out" from a face turned −18° projects mostly sideways on
+  screen (−180 px across, 42 px down), so it squeezed into a column. → The spill is painted below the threshold on
+  screen, `drop` × the opening's height deep — an illustrator's choice, not a projection.
+- **The dark band behind the place vanished.** It sat in an earlier layer, under the snow field. → Paint it in the
+  place's layer after the snow field.
+- **Far windows became confetti, then streaks.** Edge-following dabs smeared lit windows diagonally; upright long dabs
+  made them streaks. → Far layers: upright dabs, no edge following, `aspect` 1.35, smaller brushes.
+- **A reused variable name froze the page.** A `const k` in the dab code shadowed the loop's `k` (temporal dead zone). →
+  `nk`. Look for this when adding code inside the repaint loop.
+
+## v1
+
 
 - **Warm light read as white fog.** Light was added with `screen`, which can only push a colour toward white: lilac snow
   under a peach lamp turned pale grey, not peach. → `shine`: a lit surface takes the light's hue at a little more than its

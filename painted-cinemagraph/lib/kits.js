@@ -126,3 +126,133 @@ export function tree(p, o) {
   };
   branch(x, base, -Math.PI / 2 + (R() - .5) * .1, h * .42, o.w ?? 9, o.depth ?? 4);
 }
+
+// ───────────── the style's camera (lib/persp.js): things standing in the snow, seen low and at 3/4 ─────────────
+// A box `b = box(cam, {...})` from persp.js; each kit below paints its visible faces far → near with the brush.
+import { box } from './persp.js';
+export { box };
+export { view } from "./persp.js";
+
+// light thrown out of an opening in a face (u0..u1 along its bottom) onto the snow in front: below the threshold on
+// screen, `drop` × the opening's height deep, widening by `spread`; plus the lit snow banked at the base (p.spill).
+export function spill(p, cam, face, o = {}) {
+  const [nx, nz] = face.n, u0 = o.u0 ?? .05, u1 = o.u1 ?? .95, sp = o.spread ?? .35;
+  const A = face.world(u0, 0), B = face.world(u1, 0), ax = B[0] - A[0], az = B[2] - A[2], al = Math.hypot(ax, az) || 1, ux = ax / al, uz = az / al;
+  const P0 = cam.P(A[0] + nx * .05, 0, A[2] + nz * .05), P1 = cam.P(B[0] + nx * .05, 0, B[2] + nz * .05);
+  // painted, not projected: the light lies below the threshold on screen, as deep as `drop` × the opening's height
+  const tx = P1[0] - P0[0], ty = P1[1] - P0[1], tl = Math.hypot(tx, ty) || 1, H0 = Math.abs(face.at(.5, 1)[1] - face.at(.5, 0)[1]);
+  let ox = -ty / tl, oy = tx / tl; if (oy < 0) { ox = -ox; oy = -oy; }
+  const drop = (o.drop ?? .6) * H0;
+  p.spill(P0, P1, [ox * drop, oy * drop], { color: o.color, hot: o.hot, cool: o.cool, widen: sp, scale: cam.s(face.depth) / 120 });
+  // the snow banked against the base catches the light full on: a bright lumpy band along the threshold
+  if (o.bank !== false) p.snowline([cam.P(A[0] + nx * .15, 0, A[2] + nz * .15), cam.P(B[0] + nx * .15, 0, B[2] + nz * .15)], { h: cam.s(face.depth) * (o.bankH ?? .2), taper: 4, color: o.hot || '#fff3e6', under: o.color || '#ebb8b0', lit: 0 });
+  const pts = [P0, P1];
+  return pts;
+}
+
+// a warm bright line along an edge that faces a light (the rim the source puts on every shelf and machine edge)
+export function rim(p, a, b, o = {}) { p.line([a, b], { width: o.width ?? 3, color: o.color || '#fff0dc', alpha: o.alpha ?? .85, lit: 0 }); p.glow((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]) * .6, o.color || '#ffe6cc', .18, (o.width ?? 3) * 6); }
+
+// paint a box's visible faces: colors { front, back, left, right, top, bottom } (missing → side = front darkened)
+export function solid(p, b, o = {}) {
+  const base = o.color || '#8a8fb8', side = o.side || mix(base, '#2a2f55', .28), top = o.top || mix(base, '#ffffff', .35);
+  const col = f => o[f.name] || (f.name === 'front' || f.name === 'back' ? base : f.name === 'top' ? top : f.name === 'bottom' ? mix(base, '#1c2040', .4) : side);
+  for (const f of b.visible) p.poly(f.quad(0, 0, 1, 1), { color: col(f), to: o.to ? mix(col(f), o.to, .5) : undefined, brush: o.brush ?? 6, dir: f.name === 'top' || f.name === 'bottom' ? 0 : (o.dir ?? 90), spread: 10, alpha: o.alpha || [.25, .5], rough: o.rough ?? .3, lit: o.lit });
+  return b;
+}
+
+// the snow field from the horizon down: far lavender → near pale, laid in flat strokes, with soft drifts and tracks
+export function snowfield(p, cam, o = {}) {
+  const near = o.color || '#dfe4f6', far = o.far || '#a9b2dc', y0 = cam.hy - 6;
+  p.rect(-p.W * .2, y0, p.W * 1.4, p.H * 1.3 - y0, { color: far, to: near, grad: [0, y0, 0, p.H], brush: o.brush ?? 18, dir: 0, spread: 6, density: 1.2, alpha: [.3, .6], jitter: { h: 8, s: .14, l: .06 }, rough: .6 });
+  for (const t of o.tracks || []) p.line(t.map(([x, z]) => cam.P(x, 0, z)), { width: o.trackW ?? 7, color: o.trackColor || mix(far, '#6f78b4', .3), alpha: .35 });
+  // the crust: bright wind-packed dabs and cool hollows, denser and bigger toward the eye
+  const R = p.r; for (let i = 0; i < (o.crust ?? 700); i++) { const v = Math.pow(R(), .7), y = y0 + 8 + v * (p.H - y0 + 40), sc = .3 + v * 1.4, x = -100 + R() * (p.W + 200), bright = R() < .55;
+    p.stroke(x, y, (R() - .5) * .25, 18 * sc * (1 + R()), 5 * sc * (.6 + R() * .6), bright ? mix(near, '#ffffff', .35 + R() * .3) : mix(far, '#566c9c', .25 + R() * .25), bright ? .5 : .4); }
+  for (const [x, z, w, h] of o.drifts || []) { const [sx, sy] = cam.P(x, 0, z), s = cam.s(z); p.mound(sx - w * s / 2, sx + w * s / 2, sy, h * s, { color: o.drift || mix(near, '#ffffff', .3), to: near, depth: 20, brush: Math.max(6, s * .12) }); }
+}
+
+// an apartment block: front and side faces, a dense window grid on each (2.8 m floors), some lit warm, some live
+export function block(p, cam, o) {
+  const b = box(cam, { x: o.x, z: o.z, w: o.w ?? 30, d: o.d ?? 14, h: o.h ?? 50, yaw: o.yaw ?? 0 });
+  const col = o.color || '#7c8bc2', side = o.side || mix(col, '#384274', .3);
+  for (const f of b.visible) { if (f.name === 'top' || f.name === 'bottom') continue;
+    p.poly(f.quad(0, 0, 1, 1), { color: f.name === 'front' || f.name === 'back' ? col : side, to: mix(f.name === 'front' ? col : side, '#4a5488', .25), brush: o.brush ?? 10, dir: 90, spread: 6, alpha: [.25, .45], rough: .3 });
+    const floors = Math.max(2, Math.round(f.h / (o.floor ?? 2.8))), cols = Math.max(1, Math.round(f.w / (o.bay ?? 3.2)));
+    p.faceWindows(f, { cols, rows: floors, lit: o.lit ?? .3, live: f.name === 'front' ? (o.live ?? 2) : 0, gx: o.gx ?? .45, gy: o.gy ?? .42, mu: [.04, .04], mv: [.02, .02], dark: o.dark || mix(col, '#2e3866', .4), warm: o.warm, skip: o.skip });
+    // structure: every other bay a shade darker (the wall between window columns), so the slab reads as a building
+    for (let k = 0; k < cols; k += 2) p.poly(f.quad(k / cols, 0, (k + .35) / cols, 1), { color: mix(f.name === 'front' ? col : side, '#2c3863', .18), brush: o.brush ?? 10, dir: 90, spread: 4, alpha: [.2, .35], lit: 0 });
+    if (o.bands !== 0) for (let k = 1; k < floors; k++) p.line([f.at(0, k / floors), f.at(1, k / floors)], { width: Math.max(1, cam.s(f.depth) * .12), color: mix(col, '#ffffff', .25), alpha: .35, lit: 0 });
+  }
+  return b;
+}
+
+// a post (lamp / utility): a tapered pole from the ground, a crossarm, optional wires out of frame and a lamp
+// (registers light `o.lamp.id`)
+export function post(p, cam, o) {
+  const { x, z } = o, h = o.h ?? 7.5, s = cam.s(z), base = cam.P(x, 0, z), top = cam.P(x, h, z), col = o.color || '#2a2e48';
+  p.poly([[top[0] - s * .05, top[1]], [top[0] + s * .05, top[1]], [base[0] + s * .08, base[1]], [base[0] - s * .08, base[1]]], { color: col, to: mix(col, '#151830', .3), brush: Math.max(3, s * .06), dir: 90, alpha: [.4, .7], rough: .3 });
+  if (o.arm !== 0) { const a0 = cam.P(x - .7, h - .5, z), a1 = cam.P(x + .7, h - .5, z); p.line([a0, a1], { width: s * .09, color: col }); p.snowline([a0, a1], { h: s * .1, taper: 6 }); }
+  for (const w of o.wires || []) p.wire(cam.P(x + (w[0] ?? 0), h - .5, z), w[1], w[2] ?? 40, { color: mix(col, '#8f9ad0', .35), width: Math.max(1.5, s * .018), alpha: .7 });
+  let L = null;
+  if (o.lamp) { const lx = x + (o.lamp.dx ?? -1.1), ly = h - (o.lamp.dy ?? .9), hp = cam.P(lx, ly, z);
+    p.line([cam.P(x, ly + .35, z), cam.P(lx + .25, ly + .3, z), hp], { width: s * .06, color: col });
+    L = p.light(o.lamp.id || 'lamp', { x: hp[0], y: hp[1] + s * .08, r: o.lamp.r ?? s * 1.3, color: o.lamp.color || '#ffc98a', a: o.lamp.a ?? .5, kind: o.lamp.kind || 'steady', reach: o.lamp.reach ?? s * 4, k: o.lamp.k ?? .55, sy: 1.4 });
+    p.ellipse(hp[0], hp[1] + s * .04, s * .22, s * .07, { color: mix(o.lamp.color || '#ffc98a', '#ffffff', .6), brush: 2, lit: 0, alpha: [.7, .95] }); }
+  if (o.snow !== 0) p.snowline([cam.P(x - .12, h, z), cam.P(x + .12, h, z)], { h: s * .12, taper: 4 });
+  return L;
+}
+
+// a vending machine as a box: body, lit panel of drinks on its front, slot, snow on top; registers its light
+export function vend(p, cam, o) {
+  const b = box(cam, { x: o.x, z: o.z, w: o.w ?? .95, d: o.d ?? .8, h: o.h ?? 1.85, yaw: o.yaw ?? 0 }), col = o.color || '#f0a6c0';
+  solid(p, b, { color: col, side: mix(col, '#7d5a8e', .3), brush: Math.max(3, cam.s(o.z) * .05), top: '#eef2fb' });
+  const f = b.front, s = cam.s(o.z), panel = f.quad(.1, .45, .9, .92), xs = panel.map(q => q[0]), ys = panel.map(q => q[1]);
+  p.poly(panel, { color: o.panel || '#fff5e8', brush: 3, alpha: [.2, .4], lit: .2 });
+  p.dabs(Math.min(...xs) + 2, Math.min(...ys) + 2, Math.max(...xs) - Math.min(...xs) - 4, Math.max(...ys) - Math.min(...ys) - 4, { rows: 4, colors: o.goods || ['#e2574f', '#4a86d6', '#f2c14e', '#6dbb73', '#ffffff', '#f07fa8'], size: s * .07, shelf: '#ffffff', lit: 0 });
+  p.face(f, .2, .12, .8, .22, { color: mix(col, '#3a2c4a', .55), brush: 2, alpha: [.4, .6] });
+  p.face(f, .62, .3, .82, .4, { color: mix(col, '#3a2c4a', .4), brush: 2, alpha: [.4, .6] });
+  p.snowline([b.front.at(0, 1), b.front.at(1, 1), b.right.vis ? b.right.at(1, 1) : b.front.at(1, 1)], { h: s * .13, taper: 4 });
+  if (o.rim !== false) rim(p, f.at(0, .02), f.at(0, .98), { width: s * .03, color: '#ffe8dc', alpha: .7 });
+  if (o.spill !== false) spill(p, cam, f, { u0: .02, u1: .98, drop: .35, spread: .3, color: o.spillColor || mix(o.light || '#fff0e4', col, .45), bankH: .12 });
+  const c = f.at(.5, .7);
+  return p.light(o.id || 'vend', { x: c[0], y: c[1], r: o.r ?? s * 1.4, color: o.light || '#fff0e4', a: o.a ?? .4, kind: o.kind || 'neon', reach: o.reach ?? s * 3, k: o.k ?? .45, sy: .8, area: [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)] });
+}
+
+// a bus shelter at 3/4: four posts, a roof slab (registers ledge 'shelter-roof'), a lit back panel, a lightbox ad at
+// one end (registers light 'shelter-ad'), a bench; a tube under the roof floods it (light 'shelter-tube', fluo)
+export function shelter3(p, cam, o) {
+  const { x, z } = o, yaw = o.yaw ?? -18, w = o.w ?? 5.2, d = o.d ?? 1.7, h = o.h ?? 2.45, s = cam.s(z);
+  const frame = o.frame || '#3a3f63', roofC = o.roof || '#d9764e', glass = o.glass || '#ffe6df';
+  const B = (lx, lz, bw, bd, bh, y0 = 0) => { const a = yaw * Math.PI / 180; return box(cam, { x: x + lx * Math.cos(a) - lz * Math.sin(a), z: z + lx * Math.sin(a) + lz * Math.cos(a), w: bw, d: bd, h: bh, y0, yaw }); };
+  const inside = B(0, 0, w, d, h), c0 = inside.front.at(.5, .55);
+  const tube = p.light('shelter-tube', { x: c0[0], y: c0[1], r: s * 3, color: o.light || '#ffe2d8', a: .5, kind: 'fluo', reach: s * 4.2, k: o.k ?? .85, sx: 1.6, sy: .7, area: (() => { const q = inside.front.quad(0, 0, 1, 1), xs = q.map(v => v[0]), ys = q.map(v => v[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; })() });
+  const adB = B(w / 2 - .7, .05, 1.25, .28, 2.0, .1), ac = adB.front.at(.5, .5);
+  const ad = p.light('shelter-ad', { x: ac[0], y: ac[1], r: s * 1.5, color: o.adLight || '#fff1e6', a: .45, kind: 'fluo', reach: s * 3.6, k: .75, sy: .9 });
+  // back panel (lit glass), bench, posts behind; the ad box; the roof; the front posts
+  const back = solid(p, B(-.6, d / 2 - .06, w - 1.5, .08, 2.0, .25), { color: glass, to: mix(glass, '#ffb08a', .55), side: mix(glass, '#b9a2c8', .3), brush: Math.max(3, s * .06), dir: 90 });
+  // what shows through the lit glass: a route map, a timetable, the frame between panes, a bin
+  p.face(back.front, .08, .42, .34, .86, { color: '#f6d9c6', brush: 3, alpha: [.3, .5], lit: .3 });
+  for (let k = 0; k < 5; k++) p.face(back.front, .1, .5 + k * .07, .3, .53 + k * .07, { color: ['#5b77b8', '#e06a5d', '#62a07a', '#f0b84e', '#5b77b8'][k], brush: 2, alpha: [.5, .7], lit: .2 });
+  p.face(back.front, .42, .5, .6, .82, { color: '#fff3df', brush: 2, alpha: [.4, .6], lit: .2 });
+  for (const u of [.37, .66]) p.face(back.front, u, 0, u + .015, 1, { color: frame, brush: 2, alpha: [.5, .8] });
+  p.face(back.front, 0, .86, 1, 1, { color: mix(glass, '#5a4468', .45), brush: 3, dir: 0, alpha: [.4, .6], lit: .2 });   // shade under the roof
+  p.face(back.front, 0, 0, 1, .08, { color: mix(glass, '#a0605a', .3), brush: 3, dir: 0, alpha: [.4, .6], lit: .2 });
+  solid(p, B(-w / 2 + .5, d / 2 - .45, .4, .4, .7), { color: '#5d6e9c', top: '#e8ecf8', brush: 3 });
+  solid(p, B(-.6, d / 2 - .35, w - 2, .42, .1, .45), { color: o.bench || '#9b5f3d', brush: 3, dir: 0 });
+  for (const [lx, lz] of [[-w / 2 + .1, d / 2 - .1], [w / 2 - .1, d / 2 - .1]]) solid(p, B(lx, lz, .1, .1, h), { color: frame, brush: 2, dir: 90 });
+  solid(p, adB, { color: frame, front: o.ad || '#fff6ee', brush: Math.max(3, s * .05), dir: 90 });
+  for (const [u0, v0, u1, v1] of [[0, 0, .06, 1], [.94, 0, 1, 1], [0, 0, 1, .04], [0, .96, 1, 1]]) p.face(adB.front, u0, v0, u1, v1, { color: frame, brush: 2, alpha: [.6, .85], lit: 0 });
+  if (o.poster) o.poster(p, adB.front);
+  const roof = B(0, 0, w + .9, d + .8, o.roofH ?? .42, h);
+  solid(p, roof, { color: roofC, top: '#eef2fb', side: mix(roofC, '#6a3a3a', .25), bottom: o.under || '#ffe7bf', brush: Math.max(3, s * .05), dir: 0 });
+  for (const [lx, lz] of [[-w / 2 + .1, -d / 2 + .1], [w / 2 - .1, -d / 2 + .1]]) solid(p, B(lx, lz, .1, .1, h), { color: frame, brush: 2, dir: 90 });
+  // snow heaped on the roof: along the front top edge and the near end
+  const fe = [roof.front.at(0, 1), roof.front.at(1, 1)], cap = p.snowline(roof.right.vis ? [...fe, roof.right.at(1, 1)] : fe, { h: s * (o.snowH ?? .34), taper: 2.2 });
+  const [l0, l1] = fe; p.ledge('shelter-roof', l0[0], l1[0], (l0[1] + l1[1]) / 2 - s * .1, { ground: cam.ground(z - d / 2 - .6) });
+  // under the roof: the overhang's underside glows, and its front edge carries a bright line of light
+  rim(p, roof.front.at(0, 0), roof.front.at(1, 0), { width: s * .05, color: '#fff2d6' });
+  // the light thrown onto the snow in front, shaped by the shelter's open front
+  spill(p, cam, inside.front, { u0: -.1, u1: 1.2, drop: .7, spread: .35, color: o.spill });
+  return { tube, ad, inside, roof, cap };
+}

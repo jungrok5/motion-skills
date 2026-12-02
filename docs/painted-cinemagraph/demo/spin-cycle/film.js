@@ -1,105 +1,116 @@
-// Spin Cycle — the worked example: a 24-hour coin laundromat on the ground floor of an old walk-up, on a rainy night.
-// The washers tumble behind the glass, the neon stutters, a dryer vent breathes steam into the rain, the wet street
-// holds every light upside down, a bus goes by. Designed from BRIEF.md — not a re-skin of the starter.
+// Spin Cycle — the worked example: a 24-hour coin laundry, a one-storey box at the end of a row of walk-ups, on the
+// night of the first heavy snow. Same form as the starter (low 3/4 view, blocks leaving the frame, one warm place, a
+// snowstorm), new topic: the washers tumble behind the glass, the neon on the fascia stutters, the dryer vent breathes
+// steam into the snow, a parked car is going under. Designed from BRIEF.md — nothing in it is drawn by a kit it shares
+// with the starter except the blocks, the post and the snow field.
 import { film } from 'pc/film.js';
+import { view, box } from 'pc/persp.js';
 
-const WALL = '#3d5a5c', TILE = '#4f6e68', INSIDE = '#94b8aa', NEON = '#ff5d7a', GLASS = '#a8c8c0';
-const DRUMS = [640, 790, 940, 1090, 1240];                      // the washers' window centres (scene px)
+const cam = view({ W: 1920, H: 1080, f: 1500, horizon: .56, eye: 1.45 });
+const VEIL = '#a9b9d8', NEON = '#ff6f93', ROOM = '#fff0d6';
+// the laundry: one storey, its front turned a little to the right, its left wall (with the dryer vent) toward us
+const SZ = 14.5, shop = box(cam, { x: -1.6, z: SZ, w: 7, d: 4.2, h: 3.3, yaw: 32 });
+const S = cam.s(SZ);
+const WASHERS = [.12, .24, .36, .48, .6].map(u => ({ c: shop.front.at(u, .27), r: S * .24 }));   // drum centres on the front face
 
 film({
   title: 'Spin Cycle',
-  kicker: 'Open 24 hours · rain',
+  kicker: 'Open 24 hours · first snow',
   caption: 'Somebody’s week, going round in the only bright room on the street.',
   size: [1920, 1080],
   duration: 15,
   seed: 8,
-  bg: '#0d1424',
-  camera: [{ t: 0, x: 10, y: 6, zoom: 1.04 }, { t: 15, x: -16, y: -4, zoom: 1, e: 'inOut' }],   // a slow pull back
+  bg: '#7e93ba',
+  camera: [{ t: 0, x: 10, y: -4, zoom: 1.05 }, { t: 15, x: -10, y: 4, zoom: 1, e: 'inOut' }],   // a slow pull back
   layers: [
-    { name: 'sky', par: 0, paint: (p, k) => k.sky(p, { top: '#0e1630', bottom: '#33406a', horizon: .7, brush: 40, glow: [1500, 520, 700], glowColor: '#6d5f8a', glowA: .25 }) },
-    { name: 'roofs', par: .3, blur: 2.6, paint: (p) => {
-      // a ragged skyline of low roofs, water tanks and antennas
-      let x = -200; while (x < 2150) { const w = p.rr(160, 300), h = p.rr(240, 420);
-        p.rect(x, 640 - h, w, h + 40, { color: '#26304f', to: '#1b2340', brush: 10, dir: 90, alpha: [.2, .4], rough: .3 });
-        p.windows(x + 16, 660 - h, w - 32, h - 70, { cols: Math.round(w / 40), rows: Math.round(h / 46), lit: .18, live: 1, dark: '#1a2240', warm: ['#ffcf8a', '#ffb070', '#f6d9a6'] });
-        if (p.r() < .5) { const tx = x + p.rr(20, w - 70); p.rect(tx, 590 - h, 50, 40, { color: '#2c3658', brush: 5 }); p.line([[tx + 6, 630 - h], [tx + 6, 650 - h]], { width: 3, color: '#1a2038' }); }
-        if (p.r() < .4) p.line([[x + w * .7, 640 - h], [x + w * .7, 560 - h], [x + w * .7 - 24, 575 - h]], { width: 2.5, color: '#1a2038' });
-        x += w + p.rr(-20, 30); }
-      p.haze('#4a5a86', .55, 250, 680);
+    { name: 'towers', par: .28, repaint: { brushes: [15, 6.5], threshold: 22, dir: 90, spread: 10, follow: false, aspect: 1.35 }, paint: (p, k) => {
+      p.rect(-400, -300, 2700, 1300, { color: '#6f89b3', to: '#97abcd', brush: 40, dir: -30, alpha: [.25, .5], lit: 0 });
+      k.block(p, cam, { x: -46, z: 120, w: 40, h: 100, yaw: 20, color: '#6683b0', lit: .2, live: 2, bay: 2.4, floor: 2.6, gx: .5, gy: .5 });
+      k.block(p, cam, { x: 8, z: 150, w: 50, h: 110, yaw: -4, color: '#6f8bb6', lit: .17, live: 2, bay: 2.4, floor: 2.6, gx: .5, gy: .5 });
+      k.block(p, cam, { x: 58, z: 130, w: 40, h: 100, yaw: -22, color: '#5c79a8', lit: .2, live: 2, bay: 2.4, floor: 2.6, gx: .5, gy: .5 });
+      p.haze(VEIL, .12, 0, cam.hy + 40, .34);
     } },
-    { name: 'street', par: 1, paint: (p) => {
-      // wet asphalt: dark, laid in long strokes, then every light streaked down into it
-      p.rect(-300, 830, 2500, 400, { color: '#1c2238', to: '#262d4a', grad: [0, 830, 0, 1100], brush: 20, dir: 0, spread: 4, alpha: [.2, .45], jitter: { h: 8, s: .1, l: .03 } });
-      p.rect(-300, 818, 2500, 22, { color: '#5d6684', brush: 6, dir: 0, alpha: [.3, .55] });                       // the kerb
-      // the building: two storeys of green tile over the shop
-      p.rect(380, 150, 1160, 690, { color: TILE, to: WALL, brush: 9, dir: 90, spread: 7, alpha: [.25, .5], jitter: { h: 8, s: .12, l: .06 }, rough: .3 });
-      for (let y = 170; y < 470; y += 22) p.line([[388, y], [1532, y + 2]], { width: 1.2, color: '#3a5552', alpha: .35, lit: 0 });
-      p.windows(450, 190, 1020, 250, { cols: 6, rows: 2, lit: .45, live: 3, gx: .38, gy: .3, dark: '#1f2c3a', frame: '#26363a', warm: ['#ffd08a', '#ffbd7a', '#f9e0b0'] });
-      // the shop: a band for the sign, the glass, the room inside
-      p.light('room', { x: 940, y: 690, r: 420, color: '#d6f2e2', a: .2, kind: 'fluo', reach: 900, k: .3, sx: 1.5, sy: .55, area: [470, 560, 940, 270] });
-      p.rect(470, 560, 940, 270, { color: INSIDE, to: '#cfe6d8', brush: 7, dir: 0, alpha: [.15, .3] });
-      p.rect(470, 770, 940, 60, { color: '#b9cbbf', brush: 6, dir: 0, alpha: [.2, .4] });                            // the floor
-      for (const cx of DRUMS) {                                                                                         // washers
-        p.rect(cx - 62, 640, 124, 150, { color: '#e4ebe7', to: '#b9c6c2', brush: 5, dir: 90, alpha: [.2, .35] });
-        p.ellipse(cx, 712, 44, 44, { color: '#7c8f97', brush: 3, alpha: [.3, .5] });
-        p.rect(cx - 50, 650, 40, 10, { color: '#c3cdd0', brush: 2 });
+    { name: 'walk-ups', par: .6, repaint: { brushes: [14, 6, 3.2], dir: 90, spread: 10, follow: false, aspect: 1.4 }, paint: (p, k) => {
+      // a row of four-storey brick walk-ups (빌라) across the back, each its own brick and roof
+      const row = [[-26, 34, 12, 14, '#6f7fa8'], [-12.5, 33, 10, 13, '#7d7896'], [-1, 36, 11, 14.5, '#677aa3'], [11, 34, 10, 13, '#76809f'], [22, 33, 12, 14, '#6a7ba4']];
+      for (const [x, z, w, h, c] of row) {
+        const b = k.block(p, cam, { x, z, w, d: 10, h, yaw: -6, color: c, side: '#56648e', lit: .22, live: 2, bay: 2.8, floor: 3.1, gx: .5, gy: .5, bands: 0, warm: ['#ffd88a', '#ffbf74', '#ffe3b0', '#f7b38a'] });
+        p.snowline([b.front.at(0, 1), b.front.at(1, 1)], { h: cam.s(z) * .5, taper: 3, color: '#dfe6f4' });
+        for (let f = 1; f < 4; f++) p.snowline([b.front.at(.05, f / 4.4), b.front.at(.95, f / 4.4)], { h: cam.s(z) * .12, taper: 6, color: '#cfd9ee', drip: 1 });   // snow on the balcony rails
       }
-      p.dabs(1330, 640, 60, 130, { rows: 4, colors: ['#4d8fd6', '#ffffff', '#f2c14e', '#e25a4f'], size: 10 });         // detergent shelf
-      for (const x of [470, 940, 1404]) p.rect(x - 4, 560, 8, 270, { color: '#2a3a3c', brush: 3, dir: 90, alpha: [.4, .7] });   // mullions
-      p.rect(462, 548, 956, 14, { color: '#2a3a3c', brush: 4, alpha: [.4, .7] });
-      p.rect(560, 470, 760, 70, { color: '#1d2432', brush: 6, alpha: [.3, .5] });                                       // sign board
-      p.light('sign', { x: 940, y: 505, r: 300, color: NEON, a: .45, kind: 'neon', reach: 620, k: .55, sx: 1.6, sy: .7 });
-      p.ctx.save(); p.ctx.font = '600 52px PCSerif, Georgia, serif'; p.ctx.textAlign = 'center'; p.ctx.fillStyle = '#ffe3ea'; p.ctx.shadowColor = NEON; p.ctx.shadowBlur = 18;
-      p.ctx.fillText('COIN LAUNDRY 24', 940, 524); p.ctx.restore();
-      // a striped awning over the door at the side, a door, the vent
-      p.rect(1440, 600, 90, 230, { color: '#2a3440', brush: 4, dir: 90, alpha: [.3, .5] });
-      p.poly([[1420, 580], [1560, 580], [1580, 630], [1400, 630]], { color: '#c94f4f', brush: 5, dir: 0, alpha: [.25, .5], rough: .4 });
-      for (let x = 1420; x < 1560; x += 28) p.poly([[x, 580], [x + 14, 580], [x + 12, 630], [x - 4, 630]], { color: '#efe6da', brush: 3, alpha: [.2, .45] });
-      p.rect(1460, 420, 40, 26, { color: '#808c94', brush: 3 });
-      p.steam({ x: 1480, y: 418, rate: 3, rise: 55, spread: 30, size: 30, life: 3.4, a: .2, color: '#dfe8f0' });
-      // a street lamp at the left and the shuttered shop beside
-      p.rect(-40, 300, 400, 540, { color: '#2e3550', to: '#232a42', brush: 9, dir: 90, alpha: [.2, .4] });
-      for (let y = 560; y < 830; y += 14) p.line([[0, y], [340, y]], { width: 2, color: '#596082', alpha: .45 });
-      p.windows(30, 340, 300, 160, { cols: 3, rows: 2, lit: .5, live: 1, dark: '#1c2238' });
-      p.line([[300, 840], [300, 380], [330, 350], [380, 345]], { width: 9, color: '#161b2c' });
-      p.light('lamp', { x: 380, y: 352, r: 140, color: '#ffc982', a: .5, kind: 'steady', reach: 560, k: .55, sy: 1.6 });
-      // reflections: every light pulled down into the wet street
-      const wet = { ground: '#1d2338' };
-      p.reflect(470, 842, 940, 230, '#cfeee0', .5, wet); p.reflect(560, 846, 760, 200, NEON, .45, wet); p.reflect(330, 846, 100, 220, '#ffc982', .5, wet);
-      for (const cx of DRUMS) p.reflect(cx - 40, 850, 80, 160, '#ffffff', .25, wet);
-      p.ellipse(1150, 950, 260, 22, { color: '#181e33', brush: 8, dir: 0, alpha: [.25, .45], lit: .5, rough: .6 });                // a puddle
-      p.reflect(1000, 932, 300, 50, NEON, .5, wet);
-      p.ground(-100, 860, 2100, 240, { color: '#9fb0d8' });
+      p.haze(VEIL, .1, 0, cam.hy + 30, .32);
+    } },
+    { name: 'street', par: 1, paint: (p, k) => {
+      k.snowfield(p, cam, { color: '#92a4c8', far: '#8196bf', drift: '#b6c4df', trackColor: '#7489b4', tracks: [[[30, 40], [8, 16], [3, 8], [1.5, 4]]], drifts: [[-9, 10, 5, .5]] });
+      // a low wall of snowed-over hedges behind
+      for (let x = -38; x < 38; x += 3 + p.r() * 4) { const z = 24 + p.r() * 5, [sx, sy] = cam.P(x, 0, z), sc = cam.s(z), w = (2.5 + p.r() * 4) * sc, h = (.6 + p.r() * .8) * sc;
+        const top = p.mound(sx - w / 2, sx + w / 2, sy, h, { color: p.pick(['#3f5586', '#465b8c', '#3a4e80']), to: '#33467a', depth: 10, brush: 5, round: .7 });
+        p.snowline(top.filter((_, i) => i % 2 === 0), { h: sc * .22, taper: 2, color: '#d9e2f2' }); }
+      // the street lamp at the left, rising out of frame
+      k.post(p, cam, { x: -7.4, z: 12, h: 6.4, color: '#4b5072', arm: 0, lamp: { id: 'lamp', dx: 1.1, dy: .4, color: '#ffcf96', k: .55, reach: cam.s(12) * 5 } });
+      // the laundry: walls, the fascia with its neon, the lit window and door, the vent, snow on the roof
+      p.light('room', { ...xy(shop.front.at(.42, .42)), r: S * 2.6, color: '#ffe0b8', a: .5, kind: 'fluo', reach: S * 5, k: .85, sx: 1.6, sy: .7, area: bbox(shop.front.quad(.06, .08, .72, .74)) });
+      p.light('sign', { ...xy(shop.front.at(.45, .89)), r: S * 2, color: NEON, a: .45, kind: 'neon', reach: S * 3.4, k: .5, sx: 1.6, sy: .6 });
+      k.solid(p, shop, { color: '#5f8f97', left: '#4d7682', top: '#e8eef8', brush: 5, rough: .35 });
+      p.face(shop.front, 0, .78, 1, 1, { color: '#2f4d5e', brush: 4, dir: 0, alpha: [.35, .6] });                       // fascia
+      p.faceText(shop.front, .1, .8, .8, .97, 'COIN LAUNDRY 24', { color: '#ffe3ec', glow: NEON, blur: 26, aspect: .16 });
+      p.face(shop.front, .06, .08, .72, .74, { color: ROOM, to: '#ffb47e', brush: 4, alpha: [.25, .45], lit: .3 });     // the room through the glass
+      // a wall of machines: washers below, dryers stacked above, each a white box with its door
+      for (const [i, u] of [.12, .24, .36, .48, .6].entries()) {
+        p.face(shop.front, u - .055, .09, u + .055, .44, { color: '#f6f3ee', to: '#cfc8c0', brush: 2.5, dir: 90, alpha: [.4, .6], lit: .25 });
+        p.face(shop.front, u - .045, .38, u + .045, .42, { color: '#b9c2cc', brush: 1.5, alpha: [.6, .8], lit: 0 });
+        p.face(shop.front, u - .055, .47, u + .055, .7, { color: '#ece8e2', to: '#d4cdc4', brush: 2.5, dir: 90, alpha: [.4, .6], lit: .25 });
+        const [x, y] = shop.front.at(u, .585), r = S * .17; p.ellipse(x, y, r * .86, r, { color: i % 2 ? '#8b8a99' : '#6f6e80', brush: 1.6, alpha: [.6, .8], lit: .2 });
+        p.ellipse(x - r * .3, y - r * .3, r * .25, r * .2, { color: '#fff6e6', brush: 1, alpha: [.5, .7], lit: 0 }); }
+      p.dabs(...bboxArr(shop.front.quad(.665, .48, .715, .72)), { rows: 3, colors: ['#4d8fd6', '#ffffff', '#f2c14e', '#e25a4f', '#6dbb73'], size: S * .05, lit: 0 });   // detergent shelf
+      for (const u of [.06, .39, .72]) p.face(shop.front, u - .006, .08, u + .006, .74, { color: '#2d3d4c', brush: 2, alpha: [.6, .85] });   // mullions
+      p.face(shop.front, .06, .07, .72, .09, { color: '#2d3d4c', brush: 2, alpha: [.6, .85] });
+      p.face(shop.front, .78, 0, .94, .72, { color: '#ffe8c8', to: '#ffd2a0', brush: 3, dir: 90, alpha: [.3, .5], lit: .3 }); // the door
+      p.face(shop.front, .8, .4, .9, .5, { color: '#ff8fa8', brush: 2, alpha: [.6, .8], lit: 0 });                          // OPEN card
+      const vent = shop.left.at(.62, .78); p.ellipse(vent[0], vent[1], S * .14, S * .1, { color: '#9aa3b3', brush: 2, alpha: [.6, .8] });
+      p.steam({ x: vent[0], y: vent[1], rate: 3.2, rise: S * .55, spread: S * .35, size: S * .28, life: 3.6, a: .26, color: '#e9eef7' });
+      const fe = [shop.left.at(0, 1), shop.front.at(0, 1), shop.front.at(1, 1)]; p.snowline(fe, { h: S * .4, taper: 2.4 });
+      p.ledge('roof', fe[1][0], fe[2][0], (fe[1][1] + fe[2][1]) / 2 - S * .12, { ground: cam.ground(SZ - 2.8) });
+      // the light thrown out of the window and the glass door onto the snow, and the rim it puts on the sill
+      k.spill(p, cam, shop.front, { u0: .04, u1: .74, drop: .5, spread: .45, color: '#efb9a8' });
+      k.spill(p, cam, shop.front, { u0: .77, u1: .95, drop: .4, spread: .3, color: '#f2c4b0', bankH: .1 });
+      k.rim(p, shop.front.at(.06, .08), shop.front.at(.72, .08), { width: S * .04, color: '#fff2dc' });
+      // a car parked at the right, going under the snow
+      const car = box(cam, { x: 6.2, z: 11.5, w: 4.2, d: 1.8, h: .75, y0: .3, yaw: 28 }), cab = box(cam, { x: 6.4, z: 11.6, w: 2.2, d: 1.6, h: .55, y0: 1.05, yaw: 28 });
+      k.solid(p, car, { color: '#a4483f', side: '#7e3a3a', top: '#eaf0f8', brush: 4 }); k.solid(p, cab, { color: '#3b4566', top: '#eef3fa', brush: 4 });
+      for (const b of [car, cab]) p.snowline([b.left.vis ? b.left.at(0, 1) : b.front.at(0, 1), b.front.at(0, 1), b.front.at(1, 1)], { h: S * .38, taper: 2 });
+      p.mound(...[car.front.at(-.05, 0)[0], car.front.at(1.05, 0)[0]], car.front.at(.5, 0)[1] + S * .25, S * .35, { color: '#c3cfe6', to: '#8ea2c8', depth: 20, brush: 5 });
+      p.ground(-200, cam.hy, 2300, 500);
     }, live: (c, t, x) => {
-      // the washers' drums: laundry tumbling behind each round door, each at its own speed and load
-      DRUMS.forEach((cx, i) => {
-        const spin = (i % 2 ? -1 : 1) * (2.2 + x.hash(i, 3) * 2.4), on = i !== 3;       // one machine stands empty and still
-        c.save(); c.beginPath(); c.arc(cx, 712, 38, 0, 6.283); c.clip();
-        c.fillStyle = x.css(on ? '#5e7680' : '#8aa0a8'); c.fillRect(cx - 40, 672, 80, 80);
-        if (on) for (let k = 0; k < 6; k++) { const a = t * spin + k * 1.05 + x.hash(i, k) * 2, rr = 14 + 12 * x.hash(i, k, 2), fall = Math.max(0, Math.sin(a)) * 6;
-          c.fillStyle = x.css(['#e25a4f', '#f2c14e', '#ffffff', '#4d8fd6', '#9b6fc4', '#6dbb73'][(i + k) % 6], .9);
-          c.beginPath(); c.ellipse(cx + Math.cos(a) * rr * .8, 712 + Math.sin(a) * rr * .6 + fall, 13, 9, a, 0, 6.283); c.fill(); }
-        const g = c.createRadialGradient(cx - 14, 698, 2, cx, 712, 40); g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(.5, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(20,30,40,.35)');
-        c.fillStyle = g; c.fillRect(cx - 40, 672, 80, 80); c.restore();
-        c.strokeStyle = x.css('#c7d0d4'); c.lineWidth = 5; c.beginPath(); c.arc(cx, 712, 40, 0, 6.283); c.stroke();
+      // the washers: laundry tumbling in each drum at its own speed and direction; the third drum is empty and still
+      WASHERS.forEach((w, i) => {
+        const [cx, cy] = w.c, r = w.r, on = i !== 2, spin = (i % 2 ? -1 : 1) * (2 + x.hash(i, 3) * 2.2);
+        c.save(); c.beginPath(); c.ellipse(cx, cy, r * .86, r, 0, 0, 6.283); c.clip();
+        c.fillStyle = x.css(on ? '#6c7f8c' : '#97a7b2'); c.fillRect(cx - r, cy - r, r * 2, r * 2);
+        if (on) for (let k = 0; k < 6; k++) { const a = t * spin + k * 1.05 + x.hash(i, k) * 2, rr = r * (.35 + .3 * x.hash(i, k, 2)), fall = Math.max(0, Math.sin(a)) * r * .12;
+          c.fillStyle = x.css(['#e2574f', '#f2c14e', '#ffffff', '#4d8fd6', '#9b6fc4', '#6dbb73'][(i + k) % 6], .92);
+          c.beginPath(); c.ellipse(cx + Math.cos(a) * rr * .8, cy + Math.sin(a) * rr * .6 + fall, r * .34, r * .22, a, 0, 6.283); c.fill(); }
+        const g = c.createRadialGradient(cx - r * .35, cy - r * .35, 1, cx, cy, r); g.addColorStop(0, 'rgba(255,248,236,.5)'); g.addColorStop(.55, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(30,36,60,.35)');
+        c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2); c.restore();
+        c.strokeStyle = x.css('#cfd2d8'); c.lineWidth = r * .16; c.beginPath(); c.ellipse(cx, cy, r * .9, r * 1.04, 0, 0, 6.283); c.stroke();
       });
-      // rain running off the awning's edge in beads
-      for (let k = 0; k < 9; k++) { const ph = ((t * 1.6 + x.hash(k, 7)) % 1), y = 632 + ph * ph * 200, xx = 1408 + k * 21;
-        c.fillStyle = x.css('#cfe0f0', .5 * (1 - ph)); c.fillRect(xx, y, 2, 7 + ph * 10); }
     } },
-    { name: 'near', par: 1.4, blur: 2, paint: (p) => {
-      p.rect(-300, 1010, 2500, 200, { color: '#121726', brush: 14, dir: 0, alpha: [.3, .5] });                      // the near kerb, out of focus
-      p.line([[1700, 1080], [1700, 760]], { width: 22, color: '#10141f' });                                            // a bollard post
-      p.rect(1664, 740, 72, 30, { color: '#1a2030', brush: 5 });
+    { name: 'near', par: 1.35, paint: (p) => {
+      p.mound(-300, 640, 1085, 80, { color: '#b4c1dd', to: '#7c90ba', depth: 300 });
+      p.mound(1300, 2250, 1080, 70, { color: '#b0bedb', to: '#7a8eb8', depth: 300 });
     } },
   ],
-  weather: { kind: 'rain', amount: 1, wind: -70, gusts: [{ at: 9, dur: 2.5, k: 1.2 }], bokeh: 1 },
+  weather: { kind: 'snow', amount: 1.15, wind: -60, gusts: [{ at: 9, dur: 2.6, k: 1.3 }] },
   events: [
-    { do: 'flicker', light: 'sign', at: 2.6, dur: .5 },
-    { do: 'flicker', light: 'room', at: 6.8, dur: .35 },
-    { do: 'windows', at: 4, n: 2, stagger: 3.2 },
-    { do: 'sweep', layer: 'street', at: 7.8, dur: 3.2, from: [-500, 900], to: [2400, 880], r: 600, flat: .22, color: '#ffe2b8', a: .62 },
+    { do: 'flicker', light: 'sign', at: 2.4, dur: .55 },
+    { do: 'windows', at: 3.6, n: 3, stagger: 2.8 },
+    { do: 'slide', ledge: 'roof', x: .3, w: 38, at: 7.6, ant: .8 },
+    { do: 'sweep', layer: 'street', at: 9.4, dur: 3.2, from: [-600, 880], to: [2500, 900], r: 640, flat: .22, color: '#fff0d0', a: .5 },
   ],
-  life: { windows: 3 },
-  grade: { vignette: .45, grain: .08, bloom: .3 },
+  life: { windows: 5 },
+  grade: { vignette: .28, grain: .05, bloom: .08, tone: '#2c3a66' },
 });
+
+function xy([x, y]) { return { x, y }; }
+function bbox(q) { const xs = q.map(v => v[0]), ys = q.map(v => v[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; }
+function bboxArr(q) { return bbox(q); }
