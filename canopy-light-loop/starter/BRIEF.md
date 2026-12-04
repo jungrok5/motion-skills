@@ -31,7 +31,7 @@
   the light, it is the bird you meet in exactly this place.
 - Build: span 1.8 m; long broad wings (arm .5, chord .34, hand .95), round tips (tip .8), 4 shallow slots; body .72 m with
   the neck folded back into the shoulders (`neck: 1`), a long bill; a short square tail; legs trailing (`legs: 1`).
-- Mass: a 1.8 m bird beats slowly: 5 beats in 6.2 s (0.81 a second), the shoulder from +14° to −30°, the downstroke 55 % of
+- Mass: a 1.8 m bird beats slowly: after a .55 s lift, 5 beats in 5.65 s (0.88 a second; the second stretch 0.95), the shoulder from +14° to −30°, the downstroke 55 % of
   the beat; glides take about a third of the loop.
 - Colours: dark '#2a2c2e', vanes '#5c6166'; glow .18 — the sun shows through its grey flight feathers as warm edges.
 
@@ -40,7 +40,7 @@
 - Stretches: [.4, 6.6, 5] — it has just lifted out of the trees and climbs; [9.6, 15.4, 5] — after a glide it has slowed
   and sunk, so it rows again into the weave's turn. The glides (6.6–9.6 s, and 15.4 s across the seam to .4 s) carry it across the beams.
 - Principles: each stretch eases in over a quarter of its length, the wings lifting from the glide (anticipation) before
-  the first downstroke; the hand trails the arm by .08 of a beat (follow-through, 2 frames); the glide breathes 1.8° on a
+  the first downstroke; the hand trails the arm by .08 of a beat (follow-through, 1.5 frames); the glide breathes 1.8° on a
   slow second clock with a 2° tilt; the head held steady against a 3.5 cm bob.
 - The eye: pitch 38°, fov 86°, height 1.65 m, sway .1, follows the bird by .14. Wind: sway .3, flutter .26, gusts 1.
 
@@ -58,7 +58,7 @@ Answered from `render.mjs starter --sheet 12`, `--seam`, `--cast`, `--wood`.
 4. Does the wood stay dark where the sun does not reach, and do leaves glow where it comes through? → Yes: the crowns at the top of the frame are deep green-black, the leaves around the sun glow lime.
 5. Does the bird read as one smooth silhouette from below, with light through its flight feathers? → Yes: one wing outline from body to tip in the film and in the cast's below view, the flight feathers warm against the light.
 6. Is it the bird of the brief (span, wing, tail, head) — would someone name it? → Yes: a large bird with long broad round-tipped wings, the neck folded and the legs trailing past the short tail — a heron; both sides of the cast match.
-7. Does the flight feel heavy enough: slow deep beats, glides, a bank into each turn, nothing snapping? → Yes: 0.81–0.86 beats a second, two glides, a soft bank; the largest joint change is 5.2° a frame (no snaps).
+7. Does the flight feel heavy enough: slow deep beats, glides, a bank into each turn, nothing snapping? → Yes: 0.88–0.95 beats a second, two glides, a soft bank; the largest joint change is 5.7° a frame (no snaps).
 8. Does anything pop in or out (trees at the far end, leaves, motes), or pass through a branch? → No: the largest frame-to-frame change is 14.5 against a median of 12.3; the wings keep 0.52 m from any branch or leaf.
 9. Is the seam invisible (the last frame into the first)? → Yes: in `--seam` the three frames before and after the cut follow on; the loop gate measures 12.7 (< 2 × median).
 10. Is it one style with the bundled films yet its own wood, hour and bird? → Yes: the same shot and light as 「Ember Pines」, but a spring morning, white birches in green-teal air and a heron, not dusk pines and an owl.

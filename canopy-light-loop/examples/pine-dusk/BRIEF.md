@@ -31,7 +31,7 @@
   the bird of this wood and hour.
 - Build: span 1.7 m; broad round wings (arm .44, chord .44, hand 1.0, tip .95), 5 shallow slots (.18), curled primaries;
   a big round head (.105) on a short thick body (.62 m, girth .17), a small hooked bill; a short round tail; no legs shown.
-- Mass: soft, slow beats: 4 beats in 4.4 s (0.91 a second), +16° to −30°, the downstroke 58 %; glides over half the loop.
+- Mass: soft, slow beats: after a .55 s lift, 4 beats in 3.85 s (1.04 a second), +16° to −30°, the downstroke 58 %; glides over half the loop.
 - Colours: dark '#2a1c12', vanes '#8a6a44', glow .34 — owl flight feathers are thin and barred; the low sun shows through
   them gold.
 
@@ -41,7 +41,7 @@
 - Stretches: [2.2, 6.6, 4] — after a glide out of the start it has sunk toward the saplings and climbs; [11.4, 15.8, 4]
   — it turns into the weave's far side and rows through the turn. Long glides between (6.6–11.4 s, and 15.8 s across the seam to 2.2 s).
 - Principles: anticipation (the wings rise from the glide before the first downstroke), follow-through (the hand .09 of a
-  beat behind the arm, 2 frames), the glide breathing 3.8° with a 2.5° tilt — an owl's glide is never still; bob 5 cm.
+  beat behind the arm, 2 frames), the glide breathing 4.4° with a 2.5° tilt — an owl's glide is never still; bob 5 cm.
 - The eye: pitch 27°, fov 86°, sway .1, follows the bird by .16. Wind: still evening — sway .18, flutter .14, gusts .7.
 
 ## Loop
@@ -59,7 +59,7 @@ Answered from `render.mjs examples/pine-dusk --sheet 12`, `--seam`, `--cast`, `-
 4. Does the wood stay dark where the sun does not reach, and do leaves glow where it comes through? → Yes: the crowns are near black against the violet sky; the limbs and needles near the sun are rimmed orange.
 5. Does the bird read as one smooth silhouette from below, with light through its flight feathers? → Yes: one broad round outline; in the cast the vanes show warm through the dark coverts.
 6. Is it the bird of the brief (span, wing, tail, head) — would someone name it? → Yes: broad round wings, a big round head with no neck and a short round tail — an owl; both sides of the cast match.
-7. Does the flight feel heavy enough: slow deep beats, glides, a bank into each turn, nothing snapping? → Yes: 0.91 beats a second, glides over half the loop, a soft bank; the largest joint change is 5.2° a frame.
+7. Does the flight feel heavy enough: slow deep beats, glides, a bank into each turn, nothing snapping? → Yes: 1.04 beats a second, glides over half the loop, a soft bank; the largest joint change is 5.9° a frame.
 8. Does anything pop in or out (trees at the far end, leaves, motes), or pass through a branch? → No: the largest frame change is 6.6 against a median of 5.9; the wings keep 0.58 m from any branch.
 9. Is the seam invisible (the last frame into the first)? → Yes: the words are gone by 19.2 s and `--seam` runs on without a jump; loop gate 5.6 (< 2 × median).
 10. Is it one style with the bundled films yet its own wood, hour and bird? → Yes: the same shot and light as 「Birch Lane」, but dusk, an orange low sun among the trunks, pines and an owl.

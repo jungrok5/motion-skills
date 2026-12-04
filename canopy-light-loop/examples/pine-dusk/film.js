@@ -40,7 +40,7 @@ canopy({
     legs: 0,
     color: { dark: '#2a1c12', vane: '#8a6a44', glow: '#ffd29a' }, glow: .34,
     stroke: { top: 16, bottom: -30, down: .58, elbow: 9, hand: 15, lag: .09, fold: 22, twist: 9, bob: .05 },
-    glide: { dihedral: 3, breathe: 3.8, tilt: 2.5 },
+    glide: { dihedral: 3, breathe: 4.4, tilt: 2.5 },
     flight: { ahead: 6.6, elev: 26, weave: [1.2, .45, .6], turns: 1, phase: 2.2, bank: 24, beats: [[2.2, 6.6, 4], [11.4, 15.8, 4]] },
   },
   camera: { fov: 86, pitch: 27, height: 1.65, sway: .1, follow: .16 },
