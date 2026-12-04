@@ -46,9 +46,10 @@ twist ±30.
 
 ## Beats and glides
 `flight.beats: [[from, to, beats], …]` — stretches of flapping in seconds with a whole number of beats; between them the
-bird glides. Each stretch eases in and out over a quarter of its length (≤ .55 s): at its start the wing rises from the
-glide toward the top of the stroke before the first downstroke (anticipation), and at its end settles back into the
-glide. `glide: { dihedral, breathe, tilt }` — the glide's held angle and a slow second clock (whole cycles a loop) that
+bird glides. Each stretch eases in and out over a quarter of its length (≤ .55 s). The ease-in is the anticipation: the
+wings rise from the glide to the top of the stroke and only then does the first downstroke start; the whole beats run in
+what is left of the stretch (so the rate is beats / (length − ease)), the last one ending at the top as the wing settles
+back into the glide. `glide: { dihedral, breathe, tilt }` — the glide's held angle and a slow second clock (whole cycles a loop) that
 keeps it alive. Weight sets the beat: `check.mjs` holds the rate to ≤ 3.4 / √span beats a second (1.8 m: 2.5).
 Write in the brief why each stretch is where it is (it climbs out of a dip, it turns, it has slowed).
 

@@ -34,3 +34,10 @@ Problem → cause → fix, from building the starter and the example.
   `?cast=1` `seek` does nothing.
 - **"Anticipation" failed on a good stroke.** The check looked for a lift after the first downstroke had begun. → The wing
   must rise > 1° from the glide before the shoulder's first minimum.
+- **Anticipation passed by luck.** The stroke started at the top while the envelope was still near nought, so whether the
+  wings rose before the first downstroke depended on the beat's speed and where the glide's breathing stood: the starter
+  passed, a fresh project's default bird (faster beats) failed. → The ease-in *is* the lift: the phase holds at the top
+  while the envelope rises, and the stretch's whole beats run in what is left (`check.mjs` → timing counts them that way).
+- **A fresh project failed its own motion gates.** The skeleton's bird beat 1.25 a second with a short hand lag and a
+  small glide breathing. → The defaults (`FLIER_DEFAULTS`, `templates/film.js`) are a bird that passes: two stretches of
+  four beats, lag .09, breathing 4.4°. Verified by making a project from a clean copy and checking it.

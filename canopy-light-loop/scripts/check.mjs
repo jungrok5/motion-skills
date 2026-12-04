@@ -123,15 +123,16 @@ if (hasBird) {
   row('no teleport', maxStep < 1.6 * meanStep, `the bird moves ${f3(meanStep)} m a frame on average, ${f3(maxStep)} at most (< 1.6 ×)`);
   // timing: whole beats in stretches eased from and into glides; the downstroke is the longer, slower stroke
   const F = await page.evaluate(() => window.__canopy.cfg.flier);
-  const fl = F.flight || {}, st = F.stroke || {}, beats = fl.beats || [[1, 4.2, 4], [8, 10.6, 3], [13.2, 16, 4]];
-  const rate = beats.map(([a, b, n]) => n / (b - a)), down = st.down ?? .56;
+  const fl = F.flight || {}, st = F.stroke || {}, beats = fl.beats || [[1, 5.4, 4], [9.4, 13.8, 4]];
+  const easeOf = (a, b) => Math.min(.55, (b - a) / 4); // the ease-in is the lift before the first beat (lib/flier.js)
+  const rate = beats.map(([a, b, n]) => n / (b - a - easeOf(a, b))), down = st.down ?? .56;
   const span = F.span ?? 2, maxRate = 3.4 / Math.sqrt(span);
   row('timing', beats.every(b => Number.isInteger(b[2])) && Math.max(...rate) <= maxRate && down >= .5, `${beats.length} stretches of flapping at ${rate.map(r => f2(r)).join(', ')} beats/s (≤ ${f2(maxRate)} for a ${span} m span: big wings beat slowly), downstroke ${pc(down)} of a beat (≥ 50 %)`);
   // follow-through: the hand reaches the bottom after the arm; anticipation: each stretch rises before its first downstroke
   const env = P.map(p => p.env);
   let lagF = 0, lagN = 0, antOk = 0;
   for (const [a, b, nb] of beats) {
-    const i0 = Math.round(a * FPS), i1 = Math.min(P.length - 1, Math.round(b * FPS)), first = Math.round(i0 + (i1 - i0) / nb * 1.05);
+    const i0 = Math.round(a * FPS), i1 = Math.min(P.length - 1, Math.round(b * FPS)), first = Math.round(i0 + (easeOf(a, b) + (b - a - easeOf(a, b)) / nb * 1.05) * FPS);
     let sMin = 1e9, sAt = i0, wMin = 1e9, wAt = i0;
     for (let i = i0; i <= Math.min(first, P.length - 1); i++) { const s = P[i].joints.shoulder, w = s + P[i].joints.elbow + P[i].joints.wrist; if (s < sMin) { sMin = s; sAt = i; } if (w < wMin) { wMin = w; wAt = i; } }
     let lift = -1e9; for (let i = i0; i <= sAt; i++) lift = Math.max(lift, P[i].joints.shoulder - P[i0].joints.shoulder);

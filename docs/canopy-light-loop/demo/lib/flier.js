@@ -35,8 +35,8 @@ export const FLIER_DEFAULTS = {
   legs: 0,                  // 0 tucked, 1 trailing behind the tail (herons, storks)
   color: { dark: '#20170f', vane: '#5e4632', glow: '#ffc979' },
   glow: .22,                // how much sun comes through the flight feathers against the light
-  stroke: { top: 18, bottom: -34, down: .56, elbow: 10, hand: 16, lag: .07, fold: 30, twist: 12, bob: .045 },
-  glide: { dihedral: 5, breathe: 2.2, tilt: 2 },
+  stroke: { top: 18, bottom: -34, down: .56, elbow: 10, hand: 16, lag: .09, fold: 30, twist: 12, bob: .045 },
+  glide: { dihedral: 5, breathe: 4.4, tilt: 2 },
   flight: {
     ahead: 7,               // metres from the eye
     elev: 50,               // degrees above the horizon, seen from the eye (high: we see the wing's whole outline from below)
@@ -44,7 +44,7 @@ export const FLIER_DEFAULTS = {
     turns: 1,               // weave cycles a loop (whole number)
     phase: 0,
     bank: 28,               // degrees at most, into the turn
-    beats: [[1, 4.2, 4], [8, 10.6, 3], [13.2, 16, 4]],   // stretches of flapping: [from s, to s, whole beats]
+    beats: [[1, 5.4, 4], [9.4, 13.8, 4]],   // stretches of flapping: [from s, to s, whole beats]
   },
 };
 const merge = (a, b) => { const o = { ...a }; for (const k in b || {}) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object' ? merge(a[k], b[k]) : b[k]; return o; };
@@ -79,7 +79,9 @@ export function makeFlier(cfgIn, ctx) {
     for (const [a, b, n] of F.beats) for (const o of [-D, 0, D]) {
       const t0 = a + o, t1 = b + o; if (t < t0 || t > t1) continue;
       const ease = Math.min(.55, (t1 - t0) / 4);
-      env = sstep(t0, t0 + ease, t) * (1 - sstep(t1 - ease, t1, t)); phi = fract(n * (t - t0) / (t1 - t0));
+      // anticipation: over the ease-in the wings rise from the glide to the top of the stroke (phi held at 0), then the
+      // stretch's whole beats run to its end, finishing at the top again as the envelope settles back into the glide
+      env = sstep(t0, t0 + ease, t) * (1 - sstep(t1 - ease, t1, t)); phi = t < t0 + ease ? 0 : fract(n * (t - t0 - ease) / (t1 - t0 - ease));
     }
     return { env, phi };
   }
