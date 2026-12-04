@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birch Lane · canopy-light-loop</title>
+<!-- canopy-light-loop page: the importmap points at the engine (cl/) and three.js. new-film.mjs writes "./lib/" here;
+     inside the skill folder the starter and examples read the skill's own lib/ and vendor/. Open it through a local
+     server (python3 -m http.server) or let the scripts open it. -->
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js", "cl/": "../lib/" } }</script>
+</head><body>
+<script type="module" src="./film.js"></script>
+</body></html>
