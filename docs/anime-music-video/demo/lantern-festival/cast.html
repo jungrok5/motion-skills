@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>灯せ · Light It — cast sheet</title>
+<script type="importmap">{ "imports": { "amv/": "../lib/" } }</script>
+<style>html,body{margin:0;background:#efe8dc}canvas{display:block;width:100%;height:auto}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="2960"></canvas>
+<script type="module">
+// The cast sheet (render before writing shots): every body turned all the way round — both directions —, the poses the
+// film uses facing right AND left, expressions, and the motion row (idle breath, a stepped turn with its footprints, a big
+// move with anticipation and recovery, both ways). window.CAST_PROBLEMS lists any joint limit broken or foot that slides;
+// scripts/cast.mjs renders this page and fails on them.
+import { Fig, pose, cycle, turn, moves, hold, place } from 'amv/figure.js';
+import { Cam } from 'amv/cam.js';
+import { moth } from './moth.js';
+import { HINA, SORA } from './cast.js';
+
+const ctx = c.getContext('2d'), problems = [];
+const label = (s, x, y, size = 18, col = '#3a2a30') => { ctx.fillStyle = col; ctx.font = `600 ${size}px system-ui, sans-serif`; ctx.fillText(s, x, y); };
+// draw a body into a cell [x, y, w, h] with a camera framed on its full height
+function cell(d, m, t, x, y, w, h, o = {}) {
+  const F = new Fig(d).at(t, m), dist = 4, C = new Cam({ pos: o.pos || [0, d.height * .55, -dist], look: o.look || [0, d.height * .55, 0], W: w, H: h, f: o.f || h * (o.fit || .78) * dist / d.height });
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.translate(x, y); F.draw(ctx, C, { light: o.light || 'day', t }); ctx.restore();
+  for (const l of F.check()) problems.push(`${d.name} ${o.name || ''} t=${t.toFixed(2)}: ${l}`);
+  return F;
+}
+const H8 = [['front', Math.PI], ['¾ right', Math.PI * .75], ['right side', Math.PI * .5], ['¾ back right', Math.PI * .25], ['back', 0], ['¾ back left', -Math.PI * .25], ['left side', -Math.PI * .5], ['¾ left', -Math.PI * .75]];
+let Y = 20;
+label('灯せ · Light It — cast sheet (anime-music-video example)', 30, Y + 30, 30); Y += 60;
+for (const d of [HINA, SORA]) {
+  label(`${d.name} · ${d.height} m · turnaround (both directions)`, 30, Y + 22, 22); Y += 34;
+  H8.forEach(([n, h], i) => { cell(d, hold({}, [0, 0, 0], h), 1.2, 20 + i * 236, Y, 236, 420, { name: n }); label(n, 30 + i * 236, Y + 412, 15); });
+  Y += 440;
+}
+// poses the film uses, facing right (top) and left (bottom)
+label('poses — facing right, then left (wind-up · punch · recover · crouch · leap · kneel · reach · run · walk)', 30, Y + 22, 22); Y += 34;
+const POSE_ROW = [['windup', 'windup'], ['punch', 'punch'], ['recover', 'recover'], ['crouch', 'crouch'], ['leap', 'leap'], ['kneel', 'kneel'], ['reach', 'reach']];
+for (const [d, h] of [[HINA, Math.PI / 2], [SORA, -Math.PI / 2]]) {
+  POSE_ROW.forEach(([n, p], i) => cell(d, hold(p, [0, 0, 0], h), .4, 20 + i * 210, Y, 210, 380, { name: n, fit: .68 }));
+  cell(d, place(cycle('run', { height: d.height }), [0, 0, 0], h), .2, 20 + 7 * 210, Y, 210, 380, { name: 'run', fit: .68 });
+  cell(d, place(cycle('walk', { height: d.height }), [0, 0, 0], h), .3, 20 + 8 * 210, Y, 210, 380, { name: 'walk', fit: .68 });
+  Y += 390;
+}
+// expressions (heads)
+label('expressions', 30, Y + 22, 22); Y += 30;
+const EX = ['neutral', 'smile', 'laugh', 'calm', 'sad', 'cry', 'fear', 'focus', 'angry', 'shout', 'shock', 'closed'];
+for (const d of [HINA, SORA]) {
+  EX.forEach((e, i) => { cell(d, hold({ expr: e }, [0, 0, 0], Math.PI - (i % 2 ? .35 : -.35)), 1, 20 + i * 157, Y, 157, 170, { name: e, pos: [0, d.height * .92, -.9], look: [0, d.height * .92, 0], f: 260 }); label(e, 26 + i * 157, Y + 164, 13); });
+  Y += 178;
+}
+// the motion row: onion skins of real motions (several times in one cell), and their checks
+label('motion — idle breath (×5 over 4 s) · stepped turn 0→180° with footprints · strike with anticipation and recovery, both ways', 30, Y + 22, 20); Y += 32;
+const onion = (d, m, ts, x, w, o = {}) => ts.forEach((t, i) => { ctx.globalAlpha = i === ts.length - 1 ? 1 : .22 + .5 * i / ts.length; cell(d, m, t, x, Y, w, 420, o); ctx.globalAlpha = 1; });
+onion(HINA, hold({}, [0, 0, 0], Math.PI * .6), [0, .9, 1.8, 2.7, 3.6], 20, 300, { name: 'idle', fit: .8 });
+const TURN = turn({ at: [0, 0, 0], from: 0, to: Math.PI, t0: .2, d: 1.1, steps: 3, height: SORA.height });
+onion(SORA, TURN, [0, .4, .6, .8, 1, 1.15, 1.4], 330, 420, { name: 'turn', fit: .8 });
+const STRIKE = sd => moves([{ t: 0, pose: pose('ready'), pos: [0, 0, 0], heading: sd * Math.PI / 2 }, { t: .4, pose: pose('windup'), e: 'slow' }, { t: .55, pose: pose('punch'), e: 'snap' }, { t: .9, pose: pose('recover'), e: 'over' }, { t: 1.5, pose: pose('ready') }]);
+onion(HINA, STRIKE(1), [0, .4, .55, .9, 1.5], 760, 560, { name: 'strike R', fit: .8 });
+onion(HINA, STRIKE(-1), [0, .4, .55, .9, 1.5], 1330, 570, { name: 'strike L', fit: .8 });
+// footprints of the turn: the pivot foot must not move while down (sampled every frame)
+{
+  let prev = null, slide = { L: 0, R: 0 };
+  for (let f = 0; f <= 40; f++) { const F = new Fig(SORA).at(f / 24, TURN), J = F.joints;
+    if (prev) for (const s of ['L', 'R']) { const a = prev['ankle' + s], b = J['ankle' + s]; if (a[1] < .09 && b[1] < .09) slide[s] += Math.hypot(b[0] - a[0], b[2] - a[2]); }
+    prev = J; }
+  for (const s of ['L', 'R']) if (slide[s] > .04) problems.push(`Sora turn: ${s} foot slides ${(slide[s] * 100).toFixed(0)} cm while planted`);
+  label(`turn: planted-foot travel L ${(slide.L * 100).toFixed(1)} cm · R ${(slide.R * 100).toFixed(1)} cm`, 340, Y + 412, 14);
+}
+Y += 440;
+label('the Soot Moth — wingbeat (slow lift, fast downstroke) and burning', 30, Y + 22, 22); Y += 30;
+ctx.fillStyle = '#c9c0d0'; ctx.fillRect(20, Y, 1880, 300);
+[0, .25, .5, .7, .85].forEach((t, i) => moth(ctx, 210 + i * 330, Y + 160, 120, t, { noSoot: true, flap: 1.1 }));
+moth(ctx, 1760, Y + 160, 120, .3, { burn: .6, noSoot: true });
+Y += 310;
+label(problems.length ? `PROBLEMS: ${problems.length}` : 'body checks: every joint within its limits · the turn keeps its pivot foot planted', 30, Y + 24, 18, problems.length ? '#c0281c' : '#2a6a3a');
+window.CAST_PROBLEMS = problems; window.__ready = true;
+</script>
+</body>
+</html>

@@ -22,8 +22,8 @@ owner's own and are covered by `LICENSE.md`; their sources are credited in their
 Examples: `machine-build-reel` and `machine-wilds` (after AnyMachine, MIT — nothing copied), `live-character` (after LivLiv
 Player, Apache-2.0 — its motion recipe studied and re-implemented; LivLiv's own characters are never used), `doodle-styles`
 (after anidoodle, Apache-2.0 — re-implemented, no code copied), `pixel-world-compiler` (after Frostwind, MIT — its method,
-its own code), `shred-poster` (after a GPL-3.0 kit — none of its code used), `perspective-illusion` and `dragon-realm`
-(sources with no licence — nothing copied).
+its own code), `shred-poster` (after a GPL-3.0 kit — none of its code used), `perspective-illusion`, `dragon-realm` and
+`anime-music-video` (after noroi-iwai; sources with no licence — nothing copied).
 
 ## Libraries bundled with skills
 
