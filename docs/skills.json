@@ -4068,6 +4068,46 @@
      "url": "https://x.com/akella/status/2128476776074768684?a=iR4WrHcFZSmXi4Iz25I&s=19"
     }
    ]
+  },
+  {
+   "id": "anime-music-video",
+   "name": "anime-music-video",
+   "tagline": "주제 하나를 주면 TV 애니메이션 오프닝을 노래까지 코드만으로 만듭니다. 3D 뼈대로 포즈를 잡은 먹선 · 두 단계 셀 음영의 캐릭터, 3D로 지은 과슈 배경, 평면 도형 불꽃과 임팩트 프레임, 붓으로 써 내려가는 한자를 노래의 마디에 맞춰 컷하고, 성도 모델로 일본어를 부르는 합성 보컬 · 코드로 편곡한 밴드 · 그림이 내는 효과음을 붙인 1080p MP4와 브라우저에서 노래하는 페이지를 냅니다.",
+   "posterAlt": "anime-music-video로 만든 「灯せ · Light It」의 장면 네 개: 등불 빛망울 앞에서 올려다보는 소녀 히나의 클로즈업, 비 내리는 축제 거리 지붕 위로 날개를 편 그을음 나방, 노을 구름 위에서 함께 손을 뻗어 금빛 불로 나방을 태우는 두 사람, 수많은 등이 켜진 거리 끝의 두 사람",
+   "poster": "anime-music-video/poster.jpg",
+   "tags": [
+    "2D 캔버스",
+    "16:9",
+    "MP4",
+    "라이브 페이지",
+    "합성 보컬"
+   ],
+   "stats": [
+    "예제 54초 · 20샷 · 36마디",
+    "코드로 부르는 노래"
+   ],
+   "page": "anime-music-video/",
+   "source": "anime-music-video/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "anime-music-video/examples/lantern-festival/"
+   },
+   "sources": [
+    {
+     "title": "ChetasLua/noroi-iwai (그림과 노래를 코드로 만든 애니 오프닝 · 라이선스가 없어 방법만 새로 구현)",
+     "url": "https://github.com/ChetasLua/noroi-iwai"
+    }
+   ],
+   "workedExample": [
+    {
+     "title": "「灯せ · Light It」 · 54초 · 20샷 · 노래하는 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/anime-music-video/demo/lantern-festival/"
+    },
+    {
+     "title": "캐스트 시트 · 양쪽 방향 턴어라운드 · 포즈 · 표정 · 움직임 줄",
+     "url": "https://jungrok5.github.io/motion-skills/anime-music-video/demo/lantern-festival/cast.html"
+    }
+   ]
   }
  ]
 }
