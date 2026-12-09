@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>flash-step-arena · motion-skills</title>
+<meta name="description" content="주제 하나를 주면 탭 한 번에 적들을 꿰뚫어 베는 원터치 아레나 액션 게임을 코드만으로 만듭니다. 길게 눌러 인을 맺고 쏘는 술법, 분신이 표식을 베고 한 번의 납도로 모두 쓰러뜨리는 필살기, 몸이 밀어내는 불 · 차크라 · 연기 유체와 반사되는 젖은 돌바닥까지 휴대폰에서 도는 게임과 소리를 넣은 1080p MP4를 냅니다.">
+<meta property="og:title" content="flash-step-arena · motion-skills">
+<meta property="og:description" content="탭하면 꿰뚫어 베고, 길게 누르면 인을 맺어 술법을 쏘고, 게이지가 차면 분신이 함께 베는 원터치 액션 게임을 코드만으로 만드는 스킬">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/flash-step-arena/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/flash-step-arena">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / flash-step-arena</nav>
+  <h1>flash-step-arena</h1>
+  <p>주제 하나를 주면 탭 한 번에 적들을 꿰뚫어 베는 원터치 아레나 액션 게임을 코드만으로 만듭니다. 길게 눌러 인을 맺고 쏘는 술법, 분신이 표식을 베고 한 번의 납도로 모두 쓰러뜨리는 필살기, 몸이 밀어내는 불 · 차크라 · 연기 유체와 반사되는 젖은 돌바닥까지 휴대폰에서 도는 게임과 소리를 넣은 1080p MP4를 냅니다. 원본: 소유자의 게임 「霹靂一閃 Thunder Breathing v30」과 X 게시물 두 개(<a href="https://x.com/r4nM4_64/status/2121168371509322107?a=Y3g-aKj_4LARu2_WHnY&s=19">2.5D 유체</a>, <a href="https://x.com/aimikoda/status/2126611775206387867?a=jLv9UfoAOQg7B3VJzow&s=19">빛나는 검</a>)를 보고 만들었습니다.</p>
+  <ul class="tags"><li>WebGL2 게임</li><li>모바일 터치</li><li>유체 이펙트</li><li>MP4</li><li>합성 사운드</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>주제 하나(닌자, 번개의 낭인, 눈의 무녀 …). 참고할 게임이나 영상이 있으면 그 조작과 장면</dd>
+      <dt>브리프</dt><dd><code>BRIEF.md</code>: 아레나의 바닥과 빛, 주인공의 실루엣 · 무게 · 대기 동작, 이름 붙인 세 능력(대시 베기 · 술법 · 필살기)과 속성 · 인의 박자, 주제 세계의 적 네 종류, 웨이브, 화면의 모든 문구, 피해야 할 기존 작품</dd>
+      <dt>설계</dt><dd><code>design.js</code> 하나에 주인공 · 능력 · 적 · 웨이브 · 아레나를 새로 설계, 8방향 · 움직임 줄(숨쉬기, 발을 디디는 회전, 베기 양쪽)이 있는 캐스트 시트</dd>
+      <dt>확인</dt><dd>봇이 45초를 직접 플레이하며 검사: 오류 없음, 결정성, 모든 능력 · 적 종류, 관절 범위, 디딘 발 고정, 발 디딘 채 순간이동 없음, 숨 쉬는 대기, 예비 동작, 소리. 연속 프레임을 원래 크기로 확인</dd>
+      <dt>출력</dt><dd>휴대폰에서 도는 게임 페이지(탭 · 스와이프 · 길게 누르기), 봇이 플레이하는 1920×1080 60초 MP4(소리 포함)</dd>
+    </dl>
+    <pre><code>cd flash-step-arena
+node scripts/check.mjs examples/shun/index.html --cast "examples/cast/index.html?design=../shun/design.js"
+node scripts/render.mjs examples/shun/index.html --sheet 12 --w 1280 --h 720
+node scripts/render.mjs examples/shun/index.html
+node scripts/new-game.mjs ../my-game</code></pre>
+    <p class="mute">요구 사항: Node + Playwright Chromium, ffmpeg. 네트워크와 npm 설치가 필요 없습니다. 게임은 WebGL2가 되는 브라우저(휴대폰 포함)에서 돕니다. 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/SKILL.md">SKILL.md</a>에 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:16/10;--h-phone:calc((100vw - 34px)*1.25);--demo-bg:#05070b">
+    <iframe data-src="demo/shun/" title="flash-step-arena 예제 게임" allow="fullscreen; autoplay" allowfullscreen></iframe>
+    <noscript><a href="demo/shun/">게임 열기 (examples/shun)</a></noscript>
+    <div class="bar"><span data-cap-target>예제 <code>examples/shun</code> · 탭하면 시작 · 탭 · 스와이프 = 베기, 길게 = 인과 술법, ◎ = 필살기</span>
+      <span class="btns" role="group" aria-label="데모 예제">
+        <button class="btn" type="button" data-src="demo/shun/" data-cap="예제 &lt;code&gt;examples/shun&lt;/code&gt; · 탭하면 시작 · 탭 · 스와이프 = 베기, 길게 = 인과 술법, ◎ = 필살기" aria-pressed="true">瞬 · 닌자</button>
+        <button class="btn" type="button" data-src="demo/rai/" data-cap="템플릿 &lt;code&gt;templates/design.js&lt;/code&gt; · 번개의 낭인, 비 온 뒤의 신사 마당" aria-pressed="false">雷 · 낭인</button>
+        <button class="btn" type="button" data-src="demo/cast/?design=../shun/design.js" data-cap="캐스트 시트 &lt;code&gt;examples/cast&lt;/code&gt; · 8방향 · 움직임 줄 · 적 네 종류의 모든 자세" aria-pressed="false">캐스트</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">예제 「瞬 · SHUN」을 봇이 플레이한 60초 MP4의 장면과, 템플릿 「雷 · RAI」, 캐스트 시트입니다. 카드를 누르면 그 게임이 열립니다.</p>
+  <div class="chips" data-for="gallery" data-labels='{"shun":"瞬 · SHUN","rai":"雷 · RAI","cast":"캐스트"}' aria-label="샘플 종류로 나눠 보기" hidden></div>
+  <div id="gallery">
+    <div class="grid">
+      <a class="tile" data-tags="shun" href="demo/shun/" target="_blank" rel="noopener">
+        <img src="samples/flicker.jpg" alt="가면을 쓴 닌자가 눈 깜짝할 사이 줄지어 선 꼭두각시들을 지나가며 남긴 푸른 잔상과 빛줄기" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">瞬 · 대시 베기</span><b>Flicker Cut · 斬</b><span class="how">탭한 곳까지 사이의 적을 모두 꿰뚫고 지나간 뒤 차례로 베어지는 순간</span></div></a>
+      <a class="tile" data-tags="shun" href="demo/shun/" target="_blank" rel="noopener">
+        <img src="samples/seals.jpg" alt="닌자가 인을 맺는 동안 머리 위에 떠오른 寅 글자와 발밑에서 피어오르는 푸른 차크라, 조준 화살표" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">瞬 · 술법 준비</span><b>다섯 개의 인</b><span class="how">길게 누르는 동안 寅 巳 申 亥 午 인을 맺고 세계가 느려지며, 끌어서 조준</span></div></a>
+      <a class="tile" data-tags="shun" href="demo/shun/" target="_blank" rel="noopener">
+        <img src="samples/fire.jpg" alt="닌자의 손에서 휘감겨 나가는 불길이 돌바닥을 주황빛으로 물들이는 장면" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">瞬 · 술법</span><b>Fire Dragon</b><span class="how">손에서 휘감겨 나가는 불길, 몸에 밀려 갈라지는 유체와 바닥의 불빛</span></div></a>
+      <a class="tile" data-tags="shun" href="demo/shun/" target="_blank" rel="noopener">
+        <img src="samples/echoes.jpg" alt="연기 속에서 나타난 분신들이 각자의 표식을 향해 순간이동하며 베는 장면" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">瞬 · 필살기</span><b>Six Echoes · 六</b><span class="how">분신 다섯이 연기에서 나와 차례로 표식을 베고</span></div></a>
+      <a class="tile" data-tags="shun" href="demo/shun/" target="_blank" rel="noopener">
+        <img src="samples/impact.jpg" alt="흑백이 뒤집힌 충격 프레임 속 검은 실루엣들과 사선으로 그어진 베기 선" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">瞬 · 필살기</span><b>납도의 충격 프레임</b><span class="how">한 번의 납도에 표식이 찍힌 적이 모두 쓰러지는 두 프레임</span></div></a>
+      <a class="tile" data-tags="shun" href="demo/shun/" target="_blank" rel="noopener">
+        <img src="samples/night.jpg" alt="석등이 켜진 젖은 돌마당에서 닌자를 둘러싼 꼭두각시들, 붉은 경고선과 날아오는 쿠나이" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">瞬 · 적</span><b>실에 매달린 꼭두각시</b><span class="how">검 · 창 · 쿠나이 · 거구 네 종류, 공격 전에 붉은 선과 원으로 예고</span></div></a>
+      <a class="tile" data-tags="rai" href="demo/rai/" target="_blank" rel="noopener">
+        <img src="samples/rai-step.jpg" alt="긴 머리의 낭인이 석등 옆에서 꼭두각시를 베고 지나가며 떠오른 閃 글자" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">雷 · 템플릿</span><b>Thunderstep · 閃</b><span class="how">같은 문법, 다른 주제: 정방향으로 쥔 칼, 비에 젖은 신사 마당</span></div></a>
+      <a class="tile" data-tags="rai" href="demo/rai/" target="_blank" rel="noopener">
+        <img src="samples/rai-lance.jpg" alt="낭인의 칼끝에서 뻗어 나간 번개 창이 젖은 바닥에 비치고 빗방울 물결이 퍼지는 장면" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">雷 · 템플릿</span><b>Thunder Lance</b><span class="how">불 대신 번개 속성, 칼끝에서 뻗는 창과 빗방울 물결</span></div></a>
+      <a class="tile" data-tags="cast" href="demo/cast/?design=../shun/design.js" target="_blank" rel="noopener">
+        <img src="samples/cast.jpg" alt="닌자가 숨 쉬는 대기, 발을 디디며 오른쪽 · 왼쪽으로 도는 회전, 양방향 베기를 여덟 칸씩 늘어놓은 캐스트 시트" loading="lazy" width="640" height="360">
+        <div class="cap"><span class="no">캐스트 시트</span><b>8방향과 움직임 줄</b><span class="how">모든 자세 · 숨쉬기 · 발을 디디는 회전 · 양쪽 베기, 관절 범위 검사 통과</span></div></a>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">이 레포에서 만든 스킬입니다. 조작과 리듬(탭 = 대시 베기, 길게 = 차징, 게이지 = 필살기)은 소유자가 Gemini로 만든 2D 캔버스 게임 「霹靂一閃 Thunder Breathing v30」에서, 몸이 밀어내는 유체는 rAnMA(@r4nM4_64)의 2.5D 유체에서, 검의 빛과 바닥 반사는 Kōda(@aimikoda)의 「Playing with sabers」에서 가져왔습니다. 예제는 "나루토처럼, 번개의 호흡처럼"이라는 요청에서 장르(인, 분신, 화둔, 가면의 닌자)만 가져와 새로 설계한 닌자입니다. 기존 작품의 인물 · 이름 · 표식 · 기술명은 쓰지 않았습니다.</p>
+  <div class="works">
+    <a class="work" href="demo/shun/" target="_blank" rel="noopener"><b>「瞬 · SHUN」 · 원터치 닌자 액션</b><span>가면의 닌자, 석등이 켜진 돌마당, 꼭두각시 네 종류, 화둔과 분신 필살기</span><span class="url">flash-step-arena/demo/shun/</span></a>
+    <a class="work" href="https://github.com/jungrok5/motion-skills/tree/main/flash-step-arena/examples"><b>예제 폴더 · examples/</b><span>shun(브리프 포함) · cast(캐스트 시트)</span><span class="url">github.com/jungrok5/motion-skills</span></a>
+    <a class="work" href="https://x.com/r4nM4_64/status/2121168371509322107?a=Y3g-aKj_4LARu2_WHnY&s=19" target="_blank" rel="noopener"><b>2.5D 유체 · X</b><span>rAnMA(@r4nM4_64) · 2D 평면의 유체가 3D 물체와 부딪힘</span><span class="url">x.com/r4nM4_64</span></a>
+    <a class="work" href="https://x.com/aimikoda/status/2126611775206387867?a=jLv9UfoAOQg7B3VJzow&s=19" target="_blank" rel="noopener"><b>Playing with sabers [013] · X</b><span>Kōda(@aimikoda) · 빛나는 검, 바닥 반사, 빛줄기</span><span class="url">x.com/aimikoda</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/SKILL.md">SKILL.md</a> <span>워크플로</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/flash-step-arena">폴더</a> <span>lib · scripts · templates · references · examples</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/references/BRIEF.md">references/BRIEF.md</a> <span>주제를 채우는 브리프 틀, 스틸 · 연속 프레임 검토 기준</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/references/LOOK.md">references/LOOK.md</a> <span>모든 게임이 지키는 화면: 카메라, 빛, 유체, 대시, 베기, 예고, 필살기, HUD</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/references/KIT.md">references/KIT.md</a> <span>design.js의 모든 필드, 조작, lib/, window.game 계약</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/references/QA.md">references/QA.md</a> <span>찾은 결함마다 보인 모습 · 원인 · 잡는 검사 · 고친 방법</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/flash-step-arena/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 모든 그림과 소리는 코드로 만들었습니다 · 레퍼런스: rAnMA(@r4nM4_64), Kōda(@aimikoda), 소유자의 「霹靂一閃 Thunder Breathing v30」
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

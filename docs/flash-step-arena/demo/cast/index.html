@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cast sheet — flash-step-arena</title>
+<style>html,body{margin:0;background:#0d1118;color:#cdd6e2;font:600 13px system-ui,sans-serif}canvas{display:block;margin:0 auto}#lim{white-space:pre;padding:8px 16px;font:12px ui-monospace,monospace;color:#ff8f80}</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="lim"></div>
+<script type="module">
+// The cast sheet: every body of a design at eight angles (both sides) in each pose; motion rows (the idle breath, a
+// stepped turn each way, the flicker cut both ways — the game's own gait solver); the puppets in theirs. ?design=../shun/design.js picks the topic. window.limits lists any joint out of
+// range (check.mjs fails on it).
+import { fighterLive, drawFighter, POSE0, POSES, limitsOf } from '../lib/fighter.js';
+import { drawPuppet, PUPPET } from '../lib/puppet.js';
+import { GAME_POSES } from '../lib/engine.js';
+import { view } from '../lib/cam.js';
+import { feet } from '../lib/gait.js';
+const Q = new URLSearchParams(location.search);
+const D = (await import(Q.get('design') || '../shun/design.js')).default;
+const LIB = { ...POSES, ...GAME_POSES, ...(D.hero.poses || {}) };
+const heroPoses = (Q.get('poses') || 'idle,ready,crouch,dash,slashEnd,seal0,sealHold,jutsu,hurt,sheathe').split(',');
+const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+const cw = 150, ch = 190, padL = 90, padT = 34;
+const foeRows = Object.entries(D.foes).map(([k, K]) => ({ k, K, poses: ['foeStance', 'foeLand', 'foeWindup', 'foeStrike', 'foeHit', 'foeBurn', 'foeHang', 'foeStance'] }));
+const motionRows = 5;
+const C = document.getElementById('c'), W = padL + cw * angles.length, Hh = padT + ch * (heroPoses.length + motionRows + foeRows.length * 4);
+C.width = W; C.height = Hh; const ctx = C.getContext('2d');
+ctx.fillStyle = '#121822'; ctx.fillRect(0, 0, W, Hh);
+const lim = [];
+ctx.fillStyle = '#7f8ba0'; ctx.font = '600 12px system-ui'; angles.forEach((a, i) => ctx.fillText(a + '°' + (a === 0 ? ' front' : a === 180 ? ' back' : a === 90 ? ' right' : a === 270 ? ' left' : ''), padL + i * cw + 40, 20));
+let row = 0;
+function cell(i, r, draw, label) {
+  const x = padL + i * cw, y = padT + r * ch;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, ch); ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, '#2a3242'); g.addColorStop(1, '#46506a'); ctx.fillStyle = g; ctx.fillRect(x, y, cw, ch);
+  ctx.translate(x, y);
+  const v = view({ at: [0, +(Q.get('at') || .95), 0], yaw: 0, pitch: .22, dist: +(Q.get('dist') || 5.6), fov: 30 }, cw, ch);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; const c0 = v.p([0, 0, 0]); ctx.beginPath(); ctx.ellipse(c0[0], c0[1], 34, 8, 0, 0, 7); ctx.fill();
+  draw(v); ctx.restore();
+  if (label) { ctx.fillStyle = '#cdd6e2'; ctx.fillText(label, 8, y + ch / 2); }
+}
+for (const pn of heroPoses) {
+  angles.forEach((a, i) => cell(i, row, v => {
+    const H = fighterLive(D.hero.design); const yaw = a * Math.PI / 180;
+    for (let k = 0; k <= 30; k++) H.push(k / 30, { ...POSE0, ...LIB[pn], yaw, x: 0, z: 0 });
+    drawFighter(ctx, v, H, 1, {});
+    if (i === 0) lim.push(...limitsOf(H.pose(1), H.rig(1), H.D).map(s => `hero ${pn}: ${s}`));
+  }, i === 0 ? pn : ''));
+  row++;
+}
+// motion: eight moments of a live body (the same gait solver and breath the game uses), both sides
+const P = n => ({ ...POSE0, ...LIB[n] });
+const lerpP = (a, b, k) => { const o = {}; for (const key in POSE0) o[key] = a[key] + (b[key] - a[key]) * k; return o; };
+const sm = k => k * k * (3 - 2 * k);
+function live(seconds, poseAt, yawAt, rootAt = () => [0, 0, 0]) {
+  const H = fighterLive(D.hero.design, { keep: seconds + 1 }), F = feet({ swing: .13, lift: .11, reach: .16, scale: H.D.build.scale });
+  let planted = false;
+  for (let i = 0; i <= seconds * 60; i++) {
+    const t = i / 60, p = poseAt(t), yaw = yawAt(t), r = rootAt(t);
+    Object.assign(p, { x: r[0], z: r[2], yaw });
+    if (p.free) F.release(); else if (!planted || F.free) { F.plant(r, yaw, [p.lfx, p.lfz], [p.rfx, p.rfz]); planted = true; }
+    const fo = F.update(t, r, yaw, [0, 0], [p.lfx, p.lfz], [p.rfx, p.rfz]); if (fo) Object.assign(p, fo);
+    delete p.free; H.push(t, p);
+  }
+  return H;
+}
+const breath = t => ({ py: .008 * Math.sin(t * Math.PI * 2 / 3.2), arch: .02 * Math.sin(t * Math.PI * 2 / 3.2 + .6), hp: .015 * Math.sin(t * Math.PI * 2 / 3.2 + 1.2) });
+const add = (p, b) => { for (const k in b) p[k] += b[k]; return p; };
+const cut = t => t < .25 ? P('ready') : t < .3 ? lerpP(P('ready'), P('crouch'), sm((t - .25) / .05)) : t < .385 ? { ...P('dash'), free: 1 } : t < .9 ? P('slashEnd') : lerpP(P('slashEnd'), P('ready'), sm(Math.min(1, (t - .9) / .4)));
+const cutRoot = t => [0, 0, t < .3 ? 0 : t < .385 ? 2.2 * sm((t - .3) / .085) : 2.2];
+const MOTION = [
+  ['idle breath', 3.2, t => add(P('idle'), breath(t)), () => .6, null, i => i / 7 * 3.2],
+  ['turn → right', 1.6, t => P('idle'), t => Math.PI * sm(Math.min(1, t / 1.1)), null, i => i / 7 * 1.6],
+  ['turn → left', 1.6, t => P('idle'), t => -Math.PI * sm(Math.min(1, t / 1.1)), null, i => i / 7 * 1.6],
+  ['cut → right', 1.4, cut, () => Math.PI / 2, cutRoot, i => [.2, .27, .3, .34, .39, .5, .9, 1.35][i]],
+  ['cut → left', 1.4, cut, () => -Math.PI / 2, cutRoot, i => [.2, .27, .3, .34, .39, .5, .9, 1.35][i]],
+];
+for (const [label, secs, poseAt, yawAt, rootAt, at] of MOTION) {
+  const H = live(secs, poseAt, yawAt, rootAt || undefined);
+  angles.forEach((_, i) => cell(i, row, v0 => {
+    const t = at(i), r = H.rig(t), v = rootAt ? view({ at: [r.pelvis[0], +(Q.get('at') || .95), r.pelvis[2]], yaw: 0, pitch: .22, dist: +(Q.get('dist') || 5.6), fov: 30 }, cw, ch) : v0;
+    drawFighter(ctx, v, H, t, {});
+    ctx.fillStyle = '#9aa6ba'; ctx.fillText(t.toFixed(2) + ' s', 6, 14);
+    lim.push(...limitsOf(H.pose(t), r, H.D).map(s => `hero ${label} @${t.toFixed(2)}: ${s}`));
+  }, i === 0 ? label : ''));
+  row++;
+}
+for (const { k, K, poses } of foeRows) {
+  const des = { ...PUPPET, ...(D.foeLook || {}), ...(K.look || {}), build: { ...PUPPET.build, ...(K.look?.build || {}) }, weapon: { ...PUPPET.weapon, ...(K.weapon || {}) } };
+  const flib = { ...LIB, ...(K.poses || {}) };
+  for (const half of [0, 1, 2, 3]) {
+    angles.forEach((a, i) => cell(i, row, v => {
+      const pn = poses[half * 2 + (i >= 4 ? 1 : 0)];
+      const H = fighterLive(des); const yaw = a * Math.PI / 180;
+      for (let j = 0; j <= 30; j++) H.push(j / 30, { ...POSE0, ...flib[pn], yaw });
+      drawPuppet(ctx, v, H, 1, {});
+      ctx.fillStyle = '#9aa6ba'; ctx.fillText(pn, 6, 14);
+      if (i % 4 === 0) lim.push(...limitsOf(H.pose(1), H.rig(1), H.D).map(s => `${k} ${pn}: ${s}`));
+    }, i === 0 && half === 0 ? k : ''));
+    row++;
+  }
+}
+window.limits = lim; document.getElementById('lim').textContent = lim.length ? lim.join('\n') : 'limits: ok';
+window.__ready = true;
+</script>
+</body>
+</html>
