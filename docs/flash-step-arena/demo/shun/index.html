@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>瞬 · SHUN — flash-step-arena</title>
+<style>html,body{margin:0;height:100%;background:#05070b;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}#game{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="game"></div>
+<script type="module">
+import DESIGN from './design.js';
+import { createGame } from '../lib/engine.js';
+createGame(DESIGN, { root: document.getElementById('game') });
+</script>
+</body>
+</html>
