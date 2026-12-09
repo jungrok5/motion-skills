@@ -49,19 +49,12 @@ near `[22, 10]`. Per layer: `repaint: { … }`, or `false` to keep a layer clean
   the darkest.
 
 ## Light on snow (how the source paints it)
-The snow has height, so the light follows it and stops short (`references/FEEDBACK.md`, the second note):
-- The snow is **banked against the base** of the lit place: `k.spill(p, cam, face, { u0, u1, drop: .4–.46 })` paints a
-  run of drifts below the opening, `drop` × the opening's height deep. Its **top** takes the light — cream at the
-  threshold, peach toward the crest, rising sides brighter; the **crest** is the brightest line; under it the light
-  **glows through the lip** (soft pink-orange, the snow is translucent) and the bank's **front** goes to mauve, then the
-  blue ground. Three wide steps — cream, peach-pink, mauve — blended by strokes that straddle them; never a narrow jump
-  from bright to dark (`references/FEEDBACK.md`, the third note). Past the foot only a few lumps close by catch a little
-  light on top. Nothing is lit far out.
-- Under a lit roof the ground is the brightest snow (`k.litFloor`), running into the bank: no gap between the place and
-  its light.
-- The roof's underside is bright and its front edge carries a line (`k.rim`); machine and shelf edges facing the light
-  get a rim; flakes passing in front of a light take its colour (automatic).
-- The snow field takes almost none of the scene's light (`lit: .15`); glows (`p.light` `a`) stay .4–.55.
+Read `references/LIGHT.md` — the painter's order of work. In short: the light on the snow is painted in **layers of
+strokes that overlap** — a pale colour over the whole reach, a stronger warm colour on top where it is strong, cream at
+the base — each layer fading over a wide margin into the one below, the outermost melting into the snow; no gaps, no
+bands, no flat planes. It stays short (about the place's width, a fraction of its height deep). `k.spill(p, cam, face,
+{ u0, u1 })`; a weak source (a machine) gets `cap: .55` (no cream). The ground under a lit roof is lit (`k.litFloor`);
+lips (`k.rim` / the shelter's lip), contact lines (`p.contact`), halation (`p.halate`) and rims finish it.
 
 ## The kits (examples of the hand)
 `k.block` (apartment block in the camera: faces, dense window grid, darker bays, floor bands), `k.post` (pole, crossarm,

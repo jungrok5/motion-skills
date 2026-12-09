@@ -50,3 +50,18 @@ What v1 got wrong, and the rule each became (v2):
   little cream), s3 mauve (lip and shadow mixed), each a wide band; broad strokes straddle the steps so each melts into
   the next; the crest line is soft; nothing in the bank is dark. Banks are deeper (`drop` .42–.46 at a place, .26 at a
   machine) to give the three steps room.
+
+## 2026-12-09 — a painter's critique, then layers of strokes
+> "빛의 표현과 반사가 여전히 마음에 안들어... 회화작가 불러와서 뭐가 문제고 어떻게 개선할지 물어봐"
+> "응 빛 관련만 고치자" · "그럼 6번 빼고 전부맞지?"
+> "원본은 연한색으로 빛 범위까지 칠하고 더 진한색으로 빛의 강도를 표현해서 위에 또 칠하고 붓의 느낌도 나고 그렇다면
+> 만든건 전혀달라보이는디"
+> "훨씬 좋은데 경계는 없애죠 겹쳐서. 지금은 둘 사이에 빈공간이 있잖아 실제로 빛은 저렇지않지"
+
+- The painter's diagnosis and recipe are kept in `references/LIGHT.md`. Adopted: the light on the snow, the interior as a
+  lamp, the dim canopy face and its bright lip, contact lines, spill and rims on near surfaces, edge-eating halation, no
+  ripple streaks on the ground. Not adopted (the owner's choice): removing the all-over texture, the chips, the window specks.
+- **The light on the snow is painted in layers of strokes**, not computed planes: a pale colour over the whole reach, a
+  stronger warm colour on top where it is strong, cream at the base — each a visible brush stroke (`p.brush`).
+- **The layers overlap; nothing is empty between them.** Each runs under the next and fades out over a wide margin; the
+  outermost melts into the snow. The relief of the snow shades the colour, it never cuts a gap.

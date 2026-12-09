@@ -48,7 +48,7 @@ film({
       // footprints toward the shelter, stopping short of its lit bank
       for (let i = 0; i < 7; i++) { const zz = 5.6 + i * .55, xx = -1.2 + Math.sin(i * 1.3) * .25 + (i % 2 ? .18 : -.18), [sx, sy] = cam.P(xx, 0, zz), s = cam.s(zz); p.ellipse(sx, sy, s * .11, s * .035, { color: '#6f84b0', brush: 2, alpha: [.4, .6] }); }
       // the shelter, then the machines in front of its right end
-      k.shelter3(p, cam, { x: -2.2, z: 12.5, yaw: -18, roof: '#cf9f3a', light: '#ffc39c', spill: '#ecb3ab', glass: '#f6bf9f', bench: '#9a5a36', ad: '#ffe3cc', adLight: '#ffd9bf',
+      k.shelter3(p, cam, { x: -2.2, z: 12.5, yaw: -18, roof: '#a8843c', light: '#ffc39c', bench: '#b0745a', ad: '#fff3dc', adLight: '#ffe0c8',
         poster: (p, f) => { p.face(f, .2, .45, .8, .8, { color: '#e8716a', brush: 3, alpha: [.3, .5], lit: .2 }); p.face(f, .2, .2, .8, .27, { color: '#4b5a8c', brush: 2 }); } });
       k.vend(p, cam, { x: 1.45, z: 11.7, yaw: -18, color: '#e598bd', id: 'vend-pink', light: '#ffd9e4' });
       k.vend(p, cam, { x: 2.45, z: 11.4, yaw: -18, color: '#93c0e4', id: 'vend-blue', light: '#e4f1ff', goods: ['#ffffff', '#3a7bd5', '#f2c14e', '#e25a4f'] });

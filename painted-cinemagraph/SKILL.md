@@ -9,10 +9,11 @@ One painted illustration that breathes, in the source's form. A person standing 
 across a small lit place (low eye, 3/4); apartment blocks stand close behind it and leave the frame at the top; the
 snow field runs to the bottom edge. Every layer is first painted cleanly in code — in metres, through the style's camera
 (`lib/persp.js`), lit by the scene's own lights — and then re-laid as rough gouache: flat, hard-edged, squarish marks,
-each its own value and hue (`lib/repaint.js`). The place's light lands on the snow banked against its
-base — the bank's top lit cream to peach, its crest the brightest line, the light glowing through the snow's lip and
-dropping into lilac shadow on the bank's front — and stops short; the roof's underside and the edges facing it carry
-bright lines. Then it lives: chip-shaped snow falls through four depths and warms as it passes the light, the tube stutters,
+each its own value and hue (`lib/repaint.js`). The place is lit the way a painter lights it (`references/LIGHT.md`): the
+interior is the lamp (pale yellow under the ceiling, peach, pink), the canopy's face is dim so the opening blazes under
+its bright lip, near walls and posts take a lilac-pink spill and rims, a thin dark line sits where things meet the snow,
+and the light on the snow is laid in overlapping layers of brush strokes — a pale colour over its whole reach, a
+stronger warm one on top where it is strong, cream at the base — melting into each other and into the snow, short. Then it lives: chip-shaped snow falls through four depths and warms as it passes the light, the tube stutters,
 windows switch, steam rises, snow trembles and slides off the roof, a car's light crosses, a slow eased camera lets the
 layers part. Every frame is `seek(t)`; `render.mjs` writes the MP4.
 
@@ -32,10 +33,10 @@ Built and proven in this repo on the starter 「Last Bus」 (a bus shelter) and 
 - The hand: rough digital gouache — flat opaque hard-edged dabs, neighbours differing in value and hue, edges broken,
   no blur, no outlines, bloom ≤ .1. Measured: crisp ≥ 13.5 (the source 15.2).
 - The key: a mid-value azure snowstorm (median luminance .38–.68; the source .56), one warm place.
-- Light on snow as the source paints it: the snow banked against the base has height — the light lands on the bank's
-  top, the crest is the brightest line, it glows through the translucent lip and drops into shadow on the front; it
-  does not travel far. The ground under a lit roof is the brightest snow; a bright line under the roof, rims on edges
-  facing the light, flakes warming as they pass it.
+- Light as a painter lays it (`references/LIGHT.md`): the interior is the lamp; a dim canopy with a bright lip; spill
+  and rims on near surfaces; contact lines; on the snow, overlapping layers of strokes — pale over the whole reach,
+  stronger warm on top, cream at the base — no gaps, no bands, short; small edge-eating halation; flakes warming as
+  they pass it.
 - Life, calm: something moves in every second, nothing jumps; moments keyed with anticipation and settle.
 - A slow eased camera (held, a push or a pull ≤ ×1.16), the title held at the end (or none). Silent MP4.
 - Code only: no images, models, video, generated or captured motion. Bundled OFL fonts; no network.
@@ -68,7 +69,7 @@ Built and proven in this repo on the starter 「Last Bus」 (a bus shelter) and 
 | `scripts/new-film.mjs` | start a project (`--title`, `--from <film>` to study one, `--refresh` re-copies the engine) |
 | `scripts/render.mjs` | MP4 (workers × ffmpeg, silent), `--stills`, `--sheet`, `--shots` (start, every event, end), `--loops` |
 | `scripts/check.mjs` | the gates (code only, pure, brushwork, crisp, texture, depth, key, warm light, lights read, alive, weather, parallax, no teleport, camera, eased, loop, light ease, windows, moments, slides, words, designed, brief) |
-| `references/` | **BRIEF** (form + stills review) · **LOOK** (the form, the camera, the hand, light on snow, kits, drawing your own) · **LIFE** (weather, lights, windows, events, live hooks, camera, loops) · **SOURCE** · **FEEDBACK** · **LESSONS** |
+| `references/` | **BRIEF** (form + stills review) · **LOOK** (the form, the camera, the hand, kits, drawing your own) · **LIGHT** (the painter's order for light: lamp, frame, spill, contact, layered strokes on snow, halation) · **LIFE** (weather, lights, windows, events, live hooks, camera, loops) · **SOURCE** · **FEEDBACK** · **LESSONS** |
 
 ## Project layout (what you create)
 ```
@@ -114,10 +115,11 @@ Requirements: Node + Playwright Chromium (Canvas 2D, no GPU), ffmpeg; Python 3 o
   skill (`pixel-diorama`, `cinematic-3d`, `storybook-short` …).
 - **Rough, never hazy.** Every layer is repainted as hard-edged broken-colour dabs (`repaint`, on by default); no layer
   `blur`, bloom ≤ .1, haze light. `check.mjs` → crisp ≥ 13.5 (the source 15.2), brushwork, texture < 12 % flat tiles.
-- **Light on snow follows the snow.** A place's light lands on a bank of snow with height below its opening (`k.spill`,
-  `drop` .4–.46) in three wide blended steps — cream, peach-pink, mauve — and stops there — never a soft round pool or a flat field reaching far out; the bank at the base glows, edges facing it get a `k.rim`, flakes in front
-  of it warm. It is the brightest warm thing in a mid-value azure frame (`check.mjs` → key .38–.68, warm light, lights
-  read).
+- **Light on snow is laid in overlapping strokes.** Below the opening (`k.spill`): a pale colour over the light's whole
+  reach, a stronger warm colour on top where it is strong, cream at the base, each layer fading into the next and the
+  last into the snow — never a soft round pool, never computed flat planes, never a gap or a band between layers; it
+  stays short. The lamp takes no scene light (`lit: 0`). It is the brightest warm thing in a mid-value azure frame
+  (`check.mjs` → key .38–.68, warm light, lights read).
 - **Alive and calm.** Every second moves a little (frame-to-frame change > .25), nothing jumps (< 9; particles wrap off
   screen; lights fade unless a named flicker or a fluorescent tube stutters; windows warm up over ≥ .2 s).
 - **Moments are keyed with the principles** (`references/ANIMATION-PRINCIPLES.md`): a slide trembles ≥ .3 s before it

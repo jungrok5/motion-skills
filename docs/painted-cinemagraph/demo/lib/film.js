@@ -32,12 +32,12 @@ export async function film(cfg) {
   const c = canvas.getContext('2d');
 
   // ── paint the layers (once) ──
-  const reg = { tints: [], lights: [], windows: [], ledges: {}, steam: [], grounds: [] };
+  const reg = { tints: [], lights: [], windows: [], ledges: {}, steam: [], grounds: [], late: [], keeps: [] };
   const layers = [], PAD = cfg.pad ?? .1, PX = Math.round(W * PAD), PY = Math.round(H * PAD);
   let strokes = 0;
   // dry pass: collect every light first, so a light tints its own layer and the nearer ones whatever the paint order
   { const dry = document.createElement('canvas'); dry.width = dry.height = 4; const dx = dry.getContext('2d'), tints = [];
-    for (const [i, L] of (cfg.layers || []).entries()) { const r0 = { tints: [], lights: [], windows: [], ledges: {}, steam: [], grounds: [] }; L.paint(painter(dx, { seed, layer: i, W, H, reg: r0 }), kit); for (const t of r0.tints) tints.push({ ...t, layer: i }); }
+    for (const [i, L] of (cfg.layers || []).entries()) { const r0 = { tints: [], lights: [], windows: [], ledges: {}, steam: [], grounds: [], late: [] }; L.paint(painter(dx, { seed, layer: i, W, H, reg: r0 }), kit); for (const t of r0.tints) tints.push({ ...t, layer: i }); }
     reg.allTints = tints; }
   for (const [i, L] of (cfg.layers || []).entries()) {
     const cv = document.createElement('canvas'); cv.width = Math.round((W + 2 * PX) * SC); cv.height = Math.round((H + 2 * PY) * SC);
@@ -49,6 +49,18 @@ export async function film(cfg) {
     // repaint: the clean layer becomes gouache dabs (brush sizes per layer; far layers loose, the subject finer)
     const par = L.par ?? 1, byDepth = par < .5 ? { brushes: [26, 12], threshold: 30, spread: 35 } : par < .9 ? { brushes: [20, 9, 4.5], threshold: 26 } : par <= 1.1 ? { brushes: [12, 5.5, 2.6], threshold: 20 } : { brushes: [22, 10], threshold: 28 };
     if (L.repaint !== false && cfg.repaint !== false) { const o = { ...byDepth, ...(typeof cfg.repaint === 'object' ? cfg.repaint : {}), ...(typeof L.repaint === 'object' ? L.repaint : {}) }; const t0 = performance.now(); out = repaint(cv, { scale: SC, seed: seed + i * 13, ...o }); strokes += out.dabs; console.debug(`repaint ${L.name}: ${out.dabs} dabs, ${Math.round(performance.now() - t0)} ms`); }
+    // kept sheets (light planes): restore their pixels through the repaint wherever they still show in the clean layer
+    const keepsHere = reg.keeps.filter(q => q.layer === i); reg.keeps = reg.keeps.filter(q => q.layer !== i);
+    if (keepsHere.length && out !== cv) {
+      const cw = cv.width, ch = cv.height, cd = cv.getContext('2d').getImageData(0, 0, cw, ch).data, ox = out.getContext('2d'), oi = ox.getImageData(0, 0, cw, ch), od = oi.data;
+      for (const kp of keepsHere) { const kd = kp.cv.getContext('2d').getImageData(0, 0, cw, ch).data;
+        for (let k = 0; k < kd.length; k += 4) { if (kd[k + 3] < 60) continue; if (Math.abs(cd[k] - kd[k]) + Math.abs(cd[k + 1] - kd[k + 1]) + Math.abs(cd[k + 2] - kd[k + 2]) > 42) continue; od[k] = cd[k]; od[k + 1] = cd[k + 1]; od[k + 2] = cd[k + 2]; od[k + 3] = cd[k + 3]; } }
+      ox.putImageData(oi, 0, 0);
+    }
+    // what the layer asked to draw after the repaint (light planes, lips, contact lines, halation), crisp
+    const lateHere = reg.late.filter(q => q.layer === i); reg.late = reg.late.filter(q => q.layer !== i);
+    if (lateHere.length) { if (out === cv) { out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; out.getContext('2d').drawImage(cv, 0, 0); }
+      const y = out.getContext('2d'); y.setTransform(SC, 0, 0, SC, PX * SC, PY * SC); const q = painter(y, { seed: seed + 5003, layer: i, W, H, reg: { ...reg, late: null } }); for (const l of lateHere) l.fn(q); strokes += q.count(); }
     if (L.blur) { const b = document.createElement('canvas'); b.width = cv.width; b.height = cv.height; const y = b.getContext('2d'); y.filter = `blur(${L.blur * SC}px)`; y.drawImage(out, 0, 0); out = b; }
     layers.push({ name: L.name || 'layer' + i, par: L.par ?? 1, cv: out, strokes: p.count(), live: L.live || null });
   }

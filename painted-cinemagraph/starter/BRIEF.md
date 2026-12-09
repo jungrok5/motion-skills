@@ -7,9 +7,11 @@
   bench — with two vending machines (pink, blue) beside it. The only lit thing at street level, waiting for whoever is
   still out.
 - **The hour and the weather:** 11:48 pm, a heavy snowstorm (`amount` 1.1) blowing down-left, a gust at 5.5 s.
-- **The light:** the shelter's tube (`fluo`, #ffc39c) leads: its light lands on the snow banked against the base —
-  the lit floor under the roof, the bank's lit top and bright crest, a pink glow through its lip, its shadowed front,
-  stopping short (`k.litFloor`, `k.spill`, drop .46, three wide steps: cream · peach-pink · mauve); the roof's underside and its front edge are bright; the machines throw a smaller spill and carry a rim; a lamp on the post out of frame.
+- **The light:** the shelter's tube (`fluo`) leads; the glass back panel is the lamp (pale yellow under the roof,
+  peach, pink to the floor); the mustard roof's face is dim ochre so the opening blazes under its bright lip; posts are
+  mauve with warm rims; a dark contact line under the panel, the posts and the machines; on the snow, overlapping strokes
+  — pale over the light's reach, stronger peach on top, cream at the base — melting into the snow (`k.litFloor`,
+  `k.spill`); the machines give a smaller, cooler spill; a lamp on the post out of frame.
 - **Layers, far → near:** blocks (.3: five apartment blocks at 95–150 m, cropped by the top, upright dabs) ·
   near-blocks (.62: two nearer blocks) · street (1: snow field, the dark hedge band, a low shut shop, the post, the
   shelter, the machines, footprints) · near (1.35: snow banks at the corners).
@@ -32,7 +34,7 @@
 ## Stills review
 - [x] Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
       (rough, crisp, not foggy), the same light on snow? — yes: measured median .56 (source .56), crisp 18.6 (source 15.2).
-- [x] Does the light land the way the source's does — on a bank of snow with height (lit top, bright crest, a glow through the lip, a shadowed front), stopping short?
+- [x] Does the light land the way the source's does — in overlapping layers of strokes (pale over the whole reach, stronger warm on top, cream at the base), no gaps or bands, stopping short?
 - [x] Is the subject the brightest, clearest thing, sitting where the eye lands first?
 - [x] Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 - [x] Is the weather the right weight — present in every part of the frame, never hiding the subject?

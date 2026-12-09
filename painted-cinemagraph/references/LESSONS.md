@@ -10,6 +10,15 @@ Problem → cause → fix, from building the starter and the example. v2 (after 
   light stops at a bank of snow with height. → A lit drift (top, crest, translucent lip, shadowed front), lumps beyond
   only close by; the ground's tint from scene lights cut to .15; the floor under a roof lit (`litFloor`), painted before
   the panel and bench so it doesn't cover their feet.
+- **Computed light planes looked digital (v2.2).** Quantising a light map into flat planes gave clean shapes with no
+  hand in them; the owner: the source lays a pale colour over the range, then a stronger one on top, with brush feel.
+  → `p.brush` strokes in nested layers.
+- **Gaps between the layers.** Letting the drift's front face cut the light left an empty blue strip between the cream
+  and the pink. → The light's strength is a smooth falloff (layers nest); relief only shades colour; each layer fades
+  over a wide margin; the outermost is half snow.
+- **The lamp washed white.** The scene's light tinted the interior it comes from. → The lamp surfaces take `lit: 0`.
+- **Spill drawn after the repaint covered the machines in front of it.** → `p.keep`: paint the spill in order on its own
+  sheet; after the repaint restore its pixels only where they still show.
 - **The bank's light read as two tones, bright and dark.** Cream ran straight into a dark lilac front in a narrow band.
   → Three wide steps (cream · peach-pink · mauve) on gradient planes, broad strokes straddling them, a soft crest line,
   deeper banks.

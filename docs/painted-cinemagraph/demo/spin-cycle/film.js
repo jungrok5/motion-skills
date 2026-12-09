@@ -49,23 +49,25 @@ film({
       // the street lamp at the left, rising out of frame
       k.post(p, cam, { x: -7.4, z: 12, h: 6.4, color: '#4b5072', arm: 0, lamp: { id: 'lamp', dx: 1.1, dy: .4, color: '#ffcf96', k: .55, reach: cam.s(12) * 5 } });
       // the laundry: walls, the fascia with its neon, the lit window and door, the vent, snow on the roof
-      p.light('room', { ...xy(shop.front.at(.42, .42)), r: S * 2.6, color: '#ffe0b8', a: .5, kind: 'fluo', reach: S * 5, k: .85, sx: 1.6, sy: .7, area: bbox(shop.front.quad(.06, .08, .72, .74)) });
+      p.light('room', { ...xy(shop.front.at(.42, .42)), r: S * 7 * .8, color: '#ffe0b8', a: .1, kind: 'fluo', reach: S * 5, k: .85, sx: 1.6, sy: .7, area: bbox(shop.front.quad(.06, .08, .72, .74)) });
       p.light('sign', { ...xy(shop.front.at(.45, .89)), r: S * 2, color: NEON, a: .45, kind: 'neon', reach: S * 3.4, k: .5, sx: 1.6, sy: .6 });
       k.solid(p, shop, { color: '#5f8f97', left: '#4d7682', top: '#e8eef8', brush: 5, rough: .35 });
       p.face(shop.front, 0, .78, 1, 1, { color: '#2f4d5e', brush: 4, dir: 0, alpha: [.35, .6] });                       // fascia
       p.faceText(shop.front, .1, .8, .8, .97, 'COIN LAUNDRY 24', { color: '#ffe3ec', glow: NEON, blur: 26, aspect: .16 });
-      p.face(shop.front, .06, .08, .72, .74, { color: ROOM, to: '#ffb47e', brush: 4, alpha: [.25, .45], lit: .3 });     // the room through the glass
+      // the room is the lamp: hot under the ceiling tubes, peach, then pink toward the floor (it takes no light itself)
+      p.face(shop.front, .06, .08, .72, .74, { color: '#ffefb8', to: '#e59a92', brush: 4, alpha: [.3, .5], lit: 0 });
+      p.face(shop.front, .06, .3, .72, .55, { color: '#f6c09e', brush: 4, alpha: [.25, .4], lit: 0 });
       // a wall of machines: washers below, dryers stacked above, each a white box with its door
       for (const [i, u] of [.12, .24, .36, .48, .6].entries()) {
-        p.face(shop.front, u - .055, .09, u + .055, .44, { color: '#f6f3ee', to: '#cfc8c0', brush: 2.5, dir: 90, alpha: [.4, .6], lit: .25 });
+        p.face(shop.front, u - .055, .09, u + .055, .44, { color: '#fbeedd', to: '#e8b8a8', brush: 2.5, dir: 90, alpha: [.4, .6], lit: 0 });
         p.face(shop.front, u - .045, .38, u + .045, .42, { color: '#b9c2cc', brush: 1.5, alpha: [.6, .8], lit: 0 });
-        p.face(shop.front, u - .055, .47, u + .055, .7, { color: '#ece8e2', to: '#d4cdc4', brush: 2.5, dir: 90, alpha: [.4, .6], lit: .25 });
-        const [x, y] = shop.front.at(u, .585), r = S * .17; p.ellipse(x, y, r * .86, r, { color: i % 2 ? '#8b8a99' : '#6f6e80', brush: 1.6, alpha: [.6, .8], lit: .2 });
+        p.face(shop.front, u - .055, .47, u + .055, .7, { color: '#fff2d2', to: '#f2c6ac', brush: 2.5, dir: 90, alpha: [.4, .6], lit: 0 });
+        const [x, y] = shop.front.at(u, .585), r = S * .17; p.ellipse(x, y, r * .86, r, { color: i % 2 ? '#b09a9c' : '#a08c94', brush: 1.6, alpha: [.6, .8], lit: 0 });
         p.ellipse(x - r * .3, y - r * .3, r * .25, r * .2, { color: '#fff6e6', brush: 1, alpha: [.5, .7], lit: 0 }); }
       p.dabs(...bboxArr(shop.front.quad(.665, .48, .715, .72)), { rows: 3, colors: ['#4d8fd6', '#ffffff', '#f2c14e', '#e25a4f', '#6dbb73'], size: S * .05, lit: 0 });   // detergent shelf
-      for (const u of [.06, .39, .72]) p.face(shop.front, u - .006, .08, u + .006, .74, { color: '#2d3d4c', brush: 2, alpha: [.6, .85] });   // mullions
+      for (const u of [.06, .39, .72]) p.face(shop.front, u - .005, .08, u + .005, .74, { color: '#f0c4bc', brush: 2, alpha: [.6, .85], lit: 0 });   // mullions: rose, lost in the glow
       p.face(shop.front, .06, .07, .72, .09, { color: '#2d3d4c', brush: 2, alpha: [.6, .85] });
-      p.face(shop.front, .78, 0, .94, .72, { color: '#ffe8c8', to: '#ffd2a0', brush: 3, dir: 90, alpha: [.3, .5], lit: .3 }); // the door
+      p.face(shop.front, .78, 0, .94, .72, { color: '#ffefb8', to: '#e9a299', brush: 3, dir: 90, alpha: [.3, .5], lit: 0 }); // the door: the same lamp
       p.face(shop.front, .8, .4, .9, .5, { color: '#ff8fa8', brush: 2, alpha: [.6, .8], lit: 0 });                          // OPEN card
       const vent = shop.left.at(.62, .78); p.ellipse(vent[0], vent[1], S * .14, S * .1, { color: '#9aa3b3', brush: 2, alpha: [.6, .8] });
       p.steam({ x: vent[0], y: vent[1], rate: 3.2, rise: S * .55, spread: S * .35, size: S * .28, life: 3.6, a: .26, color: '#e9eef7' });
@@ -75,6 +77,11 @@ film({
       k.spill(p, cam, shop.front, { u0: .03, u1: .75, drop: .42, color: '#f2a99b' });
       k.spill(p, cam, shop.front, { u0: .76, u1: .96, drop: .34, color: '#f4b8a4' });
       k.rim(p, shop.front.at(.06, .08), shop.front.at(.72, .08), { width: S * .04, color: '#fff2dc' });
+      // the teal walls take the light only next to the openings and along the base; a contact line where they meet the snow
+      for (const [u0, u1] of [[0, .06], [.72, .78], [.94, 1]]) p.face(shop.front, u0, 0, u1, .76, { color: '#d89ab8', brush: 3, dir: 90, alpha: [.25, .45], lit: 0 });
+      p.face(shop.front, 0, 0, 1, .07, { color: '#c49aaf', brush: 3, dir: 0, alpha: [.3, .5], lit: 0 });
+      p.late(q => { q.contact(shop.front.at(0, 0), shop.front.at(1, 0), { width: S * .025 }); q.contact(shop.left.at(0, 0), shop.left.at(1, 0), { width: S * .02 });
+        const b = bbox(shop.front.quad(.06, .08, .95, .74)); q.halate(b, { blur: S * 3.3 * .025, grow: S * 3.3 * .04, alpha: .28 }); });
       // a car parked at the right, going under the snow
       const car = box(cam, { x: 6.2, z: 11.5, w: 4.2, d: 1.8, h: .75, y0: .3, yaw: 28 }), cab = box(cam, { x: 6.4, z: 11.6, w: 2.2, d: 1.6, h: .55, y0: 1.05, yaw: 28 });
       k.solid(p, car, { color: '#a4483f', side: '#7e3a3a', top: '#eaf0f8', brush: 4 }); k.solid(p, cab, { color: '#3b4566', top: '#eef3fa', brush: 4 });

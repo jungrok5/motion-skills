@@ -34,8 +34,8 @@ asked otherwise. Held from ~3.5 s before the end; `words: false` for the paintin
 ## Stills review (answer in BRIEF.md from rendered frames, tick only when true)
 1. Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
    (rough, crisp, not foggy), the same light on snow? Does it read as the same painting with another topic?
-2. Does the light land the way the source's does — on a bank of snow with height (lit top, bright crest, a glow
-   through the lip, a shadowed front), stopping short — not a soft glow or a flat field reaching far?
+2. Does the light land the way the source's does — in overlapping layers of strokes — pale over its whole
+   reach, stronger warm on top, cream at the base — with no gap or band between them, stopping short?
 3. Is the subject the brightest, clearest thing, sitting where the eye lands first?
 4. Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 5. Is the weather the right weight — present in every part of the frame, never hiding the subject?
