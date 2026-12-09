@@ -4020,6 +4020,94 @@
      "url": "https://www.threads.com/share/BAPqVJKupq"
     }
    ]
+  },
+  {
+   "id": "canopy-light-loop",
+   "name": "canopy-light-loop",
+   "tagline": "주제를 주면 숲속 길을 걸으며 낮은 해를 올려다보는 끊김 없는 루프 영상을 만듭니다. 나무는 줄기 · 가지 · 잔가지 · 잎 카드 · 껍질까지 모두 코드로 자라고, 해에서 본 숲의 깊이 그림자 지도와 레이 마칭한 안개가 만나 수관 사이로 빛기둥이 갈라지고, 역광 잎이 빛나고, 먼지 · 꽃가루 · 눈이 빛 속에 떠다닙니다. 깃털로 지은 새 한 마리가 빛 사이로 앞서 날아가며 무게 있는 날갯짓 · 활공 · 기울기를 보여 줍니다. 수종 · 시각 · 안개 · 새 · 비행은 주제마다 새로 설계하고, 검사 스크립트가 빛기둥, 명암 범위, 루프 이음매, 새의 관절 · 타이밍 · 예비 동작 · 가지와의 거리를 숫자로 확인합니다.",
+   "poster": "canopy-light-loop/poster.jpg",
+   "posterAlt": "canopy-light-loop의 네 순간: 봄 아침 자작나무 숲에서 올려다본 청록 안개 속 해와 흰 가지 사이를 나는 왜가리, 해 질 녘 소나무 숲의 주황 해에서 줄기 사이로 퍼지는 빛기둥과 수리부엉이 실루엣",
+   "tags": [
+    "코드로 자라는 숲 · 모델 파일 없음",
+    "수관이 가른 빛기둥 · 볼류메트릭 안개",
+    "깃털로 지은 새 · 무게 있는 날갯짓",
+    "수종 · 시각 · 새를 주제마다 설계",
+    "1080×1920 MP4 · 끊김 없는 루프"
+   ],
+   "stats": [
+    "예제 「Ember Pines」 · 해 질 녘 소나무 숲 · 수리부엉이 · 20초",
+    "스타터 「Birch Lane」 · 봄 아침 자작나무 숲 · 왜가리 · 18초"
+   ],
+   "page": "canopy-light-loop/",
+   "source": "canopy-light-loop/",
+   "absorbedFrom": {
+    "repo": "https://github.com/akella/codevember-2026",
+    "path": "24-nest/"
+   },
+   "workedExample": [
+    {
+     "title": "「Ember Pines」 · 해 질 녘 오래된 소나무 숲 · 수리부엉이 · 20초",
+     "url": "https://jungrok5.github.io/motion-skills/canopy-light-loop/demo/pine-dusk/"
+    },
+    {
+     "title": "「Birch Lane」 · 스타터 · 봄 아침 자작나무 숲 · 왜가리 · 18초",
+     "url": "https://jungrok5.github.io/motion-skills/canopy-light-loop/demo/starter/"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Akella의 Codevember 2026 · 24 「Nest」 소스 폴더: 코드로 자라는 너도밤나무 숲, 빛기둥, 날아가는 맹금",
+     "url": "https://github.com/akella/codevember-2026/tree/main/24-nest"
+    },
+    {
+     "title": "Codevember 2026 · 24 「Nest」 라이브 페이지",
+     "url": "https://akella.github.io/codevember-2026/24/"
+    },
+    {
+     "title": "Akella의 X 게시물: 절차적 숲, 362KB 다운로드, 화면에 500만 개 삼각형, 가을 · 겨울 버전도 있다는 글과 18초 영상",
+     "url": "https://x.com/akella/status/2128476776074768684?a=iR4WrHcFZSmXi4Iz25I&s=19"
+    }
+   ]
+  },
+  {
+   "id": "anime-music-video",
+   "name": "anime-music-video",
+   "tagline": "주제 하나를 주면 TV 애니메이션 오프닝을 노래까지 코드만으로 만듭니다. 3D 뼈대로 포즈를 잡은 먹선 · 두 단계 셀 음영의 캐릭터, 3D로 지은 과슈 배경, 평면 도형 불꽃과 임팩트 프레임, 붓으로 써 내려가는 한자를 노래의 마디에 맞춰 컷하고, 성도 모델로 일본어를 부르는 합성 보컬 · 코드로 편곡한 밴드 · 그림이 내는 효과음을 붙인 1080p MP4와 브라우저에서 노래하는 페이지를 냅니다.",
+   "posterAlt": "anime-music-video로 만든 「灯せ · Light It」의 장면 네 개: 등불 빛망울 앞에서 올려다보는 소녀 히나의 클로즈업, 비 내리는 축제 거리 지붕 위로 날개를 편 그을음 나방, 노을 구름 위에서 함께 손을 뻗어 금빛 불로 나방을 태우는 두 사람, 수많은 등이 켜진 거리 끝의 두 사람",
+   "poster": "anime-music-video/poster.jpg",
+   "tags": [
+    "2D 캔버스",
+    "16:9",
+    "MP4",
+    "라이브 페이지",
+    "합성 보컬"
+   ],
+   "stats": [
+    "예제 54초 · 20샷 · 36마디",
+    "코드로 부르는 노래"
+   ],
+   "page": "anime-music-video/",
+   "source": "anime-music-video/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "anime-music-video/examples/lantern-festival/"
+   },
+   "sources": [
+    {
+     "title": "ChetasLua/noroi-iwai (그림과 노래를 코드로 만든 애니 오프닝 · 라이선스가 없어 방법만 새로 구현)",
+     "url": "https://github.com/ChetasLua/noroi-iwai"
+    }
+   ],
+   "workedExample": [
+    {
+     "title": "「灯せ · Light It」 · 54초 · 20샷 · 노래하는 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/anime-music-video/demo/lantern-festival/"
+    },
+    {
+     "title": "캐스트 시트 · 양쪽 방향 턴어라운드 · 포즈 · 표정 · 움직임 줄",
+     "url": "https://jungrok5.github.io/motion-skills/anime-music-video/demo/lantern-festival/cast.html"
+    }
+   ]
   }
  ]
 }

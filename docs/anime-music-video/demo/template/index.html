@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火 · Spark — anime-music-video template</title>
+<script type="importmap">{ "imports": { "amv/": "../lib/" } }</script>
+</head>
+<body>
+<script type="module">
+// The starting film: 8 bars (12 s), 4 shots — the sky, a brush-written 火 → the hero's face (calm → resolve) → a wind-up and
+// a punch of fire with an impact frame → the hero in the embers. Keep the structure, replace the content:
+//   1. palettes  2. sets and plates (painted ONCE)  3. motions (story keys, then the principles pass)  4. shots on the bar
+//   grid, each declaring its sound events and impact frames  5. rules  6. F.start()
+import { Film } from 'amv/film.js';
+import { Cam } from 'amv/cam.js';
+import { Fig, pose, moves, hold } from 'amv/figure.js';
+import * as W from 'amv/world.js';
+import * as X from 'amv/fx.js';
+import { writing, sfx } from 'amv/letters.js';
+import { clamp, ease, rng } from 'amv/core.js';
+import { glow } from 'amv/ink.js';
+import { SONG } from './song.js';
+import { HERO } from './cast.js';
+
+const F = new Film({ song: SONG, title: '火 · Spark', seed: 2 });
+const B = F.beat;
+const cam = (pos, look, mm = 35) => new Cam({ pos, look, mm });
+const lazy = fn => { let v; return () => v || (v = fn()); };
+
+// 1 · palettes
+const DUSK = [[0, '#141030'], [.5, '#3a2652'], [.8, '#9a4a5a'], [1, '#f0905a']];
+
+// 2 · a set (a rooftop) and plates
+const ROOF = new W.Set3D().ground(0, -8, 8, -4, 30, '#3a3044').box([-8, -6, 6], [16, 6, 2], { col: '#2a2236' }).box([3, 0, 4], [2, 1.2, 1.2], { col: '#4a3a58' }).pole([-3, 0, 5], 4, .06).wire([-3, 4, 5], [3, 3.6, 7], .4);
+const sky = lazy(() => F.plate(2200, 1240, (c, w, h) => { const R = rng(3); W.sky(c, w, h, DUSK, R); W.stars(c, w, h * .5, R, 160); W.cloudBank(c, w, h * .82, 130, { lit: '#f0a070', mid: '#a0506a', shadow: '#4a2a50', rim: '#ffd08a' }, R, { sun: [0, 1] }); }));
+const cWide = cam([0, 1.3, -5], [0, 1.6, 6], 30), roof = lazy(() => F.plate(1920, 1080, (c, w, h) => { W.sky(c, w, h, DUSK, rng(3)); W.paintSet(c, cWide, ROOF, { amb: .35, sun: [-.3, .5, .8], R: rng(4) }); }));
+const kanji = lazy(() => writing('火', 520, { seed: 2 }));
+
+// 3 · motions: story keys (pose · gaze), then anticipation (slow wind-up), a snap, an overshooting recovery; feet stay put;
+//     the wind-up fist sits low and out, so on its way forward it never folds the elbow past its limit (Fig.check: ≤ 155°)
+const hero = new Fig(HERO);
+const FEET = { fL: [.08, .04, .17], fR: [.03, .04, -.15], kL: [.3, 0, 1], kR: [.3, 0, 1] };
+const PUNCH = moves([{ t: 0, pose: pose('ready', FEET), pos: [0, 0, 0], heading: Math.PI / 2 }, { t: 1.5 * B, pose: pose('windup', FEET, { hR: [.06, -.22, -.14] }), e: 'slow' },
+  { t: 2 * B, pose: pose('punch', FEET), e: 'snap' }, { t: 3.2 * B, pose: pose('recover', FEET), e: 'over' }, { t: 7 * B, pose: pose('ready', FEET) }]);
+const FACE = moves([{ t: 0, pose: pose({ head: [10, 6, 0], expr: 'calm' }), pos: [0, 0, 0], heading: Math.PI }, { t: 4 * B, pose: pose({ head: [0, -4, 0], expr: 'calm' }), e: 'slow' }, { t: 5 * B, pose: pose({ head: [0, -6, 0], expr: 'focus' }), e: 'snap' }]);
+
+// 4 · shots (bars), each with its sound events [beat, kind, opts] and impact frames [beat, mode, frames]
+F.shot('sky · 火', 2, g => {
+  g.put(sky(), -140, -80, .5);
+  g.screen(c => kanji().draw(c, 960, 520, clamp(g.b / 6), { col: '#fff0d6' }));
+}, { cam: [{ b: 0, zoom: 1 }, { b: 8, zoom: 1.05 }], events: [[0, 'wind', { d: 3 }], [.5, 'brush', { d: 1.6 }]], section: 'intro' });
+
+F.shot('Ren', 2, g => {
+  g.put(sky(), -140, -80, .4);
+  g.at(1, () => { hero.at(g.lt, FACE); hero.draw(g.ctx, cam([.1, 1.52, -1.2], [0, 1.52, 0], 55), { light: 'dusk', t: g.t, film: F }); });
+}, { cam: [{ b: 0, zoom: 1 }, { b: 8, zoom: 1.06 }], events: [[5, 'chime']], section: 'verse' });
+
+const cSide = cam([-1.2, 1.1, -3.2], [.4, 1.2, 0], 32);
+F.shot('the punch', 2, g => {
+  const hit = g.b - 2;
+  g.at(1, c => {
+    g.put(roof(), 0, 0);
+    hero.at(g.lt, PUNCH); hero.draw(c, cSide, { light: 'fire', t: g.t, film: F });
+    const w = cSide.project(hero.joints.wristR), big = hit > 0 ? 1 + 2 * clamp(1 - hit) : .4;
+    X.flame(c, [[w[0], w[1]], [w[0] + 120 * big, w[1] - 20], [w[0] + 260 * big, w[1] - 50]], 30 * big, g.t, { pal: X.FIRE });
+    if (hit > 0 && hit < 1.5) X.bolts(c, w[0] + 60, w[1], 420, hit / 1.5);
+  });
+  g.screen(c => { if (hit > 0 && hit < 2) sfx(c, 'ドン!', 1300, 260, 220, { t: g.lt, shake: 10, col: '#fff3d0' }); });
+}, { cam: [{ b: 0, zoom: 1.02 }, { b: 2, zoom: 1.02 }, { b: 2.2, zoom: 1.14, e: 'snap' }, { b: 8, zoom: 1.06 }], shake: lt => lt > 2 * B ? 14 * clamp(1 - (lt - 2 * B) / .5) : 0,
+  events: [[2, 'punch'], [2, 'impact']], impacts: [[2, 'invert', 2]], section: 'chorus' });
+
+F.shot('embers', 2, g => {
+  g.at(1, c => { g.put(roof(), 0, 0); glow(c, 960, 600, 500, '#ff8a3a', .35); hero.at(g.lt, hold({ neck: [0, -10, 0], expr: 'smile' }, [0, 0, 2], Math.PI)); hero.draw(c, cWide, { light: 'dusk', t: g.t, film: F }); });
+  g.screen(c => X.embers(c, [0, 200, 1920, 880], g.lt, { n: 90 }));
+}, { cam: [{ b: 0, zoom: 1.06 }, { b: 8, zoom: 1 }], events: [[0, 'crowd', { d: 3 }]], tr: { type: 'dissolve', d: 1 } });
+
+// 5 · rules (check.mjs runs them at sampled times) · 6 · start
+F.check('the film is exactly the song', () => Math.abs(F.dur - SONG.dur) < 1e-6);
+F.start();
+</script>
+</body>
+</html>

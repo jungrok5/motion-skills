@@ -1,0 +1,4 @@
+# canopy-light-loop: renders, stills and sheets stay local
+out/
+**/out/
+ref/

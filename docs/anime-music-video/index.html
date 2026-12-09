@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anime-music-video · motion-skills</title>
+<meta name="description" content="주제 하나를 주면 TV 애니메이션 오프닝을 노래까지 코드만으로 만듭니다. 3D 뼈대로 포즈를 잡은 먹선 · 두 단계 셀 음영의 캐릭터, 3D로 지은 과슈 배경, 평면 도형 불꽃과 임팩트 프레임, 붓으로 써 내려가는 한자를 노래의 마디에 맞춰 컷하고, 성도 모델로 일본어를 부르는 합성 보컬 · 코드로 편곡한 밴드 · 그림이 내는 효과음을 붙인 1080p MP4와 브라우저에서 노래하는 페이지를 냅니다.">
+<meta property="og:title" content="anime-music-video · motion-skills">
+<meta property="og:description" content="주제 하나를 주면 TV 애니메이션 오프닝을 노래까지 코드만으로 만듭니다.">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/anime-music-video/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/anime-music-video">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / anime-music-video</nav>
+  <h1>anime-music-video</h1>
+  <p>주제 하나를 주면 TV 애니메이션 오프닝을 노래까지 코드만으로 만듭니다. 3D 뼈대로 포즈를 잡은 먹선 · 두 단계 셀 음영의 캐릭터, 3D로 지은 과슈 배경, 평면 도형 불꽃과 임팩트 프레임, 붓으로 써 내려가는 한자를 노래의 마디에 맞춰 컷하고, 성도 모델로 일본어를 부르는 합성 보컬 · 코드로 편곡한 밴드 · 그림이 내는 효과음을 붙인 1080p MP4와 브라우저에서 노래하는 페이지를 냅니다.
+  보고 만든 원본: <a href="https://github.com/ChetasLua/noroi-iwai" target="_blank" rel="noopener">ChetasLua/noroi-iwai (그림과 노래를 모두 코드로 만든 애니 오프닝)</a>.</p>
+  <ul class="tags"><li>2D 캔버스</li><li>16:9</li><li>MP4</li><li>라이브 페이지</li><li>합성 보컬</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>주제 하나(비 오는 등불 축제, 여름의 마지막 열차, 등대지기의 견습생 …)</dd>
+      <dt>브리프</dt><dd>이야기 한 줄, 무게와 대기 동작까지 적은 오리지널 캐스트와 사람 아닌 적, 노래 설계(조 · BPM · 구간 · 마디별 코드 · 가사와 영어 번역), 포즈 · 시선 · 예비 동작 · 동작 · 회복을 적은 샷 표</dd>
+      <dt>노래 먼저</dt><dd><code>mora:pitch:eighths</code>로 쓴 가사 줄, 구간 분위기(calm · warm · dread · action · sad · stop · wrath · outro)로 편곡되는 밴드, 스펙트로그램으로 확인</dd>
+      <dt>캐스트 · 샷</dt><dd>양쪽 방향 턴어라운드 · 포즈 · 표정 · 움직임 줄의 캐스트 시트, 마디 격자에 맞춘 16–24샷과 그림 이벤트(타격 · 바람 · 불)</dd>
+      <dt>확인</dt><dd>모든 프레임의 관절 한계 · 디딘 발 미끄러짐 · 순간이동 · 숨쉬기 · 예비 동작 검사, 결정성, 노래 렌더(NaN · 클리핑 없음), 성도 포먼트 측정</dd>
+      <dt>출력</dt><dd>24fps 1920×1080 MP4(노래 + 영어 가사 자막 트랙), WAV · SRT, ♪로 노래하는 라이브 페이지, 엔진째 넣은 HTML 한 파일</dd>
+    </dl>
+    <pre><code>cd anime-music-video/examples/lantern-festival
+node ../../scripts/song.mjs song.js
+node ../../scripts/cast.mjs cast.html
+node ../../scripts/render.mjs film.html --sheet 16 --scale .5
+node ../../scripts/check.mjs film.html
+node ../../scripts/render.mjs film.html --workers 4
+node ../../scripts/new-film.mjs ../../../my-op</code></pre>
+    <p class="mute">요구 사항: Node + Playwright Chromium, ffmpeg. 네트워크 · GPU · 생성 모델 · 오디오 샘플이 필요 없습니다(54초 영상과 노래를 CPU에서 몇 분). 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/SKILL.md">SKILL.md</a>에 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:16/9;--h-phone:calc((100vw - 34px)*.5625);--demo-bg:#120f1a">
+    <iframe data-src="demo/lantern-festival/" title="anime-music-video 예제 실시간 재생" allow="fullscreen" allowfullscreen></iframe>
+    <noscript><a href="demo/lantern-festival/">데모 열기 (examples/lantern-festival)</a></noscript>
+    <div class="bar"><span data-cap-target>예제 <code>examples/lantern-festival</code> · 54초 · 20샷 · ♪ 버튼으로 노래</span>
+      <span class="btns" role="group" aria-label="데모 예제">
+        <button class="btn" type="button" data-src="demo/lantern-festival/" data-cap="예제 &lt;code&gt;examples/lantern-festival&lt;/code&gt; · 54초 · 20샷 · ♪ 버튼으로 노래" aria-pressed="true">灯せ · Light It</button>
+        <button class="btn" type="button" data-src="demo/lantern-festival/cast.html" data-cap="캐스트 시트 &lt;code&gt;cast.html&lt;/code&gt; · 양쪽 방향 턴어라운드 · 포즈 · 표정 · 움직임 줄" aria-pressed="false">캐스트 시트</button>
+        <button class="btn" type="button" data-src="demo/template/" data-cap="템플릿 &lt;code&gt;templates/film.html&lt;/code&gt; · 12초 · 4샷 · 새 오프닝의 출발점" aria-pressed="false">시작 템플릿</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">예제 「灯せ · Light It」의 장면과 캐스트 시트, 시작 템플릿입니다. 카드를 누르면 새 탭에서 그 순간에 멈춘 장면이 열리고, 브라우저가 직접 그립니다.</p>
+  <div class="chips" data-for="gallery" data-labels='{"cast":"캐릭터","fight":"전투","type":"글자 · 연출"}' aria-label="샘플 종류로 나눠 보기" hidden></div>
+  <div id="gallery">
+    <div class="group">
+      <h3>灯せ · Light It <small>16:9 · 54초 · 36마디 · 20샷</small></h3>
+      <p>비 오는 축제 거리, 등불 하나를 든 소녀와 조용한 친구가 불빛을 꺼뜨리는 그을음 나방과 싸우고, 등불이 꺼진 뒤 함께 다시 켜서 거리 전체와 하늘을 밝힙니다. 노래 · 캐릭터 · 이야기 모두 오리지널입니다.</p>
+      <div class="grid">
+        <a class="tile" data-tags="type" href="demo/lantern-festival/?t=1.5" target="_blank" rel="noopener">
+          <img src="samples/rain.jpg" alt="비 내리는 밤의 축제 거리, 양옆 건물의 노란 창과 줄지어 걸린 붉은 등, 오른쪽 위에 붓으로 써지는 중인 한자 灯" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">1 · 1.5초</span><b>비 · 등불 하나</b>
+          <span class="how">3D로 지어 카메라마다 한 번 칠한 과슈 거리, 획 순서대로 붓이 지나가는 한자, 비</span></div></a>
+        <a class="tile" data-tags="cast" href="demo/lantern-festival/?t=4.5" target="_blank" rel="noopener">
+          <img src="samples/lookup.jpg" alt="흐린 등불 빛망울 앞의 주인공 히나 클로즈업, 적갈색 앞머리와 호박색 눈, 노란 목도리" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">2 · 4.5초</span><b>올려다보는 히나</b>
+          <span class="how">어떤 각도에서도 맞는 3D 얼굴, 깜빡이는 눈, 눈높이 카메라, 보케 배경 판</span></div></a>
+        <a class="tile" data-tags="cast" href="demo/lantern-festival/?t=13.5" target="_blank" rel="noopener">
+          <img src="samples/two.jpg" alt="등불 빛망울 앞에서 나란히 웃는 히나와 소라, 주황 윗옷과 남색 높은 깃 코트" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">3 · 13.5초</span><b>두 사람</b>
+          <span class="how">두 단계 셀 음영과 림 라이트, 표정 프리셋(laugh), 숨 쉬는 대기 동작</span></div></a>
+        <a class="tile" data-tags="fight" href="demo/lantern-festival/?t=16.5" target="_blank" rel="noopener">
+          <img src="samples/moth.jpg" alt="지붕 위로 날개를 편 거대한 그을음 나방, 붉은 눈무늬, 아래 거리에 작게 선 두 사람" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">4 · 16.5초</span><b>나방이 온다</b>
+          <span class="how">천천히 들고 빠르게 내리치는 날갯짓, 떨어지는 그을음, 심장 박동 효과음과 흔들림</span></div></a>
+        <a class="tile" data-tags="type" href="demo/lantern-festival/?t=19.5" target="_blank" rel="noopener">
+          <img src="samples/panels.jpg" alt="흰 종이 위 기울어진 만화 칸 세 개: 놀란 히나의 눈, 나방 날개의 눈무늬, 소라의 얼굴" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">5 · 19.5초</span><b>만화 칸</b>
+          <span class="how">미끄러져 들어오는 칸, 같은 그림을 먹선과 스크린톤으로 바꾸는 <code>mangaPage</code></span></div></a>
+        <a class="tile" data-tags="fight" href="demo/lantern-festival/?t=22" target="_blank" rel="noopener">
+          <img src="samples/lightit.jpg" alt="등불을 높이 든 히나, 위로 솟는 노란 불기둥과 불티, 오른쪽의 노란 의성어 ゴ" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">6 · 22초</span><b>灯せ</b>
+          <span class="how">후렴 첫 박의 반전 임팩트 프레임, 2프레임마다 바뀌는 평면 불꽃, 가타카나 의성어</span></div></a>
+        <a class="tile" data-tags="fight" href="demo/lantern-festival/?t=26.3" target="_blank" rel="noopener">
+          <img src="samples/strike.jpg" alt="나방에게 주먹을 꽂는 히나, 붉고 검은 번개 줄기와 흰 충격 고리, 의성어 ドン!" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">7 · 26.3초</span><b>일격</b>
+          <span class="how">느린 와인드업 → 스냅 → 오버슈트 회복, 검정 · 반전 임팩트 프레임, 줄어드는 흔들림</span></div></a>
+        <a class="tile" data-tags="fight" href="demo/lantern-festival/?t=30.3" target="_blank" rel="noopener">
+          <img src="samples/leap.jpg" alt="노을 하늘에서 도약해 팔을 뻗는 소라, 오른쪽의 나방 날개를 가르는 금빛 베기 궤적" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">8 · 30.3초</span><b>도약 · 베기</b>
+          <span class="how">웅크림에서 포물선 도약, 바람에 끌리는 옷자락, 흰 임팩트 프레임과 불 효과음</span></div></a>
+        <a class="tile" data-tags="type" href="demo/lantern-festival/?t=40.8" target="_blank" rel="noopener">
+          <img src="samples/now.jpg" alt="검은 화면 가운데 금빛 붓으로 써진 한자 光과 흩어지는 불티" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">9 · 40.8초</span><b>いま</b>
+          <span class="how">음악이 멈추는 스톱 타임, 속삭임 보컬, 획 순서대로 써지는 光</span></div></a>
+        <a class="tile" data-tags="cast" href="demo/lantern-festival/?t=43.5" target="_blank" rel="noopener">
+          <img src="samples/lanterns.jpg" alt="거리 위 수많은 등이 한꺼번에 켜진 축제 거리 끝에 선 두 사람의 뒷모습" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">10 · 43.5초</span><b>모든 등불</b>
+          <span class="how">한 키 올린 마지막 후렴, 흰 섬광 전환, 파도처럼 차례로 켜지는 등</span></div></a>
+        <a class="tile" data-tags="fight" href="demo/lantern-festival/?t=46.6" target="_blank" rel="noopener">
+          <img src="samples/together.jpg" alt="노을 구름 위에서 함께 손을 뻗은 두 사람, 금빛 불길에 휩싸여 가장자리부터 타는 나방, 의성어 ドン!" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">11 · 46.6초</span><b>함께</b>
+          <span class="how">금빛 불꽃, 가장자리부터 타 들어가는 날개, 반전 · 빨강 임팩트 프레임</span></div></a>
+        <a class="tile" data-tags="type" href="demo/lantern-festival/?t=52.5" target="_blank" rel="noopener">
+          <img src="samples/title.jpg" alt="하늘을 가득 채운 풍등 아래 선 두 사람, 오른쪽에 붓글씨 灯과 LIGHT IT" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">12 · 52.5초</span><b>타이틀</b>
+          <span class="how">합창 아웃트로 「あかり」, 떠오르는 풍등, 붓글씨 타이틀 카드</span></div></a>
+        <a class="tile" data-tags="cast" href="demo/lantern-festival/cast.html" target="_blank" rel="noopener">
+          <img src="samples/cast.jpg" alt="캐스트 시트: 히나와 소라를 정면 · 4분의 3 · 옆 · 뒤 여덟 방향으로 돌려 그린 턴어라운드" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">캐스트 시트</span><b>양쪽 방향으로 돌린 몸</b><span class="en">cast.html</span>
+          <span class="how">여덟 방향 턴어라운드, 오른쪽 · 왼쪽을 보는 포즈, 표정 12개, 디딘 발을 재는 회전 · 타격 움직임 줄</span></div></a>
+        <a class="tile" data-tags="fight" href="demo/template/?t=8.3" target="_blank" rel="noopener">
+          <img src="samples/template.jpg" alt="해 질 녘 옥상에서 앞으로 내지른 주먹 끝에 불꽃이 이는 은발 소년 렌" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">템플릿 · 12초</span><b>火 · Spark</b><span class="en">templates/film.html</span>
+          <span class="how"><code>new-film.mjs</code>가 복사하는 출발점. 하늘과 火, 렌의 얼굴, 주먹 한 방, 불티의 4샷과 8마디 노래</span></div></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">ChetasLua의 「noroi-iwai」는 그림(Python)과 노래(JavaScript)를 모두 코드로 만든 114초 애니메이션 오프닝입니다. 노래를 마디 격자 위의 악보로 쓰고, 성문 펄스와 관 모델 성도로 일본어를 부르고, 3D 뼈대에서 그린 인물과 평면 도형 불꽃을 마디에 맞춰 컷하는 방법을 보여 줍니다. 그 레포에는 라이선스가 없어서 이 스킬은 코드를 한 줄도 가져오지 않고 방법만 브라우저 캔버스 엔진으로 새로 구현했습니다. 원작이 팬 필름으로 쓴 기존 작품의 세계 · 캐릭터는 쓰지 않고, 예제의 노래 · 캐릭터 · 이야기는 모두 이 레포의 것입니다.</p>
+  <div class="works">
+    <a class="work" href="demo/lantern-festival/" target="_blank" rel="noopener"><b>「灯せ · Light It」 · 54초 · 20샷</b><span>비 오는 등불 축제, 그을음 나방, 노래하는 라이브 페이지</span><span class="url">anime-music-video/demo/lantern-festival/</span></a>
+    <a class="work" href="https://github.com/jungrok5/motion-skills/tree/main/anime-music-video/examples"><b>예제 폴더 · examples/</b><span>lantern-festival (BRIEF · song · cast · film)</span><span class="url">github.com/jungrok5/motion-skills</span></a>
+    <a class="work" href="https://github.com/ChetasLua/noroi-iwai" target="_blank" rel="noopener"><b>출처 · noroi-iwai</b><span>ChetasLua · 그림과 노래를 코드로 만든 애니 오프닝</span><span class="url">github.com/ChetasLua/noroi-iwai</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/SKILL.md">SKILL.md</a> <span>워크플로와 규칙</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/anime-music-video">폴더</a> <span>lib · scripts · templates · references · examples</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/STORY.md">references/STORY.md</a> <span>노래 구간 → 샷 문법, 마디 격자 타이밍, 움직임 패스</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/SONG.md">references/SONG.md</a> <span>가사 표기, 목소리, 밴드 스타일, 효과음 이벤트, 믹스</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/STYLE.md">references/STYLE.md</a> <span>TV 애니메이션으로 보이게 하는 것</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/BRIEF.md">references/BRIEF.md</a> <span>브리프 틀, 캐스트 · 스틸 채점 기준</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/KIT.md">references/KIT.md</a> <span>엔진 API</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/SOURCE.md">references/SOURCE.md</a> <span>noroi-iwai에서 배운 것과 가져오지 않은 것</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-music-video/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 모든 그림과 소리는 코드로 만듦 (이미지 · 오디오 · 폰트 파일 없음)
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

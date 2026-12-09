@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>canopy-light-loop · motion-skills</title>
+<meta name="description" content="숲속 길을 걸으며 낮은 해를 올려다보는 끊김 없는 루프 영상. 코드로 자라는 나무, 수관이 가른 빛기둥, 깃털로 지은 새의 무게 있는 비행.">
+<meta property="og:title" content="canopy-light-loop · motion-skills">
+<meta property="og:description" content="숲속 길을 걸으며 낮은 해를 올려다보는 끊김 없는 루프 영상. 코드로 자라는 나무, 수관이 가른 빛기둥, 깃털로 지은 새의 무게 있는 비행.">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/canopy-light-loop/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/canopy-light-loop">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / canopy-light-loop</nav>
+  <h1>canopy-light-loop</h1>
+  <p>주제를 주면 숲속 길을 걸으며 낮은 해를 올려다보는 끊김 없는 루프 영상을 만듭니다. 나무는 줄기 · 가지 · 잔가지 · 잎 카드 · 껍질까지 모두 코드로 자라고, 해에서 본 숲의 깊이 그림자 지도와 레이 마칭한 안개가 만나 수관 사이로 빛기둥이 갈라지고, 깃털로 지은 새 한 마리가 빛 사이로 앞서 날아갑니다. 원본: Akella의 Codevember 2026 · 24 「Nest」(<a href="https://github.com/akella/codevember-2026/tree/main/24-nest">소스 폴더</a> · <a href="https://akella.github.io/codevember-2026/24/">라이브 페이지</a> · <a href="https://x.com/akella/status/2128476776074768684?a=iR4WrHcFZSmXi4Iz25I&amp;s=19">X 게시물</a>)의 방법과 구도를 보고 만들었습니다.</p>
+  <ul class="tags"><li>코드로 자라는 숲 · 모델 파일 없음</li><li>수관이 가른 빛기둥 · 볼류메트릭 안개</li><li>깃털로 지은 새 · 무게 있는 날갯짓</li><li>수종 · 시각 · 새를 주제마다 설계</li><li>1080×1920 MP4 · 끊김 없는 루프</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>숲 하나의 주제 (봄 아침 자작나무 숲, 해 질 녘 소나무 숲, 눈 내리는 가문비나무 숲, 가을 너도밤나무 숲 …)</dd>
+      <dt>브리프</dt><dd>숲과 시각과 계절, 아래에서 올려다볼 때 그 수종으로 읽히는 특징, 해 · 안개 · 색, 그 숲 그 시각의 새와 체구 · 날갯짓, 비행 경로, 루프, 문구, 스틸 검토 10문항</dd>
+      <dt>숲 기르기</dt><dd>수종의 숫자(형태 · 가지 각도 · 휨 · 잔가지 · 처짐 · 잎 뭉침 · 수관 기피)와 잎 · 껍질 그리기로 자라는 나무, 키 큰 나무 · 중간 나무 · 어린나무 층, 비워 둔 빛 틈과 길</dd>
+      <dt>빛 · 새</dt><dd>해에서 본 깊이 그림자 지도, 반 해상도 안개 레이 마칭, 역광 잎, 빛 속의 먼지 · 꽃가루 · 눈; 윤곽에 맞춘 날개, 네 마디로 휘는 한 장의 날개, 활공 사이 날갯짓 구간, 선회 기울기</dd>
+      <dt>검사 · 출력</dt><dd>check.mjs(코드 전용 · 결정성 · 해가 화면 안 · 빛기둥 · 명암 범위 · 튐 없음 · 루프 이음매 · 새의 관절 · 타이밍 · 예비 동작 · 따라오는 손끝 · 가지와의 거리)와 캐스트 시트 · 스틸 검토, 라이브 three.js 페이지와 무음 MP4</dd>
+    </dl>
+    <pre><code>node canopy-light-loop/scripts/new-film.mjs my-film --title "Rookery Beeches"
+node canopy-light-loop/scripts/check.mjs my-film
+node canopy-light-loop/scripts/render.mjs my-film --cast    # 새: 네 방향 × 세 자세
+node canopy-light-loop/scripts/render.mjs my-film           # → out/my-film.mp4</code></pre>
+    <p class="mute">요구 사항: Node + Playwright Chromium (WebGL 2, 헤드리스는 SwiftShader), ffmpeg. 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/SKILL.md">SKILL.md</a>에 있습니다. 라이브 데모는 GPU로 실시간 렌더링하므로 기기에 따라 무거울 수 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:9/15.2;--h-phone:680px;--demo-bg:#050606">
+    <iframe data-src="demo/pine-dusk/" title="canopy-light-loop 예제 실시간 재생" allow="fullscreen" allowfullscreen></iframe>
+    <noscript><a href="demo/pine-dusk/">데모 열기</a></noscript>
+    <div class="bar"><span data-cap-target>예제 「Ember Pines」 · 해 질 녘 · 20초</span>
+      <span class="btns" role="group" aria-label="데모 예제">
+        <button class="btn" type="button" data-src="demo/pine-dusk/" data-cap="예제 「Ember Pines」 · 해 질 녘 · 20초" aria-pressed="true">Ember Pines</button>
+        <button class="btn" type="button" data-src="demo/starter/" data-cap="스타터 「Birch Lane」 · 봄 아침 · 18초">Birch Lane</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">예제와 스타터의 순간입니다. 카드를 누르면 라이브 페이지가 그 순간에 멈춘 채 열립니다(클릭 · 스페이스로 재생, ← → 1초 이동).</p>
+  <div id="gallery">
+    <div class="group">
+      <h3>Ember Pines <small>새 주제로 만든 예제 · 해 질 녘 · 20초</small></h3>
+      <p>원본에 없는 숲과 시각과 새입니다. 해 지기 20분 전 오래된 구주소나무 숲, 해가 줄기들 사이에 걸릴 만큼 낮아 걸음마다 줄기가 해를 가리며 빛기둥이 돌아갑니다. 주황 수피의 곧은 줄기, 거의 수평으로 뻗은 가지, 높고 납작한 솔잎 뭉치. 수리부엉이가 넓고 둥근 날개로 부드럽게 두 번 날갯짓하고 길게 활공합니다.</p>
+      <div class="grid tall">
+        <a class="tile" href="demo/pine-dusk/?t=1" target="_blank" rel="noopener">
+          <img src="samples/pine-dusk-1.jpg" alt="해 질 녘 소나무 숲에서 올려다본 낮은 주황 해, 줄기 사이로 사방에 퍼지는 빛기둥과 검은 수관, 보랏빛 하늘" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">장면 · 1초</span><b>줄기 사이의 해</b><span class="how">줄기가 해를 가릴 때 바퀴살처럼 도는 빛기둥</span></div></a>
+        <a class="tile" href="demo/pine-dusk/?t=4.5" target="_blank" rel="noopener">
+          <img src="samples/pine-dusk-4-5.jpg" alt="해 위로 날개를 퍼덕이는 수리부엉이 실루엣, 주황 빛에 테두리가 진 솔가지" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">날갯짓 · 5초</span><b>부엉이가 오름</b><span class="how">0.9번/초의 깊고 느린 날갯짓, 손끝이 팔을 따라옴</span></div></a>
+        <a class="tile" href="demo/pine-dusk/?t=8.3" target="_blank" rel="noopener">
+          <img src="samples/pine-dusk-8-3.jpg" alt="빛기둥 위를 활공하는 수리부엉이, 날개깃 사이로 비치는 금빛" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">활공 · 8초</span><b>긴 활공</b><span class="how">숨 쉬듯 조금씩 움직이는 날개, 깃 사이로 비치는 해</span></div></a>
+        <a class="tile" href="demo/pine-dusk/?t=12" target="_blank" rel="noopener">
+          <img src="samples/pine-dusk-12.jpg" alt="선회하며 다시 날갯짓하는 수리부엉이와 높고 납작한 솔잎 수관" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">날갯짓 · 12초</span><b>선회</b><span class="how">옆으로 끌리는 힘만큼 기울며 노 젓듯 도는 비행</span></div></a>
+        <a class="tile" href="demo/pine-dusk/?t=16.7" target="_blank" rel="noopener">
+          <img src="samples/pine-dusk-16-7.jpg" alt="해 아래 「CANOPY-LIGHT-LOOP」「Ember Pines」 제목과 한 줄 설명" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">끝 · 17초</span><b>Ember Pines</b><span class="how">제목은 이음매 전에 사라짐</span></div></a>
+      </div>
+    </div>
+    <div class="group">
+      <h3>Birch Lane <small>스타터 · 봄 아침 · 18초</small></h3>
+      <p>원본의 청록 아침 안개에 가장 가까운 스타터입니다. 5월 아침 자작나무 숲, 흰 가지가 가파르게 올라 휘고 잔잔한 잎이 커튼처럼 늘어지며, 수관 사이로 하늘이 보입니다. 연못에서 강으로 가는 왜가리가 목을 접고 다리를 뒤로 뻗은 채 천천히 노를 젓습니다. 꽃가루가 빛 속에만 보입니다.</p>
+      <div class="grid tall">
+        <a class="tile" href="demo/starter/?t=1.5" target="_blank" rel="noopener">
+          <img src="samples/starter-1-5.jpg" alt="청록 아침 안개 속 자작나무 숲에서 올려다본 해, 흰 가지와 연둣빛 잎 사이로 퍼지는 빛, 위쪽을 나는 왜가리" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">날갯짓 · 2초</span><b>왜가리가 오름</b><span class="how">숲에서 막 올라 0.8번/초로 노 젓는 날갯짓</span></div></a>
+        <a class="tile" href="demo/starter/?t=4.5" target="_blank" rel="noopener">
+          <img src="samples/starter-4-5.jpg" alt="어두운 자작나무 수관 아래 해의 빛무리와 그 위를 나는 왜가리" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">장면 · 5초</span><b>어두운 수관과 밝은 안개</b><span class="how">해가 닿지 않는 곳은 깊은 그림자, 역광 잎은 연두로 빛남</span></div></a>
+        <a class="tile" href="demo/starter/?t=7.5" target="_blank" rel="noopener">
+          <img src="samples/starter-7-5.jpg" alt="수관 사이 하늘을 가로질러 활공하는 왜가리, 아래로 갈라지는 빛기둥" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">활공 · 8초</span><b>빛기둥을 건넘</b><span class="how">수관이 가른 안개, 활공하는 날개</span></div></a>
+        <a class="tile" href="demo/starter/?t=10.5" target="_blank" rel="noopener">
+          <img src="samples/starter-10-5.jpg" alt="흰 자작나무 가지 사이로 다시 날갯짓하는 왜가리와 빛나는 안개" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">날갯짓 · 11초</span><b>다시 노를 저음</b><span class="how">날개를 먼저 들어 올린 뒤 첫 내려치기</span></div></a>
+        <a class="tile" href="demo/starter/?t=15" target="_blank" rel="noopener">
+          <img src="samples/starter-15.jpg" alt="선회하며 기운 왜가리, 흰 가지와 잎 커튼 아래 빛나는 안개" loading="lazy" width="640" height="1138">
+          <div class="cap"><span class="no">선회 · 15초</span><b>기울며 도는 왜가리</b><span class="how">선회의 옆 힘만큼 기울고, 머리는 흔들리지 않음</span></div></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">이 레포에서 만든 스킬입니다. 원본 페이지의 방법(코드로 기르는 나무, 해에서 본 깊이 그림자 지도와 안개 레이 마칭, 윤곽에 맞춘 깃털 날개)과 구도를 읽고, 그 코드 · 너도밤나무 · 독수리는 가져오지 않은 채 WebGL 2로 처음부터 만들었습니다. 생성 영상 · 모델 · 이미지는 쓰지 않았습니다.</p>
+  <div class="works">
+    <a class="work" href="demo/pine-dusk/" target="_blank" rel="noopener"><b>「Ember Pines」</b><span>해 질 녘 소나무 숲 · 수리부엉이 · 20초</span><span class="url">canopy-light-loop/examples/pine-dusk</span></a>
+    <a class="work" href="demo/starter/" target="_blank" rel="noopener"><b>「Birch Lane」</b><span>스타터 · 봄 아침 자작나무 숲 · 왜가리 · 18초</span><span class="url">canopy-light-loop/starter</span></a>
+    <a class="work" href="https://github.com/akella/codevember-2026/tree/main/24-nest"><b>원본 레포 · akella/codevember-2026 · 24-nest</b><span>스킬의 출처: 코드로 자라는 숲과 빛기둥</span><span class="url">github.com/akella/codevember-2026/tree/main/24-nest</span></a>
+    <a class="work" href="https://akella.github.io/codevember-2026/24/"><b>원본 라이브 페이지 · Codevember 2026 · 24</b><span>「Under the beeches」 너도밤나무 숲 걷기</span><span class="url">akella.github.io/codevember-2026/24</span></a>
+    <a class="work" href="https://x.com/akella/status/2128476776074768684?a=iR4WrHcFZSmXi4Iz25I&amp;s=19"><b>원본 게시물 · Akella의 X</b><span>절차적 숲, 362KB, 화면에 500만 개 삼각형</span><span class="url">x.com/akella/status/2128476776074768684</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/SKILL.md">SKILL.md</a> <span>워크플로</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/canopy-light-loop">폴더</a> <span>lib · scripts · references · starter · examples</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/references/BRIEF.md">references/BRIEF.md</a> <span>브리프 틀과 스틸 검토</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/references/LOOK.md">references/LOOK.md</a> <span>수종 기르기 · 잎 · 껍질 · 해 · 안개 · 색 보정</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/references/FLIGHT.md">references/FLIGHT.md</a> <span>새: 윤곽 · 날갯짓 · 활공 · 경로 · 캐스트 시트</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/references/SOURCE.md">references/SOURCE.md</a> <span>원본에서 가져온 것과 가져오지 않은 것</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/canopy-light-loop/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 모든 그림은 이 스킬의 코드로 렌더링 · three.js MIT · 글꼴 SIL OFL 1.1
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

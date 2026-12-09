@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯せ · Light It — anime-music-video example</title>
+<script type="importmap">{ "imports": { "amv/": "../../lib/" } }</script>
+</head>
+<body>
+<script type="module">
+// 灯せ · Light It — a 54-second TV-anime opening (the anime-music-video worked example; read BRIEF.md first).
+// A lantern festival in the rain. Hina keeps the last lantern lit; the Soot Moth comes down out of the clouds and eats the
+// light; Hina and Sora fight it with festival fire, lose it, and light every lantern on the street at once.
+// 160 BPM: a beat is 9 frames, a bar 36 (1.5 s). Shots are cut on the bar grid; sections follow song.js.
+import { Film } from 'amv/film.js';
+import { Cam } from 'amv/cam.js';
+import { Fig, pose, moves, cycle, turn, hold, place } from 'amv/figure.js';
+import * as W from 'amv/world.js';
+import * as X from 'amv/fx.js';
+import { writing, sfx } from 'amv/letters.js';
+import { mangaPage } from 'amv/manga.js';
+import { clamp, lerp, ease, rng, hash, noise2, rgba, mix, v3, TAU, smoothPath, trace } from 'amv/core.js';
+import { glow, focusLines, speedLines, taper, INK, ring, cel } from 'amv/ink.js';
+import { SONG } from './song.js';
+import { HINA, SORA } from './cast.js';
+import { moth } from './moth.js';
+
+const F = new Film({ song: SONG, title: '灯せ · Light It', seed: 7 });
+const B = F.beat, BAR = F.bar;
+const cam = (pos, look, mm = 35, W = 1920, H = 1080) => new Cam({ pos, look, mm, W, H });
+const lazy = fn => { let v; return () => v || (v = fn()); };
+const twos = t => Math.floor(t * 12 + 1e-6) / 12;
+
+// ---------------------------------------------------------------- palettes
+const NIGHT = [[0, '#0d0e28'], [.45, '#272150'], [.78, '#563a66'], [1, '#8c4c5c']];
+const RAINSKY = [[0, '#141826'], [.5, '#2a3042'], [1, '#4c4e5e']];
+const GOLDSKY = [[0, '#160f2c'], [.45, '#4a2a52'], [.75, '#b0544a'], [1, '#f0a05a']];
+const STREET = ['#5a4e62', '#4e5670', '#6a5650', '#463f58'];
+const FOG = ['#3a3054', 8, 55, .82], RAINFOG = ['#3c4252', 5, 40, .85];
+
+// ---------------------------------------------------------------- the street (one set, many cameras)
+const S = W.street({ seed: 4, len: 70, half: 4.6, pal: STREET, tall: 7, lit: .5, lanterns: true, lanternGap: 5, lanternN: 6, lanternLit: 0, lanternCol: '#ff6a3a' });
+const LANTERNS = S.items.filter(i => i.kind === 'lantern');
+// a painted plate of the street through a fixed camera: sky, stars, the set (lanterns painted unlit; lit ones are drawn per frame)
+const streetPlate = (C, o = {}) => F.plate(1920, 1080, (c, w, h) => {
+  const R = rng(o.seed || 3); W.sky(c, w, h, o.sky || NIGHT, R); if (!o.rain) W.stars(c, w, h * .6, R, 180);
+  W.paintSet(c, C, S, { sun: [-.3, .6, .7], amb: .38, fog: o.fog || FOG, lit: o.windows ?? 1, R: rng(9), shadowTint: '#241c44' });
+  if (o.dark) { c.fillStyle = rgba('#0a0814', o.dark); c.fillRect(0, 0, w, h); }
+});
+// paper lanterns, lit per frame: lit(it) → 0..1. A warm body, a hot core, a glow that flickers on twos.
+function lanterns(ctx, C, t, lit, o = {}) {
+  const tt = twos(t);
+  for (const it of LANTERNS) {
+    const q = C.project(it.p); if (q[2] < .3) continue;
+    const r = it.r * q[3], k = clamp(lit(it, q)) * (.86 + .14 * noise2(tt * 4 + it.i * 3.1, it.p[2])); if (r < .6 || k <= .01) continue;
+    const col = o.col || it.col;
+    glow(ctx, q[0], q[1], r * 7 * k, col, .5 * k);
+    ctx.fillStyle = mix(mix(col, '#3a1a20', .45), '#fff2c0', k * .7); ctx.beginPath(); ctx.ellipse(q[0], q[1], r * .8, r, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = rgba('#fff8d8', .75 * k); ctx.beginPath(); ctx.ellipse(q[0] - r * .15, q[1] - r * .1, r * .3, r * .55, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(.6, r * .08); ctx.beginPath(); ctx.ellipse(q[0], q[1], r * .8, r, 0, 0, TAU); ctx.stroke();
+  }
+}
+// a soft-focus plate of lantern bokeh (behind close-ups)
+const bokeh = (sky, seed, warm = '#ff8a4a', n = 34) => F.plate(1920, 1080, (c, w, h) => {
+  const R = rng(seed); W.sky(c, w, h, sky, R, { bands: 30 });
+  for (let i = 0; i < n; i++) { const x = R() * w, y = h * (.15 + R() * .55), r = 30 + R() * 70; glow(c, x, y, r * 2.2, mix(warm, '#ffd27a', R()), .35); c.fillStyle = rgba(mix(warm, '#ffe6b0', R()), .22); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  W.haze(c, w, h, '#1a1430', h * .6, h, .55);
+}, { blur: 6 });
+
+// ---------------------------------------------------------------- Hina's lantern (her prop): hangs from her hand and swings late
+const lamp = { on: true, lit: .9, fire: 0, show: true };
+function drawLamp(ctx, x, y, r, lit, t, o = {}) {
+  if (lit > .02) glow(ctx, x, y, r * 6 * lit, '#ff9a4a', .55 * lit);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot || 0);
+  const body = ring(0, 0, r * .82, .02, 3, 24, r);
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, r * .12); trace(ctx, body); ctx.stroke();
+  cel(ctx, body, mix('#c8402e', '#ffe9b8', lit * .75), mix('#5a1a22', '#ff8a3a', lit * .5), [-.6, -.8], r * .3);
+  ctx.strokeStyle = rgba('#3a1418', .6); ctx.lineWidth = Math.max(.6, r * .05); for (const k of [-.5, 0, .5]) { ctx.beginPath(); ctx.ellipse(0, k * r * .8, r * .8 * Math.sqrt(1 - k * k * .64), r * .1, 0, 0, Math.PI); ctx.stroke(); }
+  ctx.fillStyle = INK; ctx.fillRect(-r * .38, -r * 1.12, r * .76, r * .2); ctx.fillRect(-r * .38, r * .92, r * .76, r * .2);
+  ctx.restore();
+}
+const HINA_D = { ...HINA, prop(ctx, Fg, C, L, lw) {
+  if (!lamp.show) return;
+  const w = Fg.joints.wristR, m = Fg.motion, past = new Fig(HINA).at(Math.max(0, Fg.t - .14), m).joints.wristR, vel = v3.sub(w, past);
+  const hang = v3.norm(v3.add([0, -1, 0], v3.mul(vel, -3.5))), top = v3.add(w, v3.mul(hang, .06)), ctr = v3.add(w, v3.mul(hang, .3));
+  const a = C.project(w), b = C.project(top), c = C.project(ctr); if (c[2] < .1) return;
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, lw * .8); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  drawLamp(ctx, c[0], c[1], .13 * c[3], lamp.on ? lamp.lit : 0, Fg.t, { rot: Math.atan2(-(c[0] - b[0]), c[1] - b[1]) * -1 });
+  if (lamp.fire > 0) X.flame(ctx, [[c[0], c[1]], [c[0] + (c[0] - a[0]) * .2, c[1] - .7 * c[3] * lamp.fire], [c[0], c[1] - 1.5 * c[3] * lamp.fire]], .085 * c[3] * lamp.fire, Fg.t, { pal: X.GOLDFIRE, seed: 4 });
+} };
+const hina = new Fig(HINA_D), sora = new Fig(SORA);
+const body = (g, Fg, C, light, o = {}) => Fg.draw(g.ctx, C, { light, t: g.t, film: F, ...o });
+
+// ================================================================= INTRO (bars 0–3, calm) · rain, one lantern
+const c1 = cam([0, 1.0, -4], [0, 2.7, 30], 24), p1 = lazy(() => streetPlate(c1, { sky: RAINSKY, rain: true, fog: RAINFOG, windows: .35 }));
+const kanji1 = lazy(() => writing('灯', 520, { seed: 3, hairs: 80 }));
+F.shot('rain · one light', 2, g => {
+  g.at(1, c => { g.put(p1(), 0, 0); lanterns(c, c1, g.lt, it => it.i === 3 && it.p[2] < 12 ? .95 : .0); });
+  g.screen(c => { X.rain(c, [0, 0, 1920, 1080], g.lt, { n: 260, len: 70 }); kanji1().draw(c, 1440, 470, clamp((g.b - .5) / 5.5), { col: '#f4e8d6', a: .92 }); });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 8, zoom: 1.05, y: -10 }], events: [[0, 'rain', { d: 6 }], [.5, 'brush', { d: 1.6, pan: .4 }]], section: 'intro' });
+
+const HINA_UP = moves([{ t: 0, pose: pose('look', { head: [0, -14, 3], expr: 'calm' }), pos: [0, 0, 0], heading: Math.PI }, { t: 1.4, pose: pose('look', { head: [6, -10, 4], expr: 'calm' }) }, { t: 2.6, pose: pose('look', { head: [8, -8, 2], expr: 'smile' }) }]);
+const c2 = cam([.12, 1.41, -1.25], [0, 1.45, 0], 58), p2 = lazy(() => bokeh(RAINSKY, 21, '#ff8a4a', 26));
+F.shot('Hina looks up', 2, g => {
+  g.put(p2(), 0, 0, .4);
+  g.at(1, c => { hina.at(g.lt, HINA_UP);
+    body(g, hina, c2, 'lantern', { wind: [.2, 0] }); });
+  g.screen(c => { X.rain(c, [0, 0, 1920, 1080], g.lt, { n: 160, len: 90, w: 2.2, seed: 9 }); glow(c, 1700, 980, 520, '#ff9a4a', .25); });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 8, zoom: 1.07, x: 10 }], events: [[4, 'chime']], tr: { type: 'dissolve', d: 1 } });
+
+// ================================================================= VERSE (bars 4–9, warm) · the festival street
+const c3 = cam([0, 1.6, -3], [0, 1.35, 12], 32), p3 = lazy(() => streetPlate(c3, {}));
+const walk = cycle('walk', { from: [.4, 0, 8.2], heading: Math.PI, speed: 1.25, period: 2 * B, height: HINA.height, expr: 'smile' });
+F.shot('the street', 2, g => {
+  lamp.on = true; lamp.lit = .9; lamp.fire = 0; lamp.show = true;
+  g.at(1, c => { g.put(p3(), 0, 0); lanterns(c, c3, g.lt, () => .9); hina.at(g.lt, walk); body(g, hina, c3, 'lantern'); });
+  g.screen(c => X.motes(c, [0, 200, 1920, 700], g.lt, { n: 26, col: '#ffcf7a' }));
+}, { cam: [{ b: 0, zoom: 1.02 }, { b: 8, zoom: 1.06 }], events: [0, 1, 2, 3, 4, 5, 6, 7].map(b => [b, 'step', { db: -4 }]), section: 'verse' });
+
+// the stall: a counter, an awning, a string of lanterns over Sora
+const STALL = new W.Set3D().box([-1.9, 0, 1.1], [3.8, .95, .8], { col: '#7a4a32', roof: '#a8643e' }).box([-2, 2.1, .9], [4, .12, 1.4], { col: '#c8403a', roof: '#e85a40' })
+  .pole([-1.9, 0, 1.15], 2.2, .05, '#3a2420').pole([1.9, 0, 1.15], 2.2, .05, '#3a2420').lanterns([-2, 2.05, .85], [2, 2.05, .85], 5, { sag: .15, r: .14 });
+const c4 = cam([.7, 1.4, -3.6], [-.1, 1.15, 0], 38), p4 = lazy(() => F.plate(1920, 1080, (c, w, h) => { const R = rng(31); W.sky(c, w, h, NIGHT, R); W.paintSet(c, c4, S, { fog: FOG, amb: .35, R: rng(9) }); W.paintSet(c, c4, STALL, { amb: .55, sun: [-.3, .5, -.8], R: rng(10) }); }));
+const SORA_TURN = turn({ at: [0, 0, 0], from: 0, to: Math.PI, t0: 1 * B, d: 3 * B, steps: 3, pose: {}, height: SORA.height });
+const soraWave = t => {
+  if (t < 4.4 * B) return SORA_TURN(t);
+  const end = SORA_TURN(4.4 * B), a = clamp((t - 4.4 * B) / (.5 * B)), k = clamp((t - 4.9 * B) / (1.6 * B)), wv = Math.sin((t - 6 * B) * 9) * 18 * clamp((t - 6.2 * B) / B);
+  const dip = Math.sin(Math.PI * a) * (1 - k);   // anticipation: the hand sinks and draws back before it rises
+  return { ...end, t, pose: pose(end.pose, { hR: [lerp(.03, .16, ease.io(k)), lerp(-.3, .5, ease.io(k)) - .05 * dip, lerp(.02, .06, k) - .07 * dip], eR: [1, 0, -.4], gR: k > .5 ? 'open' : 'relax', wR: [wv, 0], spine: [0, lerp(0, -6, k), lerp(0, 4, k)], expr: k > .3 ? 'laugh' : 'smile' }) };
+};
+F.shot('Sora turns', 2, g => {
+  g.at(1, c => { g.put(p4(), 0, 0); lanterns(c, c4, g.lt, () => .9); sora.at(g.lt, soraWave); body(g, sora, c4, 'lantern'); });
+}, { cam: [{ b: 0, zoom: 1.03 }, { b: 8, zoom: 1.0, x: -12 }], events: [[1.2, 'step', { db: -3 }], [2.2, 'step', { db: -3 }], [3.2, 'step', { db: -3 }], [5, 'lantern']] });
+
+const c5 = cam([0, 1.42, -2.3], [0, 1.36, 0], 42), p5 = lazy(() => bokeh(NIGHT, 55, '#ff7a4a', 40));
+F.shot('the two of them', 2, g => {
+  lamp.show = false;
+  g.put(p5(), 0, 0, .4);
+  g.at(1, c => {
+    const laugh = (who, t0, h) => [{ t: 0, pose: pose({ head: [h * 8, 0, 0], expr: 'smile' }), pos: who.pos, heading: who.h }, { t: t0, pose: pose({ spine: [0, -5, 0], neck: [0, -6, 0], expr: 'smile' }), e: 'slow' },
+      { t: t0 + .25, pose: pose({ spine: [0, 9, 0], neck: [h * 10, 8, h * 4], hL: [.03, -.25, .1], expr: 'laugh' }), e: 'snap' }, { t: t0 + 1.4, pose: pose({ spine: [0, 3, 0], neck: [h * 14, 0, h * 5], expr: 'laugh' }), e: 'over' }];
+    sora.at(g.lt, laugh({ pos: [.36, 0, .1], h: Math.PI + .38 }, .55, -1)); hina.at(g.lt, laugh({ pos: [-.34, 0, 0], h: Math.PI - .32 }, .7, 1));
+    body(g, sora, c5, 'lantern'); body(g, hina, c5, 'lantern');
+  });
+  g.screen(c => X.motes(c, [0, 0, 1920, 1080], g.lt, { n: 34, col: '#ffd890', seed: 4 }));
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 8, zoom: 1.05, y: -8 }], tr: { type: 'dissolve', d: .5 } });
+
+// ================================================================= PRE (bars 10–13, dread) · the moth comes down
+const UP = { head: [0, -30, 0], neck: [0, -15, 0], expr: 'fear' }, LOOK_H = hold(UP, [-.5, 0, 5.5], Math.PI - .2), LOOK_S = hold(UP, [.5, 0, 5.5], Math.PI + .2);
+const c6 = cam([0, 1.2, -2], [0, 6, 25], 24), p6 = lazy(() => streetPlate(c6, {}));
+F.shot('the moth comes', 2, g => {
+  const u = g.lt / g.dur;
+  g.at(1, c => {
+    g.put(p6(), 0, 0);
+    c.fillStyle = rgba('#05040c', .55 * ease.io(u)); c.fillRect(-50, -50, 2020, 1180);
+    lanterns(c, c6, g.lt, it => 1 - clamp((u * 1.6 - .15) * 3 - (40 - it.p[2]) / 40 * 1.2));
+    moth(c, 960 + Math.sin(g.lt * .7) * 60, lerp(-260, 330, ease.out(clamp(u * 1.2))), lerp(650, 980, u), g.lt, { flap: 1.4, eyes: .5 + u * .5 });
+    for (const [Fg, m] of [[hina, LOOK_H], [sora, LOOK_S]]) { Fg.at(g.lt, m); body(g, Fg, c6, 'night'); }
+  });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 8, zoom: 1.08, y: -20 }], shake: lt => lt > 2 ? 2 : 0, events: [[0, 'wind', { d: 3 }], [3, 'heartbeat'], [5, 'heartbeat'], [7, 'heartbeat', { db: 2 }]], section: 'pre' });
+
+// manga cut-in: three panels slide onto a paper page
+const FEAR = hold({ expr: 'fear', look: [0, -6] }), GRIT = hold({ expr: 'angry', head: [-25, 0, 0] });
+const cEye = (w, h) => cam([.02, 1.47, -.5], [0, 1.47, 0], 50, w, h);
+F.shot('panels', 2, g => {
+  const k = clamp(g.lt / (2.2 * B));
+  g.screen(c => mangaPage(c, [
+    { quad: [70, 60, 1000, 430, -.02], draw: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); hina.at(g.lt, FEAR); hina.draw(x, cEye(w, h), { light: 'night', t: g.t }); } },
+    { quad: [1110, 40, 760, 600, .035], draw: (x, w, h) => { x.fillStyle = '#ddd'; x.fillRect(0, 0, w, h); moth(x, w * .02, h * .95, 1300, g.t, { wing: .5, noSoot: true }); } },
+    { quad: [110, 540, 940, 480, .015], draw: (x, w, h) => { x.fillStyle = '#eee'; x.fillRect(0, 0, w, h); sora.at(g.lt, GRIT); sora.draw(x, cam([.1, 1.52, -.7], [0, 1.5, 0], 50, w, h), { light: 'night', t: g.t }); focusLines(x, w * .45, h * .45, h * .55, g.t, { n: 60, col: '#111' }); } },
+  ], k, { res: .5 }));
+  g.screen(c => { if (g.b > 6) speedLines(c, [0, 0, 1920, 1080], .4, g.lt, { n: 30, w: 4, alpha: .5 * clamp(g.b - 6) }); });
+}, { events: [[0, 'page'], [.6, 'page', { db: -4 }], [1.2, 'page', { db: -6 }], [2, 'riser', { d: 3.2 }]] });
+
+// ================================================================= CHORUS (bars 14–21, action) · fire
+const c8 = cam([0, 1.05, -2.9], [0, 1.35, 0], 30), p8 = lazy(() => streetPlate(c8, { dark: .45 }));
+const ignite = [{ t: 0, pose: pose({ hR: [.03, -.3, .05], fL: [.06, .04, .1], fR: [.06, .04, -.06], expr: 'focus' }) }, { t: .8 * B, pose: pose('crouch', { hR: [.05, -.36, -.12], hL: [.04, -.32, .02], fL: [.06, .04, .1], fR: [.06, .04, -.06], expr: 'focus' }), e: 'slow' },
+  { t: 1.2 * B, pose: pose({ spine: [0, -10, 0], neck: [0, -18, 0], hR: [.08, .52, .1], eR: [1, 0, -.4], hL: [.05, -.1, .2], gR: 'fist', fL: [.06, .04, .1], fR: [.06, .04, -.06], expr: 'shout' }), e: 'snap' },
+  { t: 3.6 * B, pose: pose({ spine: [0, -6, 0], neck: [0, -12, 0], hR: [.07, .5, .08], eR: [1, 0, -.4], hL: [.05, -.12, .18], gR: 'fist', fL: [.06, .04, .1], fR: [.06, .04, -.06], expr: 'shout' }), e: 'over' }];
+F.shot('light it', 1, g => {
+  const burst = clamp((g.b - 1.2) / .6);
+  lamp.show = true; lamp.on = true; lamp.lit = 1; lamp.fire = g.b > 1.2 ? 1.5 + 2.5 * ease.out(burst) : 0;
+  g.at(1, c => { g.put(p8(), 0, 0); glow(c, 960, 300, 900 * burst, '#ff8a2a', .6 * burst); hina.at(g.lt, ignite); body(g, hina, c8, burst > 0 ? 'fire' : 'lantern'); });
+  g.screen(c => { if (g.b > 1.3) { X.embers(c, [300, 0, 1300, 1080], g.lt, { n: 90 }); sfx(c, 'ゴ', 1560, 330, 330, { t: g.lt, shake: 14, rot: .12, col: '#ffe25a' }); } });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 1.2, zoom: 1.0 }, { b: 1.5, zoom: 1.12, e: 'snap' }, { b: 4, zoom: 1.08 }], shake: lt => lt > 1.2 * B && lt < 2.4 * B ? 10 : 0,
+  events: [[1.2, 'ignite', { d: 1.6 }]], impacts: [[1.2, 'invert', 2]], tr: { type: 'cut' }, section: 'chorus' });
+
+// the run: the camera runs backwards in front of them; speed lines behind
+const RUN_T = 2 * B, runH = cycle('run', { from: [-.55, 0, 6], heading: Math.PI, speed: 5, period: RUN_T, height: HINA.height, phase: 0 }), runS = cycle('run', { from: [.6, 0, 6.4], heading: Math.PI, speed: 5, period: RUN_T, height: SORA.height, phase: .5 });
+F.shot('run', 2, g => {
+  const z = 6 - 5 * g.lt, C = cam([0, 1.05, z - 4.2], [0, 1.15, z + 2], 30);
+  lamp.fire = 1.2; lamp.lit = 1;
+  g.screen(c => { const gr = c.createLinearGradient(0, 0, 0, 1080); gr.addColorStop(0, '#2a0c14'); gr.addColorStop(1, '#ff7a2a'); c.fillStyle = gr; c.fillRect(0, 0, 1920, 1080); focusLines(c, 960, 520, 300, g.lt, { n: 120, col: rgba('#ffe08a', .7), w: .01 }); });
+  g.at(1, c => {
+    sora.at(g.lt, runS); hina.at(g.lt, runH);
+    const fist = sora.joints;
+    body(g, sora, C, 'fire'); body(g, hina, C, 'fire');
+    for (const s of ['L', 'R']) { const q = C.project(fist['wrist' + s]); X.flame(c, [[q[0], q[1]], [q[0] + 8, q[1] - q[3] * .2], [q[0] + 4, q[1] - q[3] * .42]], q[3] * .05, g.t + (s === 'L' ? .2 : 0), { pal: X.FIRE, seed: s === 'L' ? 3 : 5 }); }
+  });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 8, zoom: 1.04 }], shake: () => 3, events: [[0, 'dash'], ...[0, 1, 2, 3, 4, 5, 6, 7].map(b => [b, 'step', { db: -2 }])] });
+
+// the strike: wind-up (slow, away), punch (snap), recover (overshoot), back to ready
+const c10 = cam([-1.7, 1.15, -2.8], [.7, 1.25, .3], 30), p10 = lazy(() => streetPlate(c10, { dark: .35 }));
+const FEET = { fL: [.08, .04, .17], fR: [.03, .04, -.15], kL: [.3, 0, 1], kR: [.3, 0, 1] };
+const strike = [{ t: 0, pose: pose('ready', FEET), pos: [0, 0, 0], heading: Math.PI / 2 - .25 }, { t: 1.0 * B, pose: pose('windup', FEET), e: 'slow' }, { t: 1.5 * B, pose: pose('punch', FEET), e: 'snap' },
+  { t: 2.4 * B, pose: pose('recover', FEET), e: 'over' }, { t: 4 * B, pose: pose('ready', FEET), e: 'io' }];
+F.shot('strike', 1, g => {
+  const hit = g.b - 1.5;
+  lamp.show = false;
+  g.at(1, c => {
+    g.put(p10(), 0, 0);
+    moth(c, 1750, 360, 1100, g.t, { hurt: hit > 0 ? clamp(1 - hit / 2) : 0, wing: hit > 0 ? .2 : .7, eyes: 1 });
+    hina.at(g.lt, strike);
+    body(g, hina, c10, 'fire');
+    const w = c10.project(hina.joints.wristR), e = c10.project(hina.joints.elbowR), dx = w[0] - e[0], dy = w[1] - e[1], d = Math.hypot(dx, dy) || 1, big = hit > 0 ? 1 + 2.5 * clamp(1 - hit) : .5;
+    X.flame(c, [[w[0] - dx / d * 20, w[1] - dy / d * 20], [w[0] + dx / d * 90 * big, w[1] + dy / d * 90 * big - 20], [w[0] + dx / d * 200 * big, w[1] + dy / d * 200 * big - 40]], 34 * big, g.t, { pal: X.FIRE, seed: 9 });
+    if (hit > 0 && hit < 1.6) { X.bolts(c, w[0] + 60, w[1], 520, hit / 1.6, { seed: 3 }); X.shock(c, w[0] + 80, w[1], 600, hit / 1.2); }
+  });
+  g.screen(c => { if (hit > 0 && hit < 2.2) sfx(c, 'ドン!', 1240, 230, 230, { t: g.lt, shake: 10, rot: -.08, col: '#fff3d0', track: .78 }); });
+}, { cam: [{ b: 0, zoom: 1.04 }, { b: 1.5, zoom: 1.04 }, { b: 1.7, zoom: 1.16, e: 'snap' }, { b: 4, zoom: 1.1 }], shake: lt => lt > 1.5 * B ? 16 * clamp(1 - (lt - 1.5 * B) / .5) : 0,
+  events: [[1.5, 'punch'], [1.5, 'impact']], impacts: [[1.5, 'black', 1], [1.5 + 1 / 9, 'invert', 2]] });
+
+const skyPlate = (stops, seed, o = {}) => F.plate(2200, 1240, (c, w, h) => { const R = rng(seed); W.sky(c, w, h, stops, R); W.stars(c, w, h, R, o.stars ?? 220); if (o.moon) W.moon(c, w * .78, h * .2, 70, '#fff2d8', { phase: .35 }); W.cloudBank(c, w, h * .86, 150, o.clouds || { lit: '#5a4a7a', mid: '#3a3058', shadow: '#221c3a', rim: '#8a6a9a' }, R, { sun: [0, 1] }); });
+const pSky = lazy(() => skyPlate(NIGHT, 41, { moon: true }));
+F.shot('it reels', 1, g => {
+  g.put(pSky(), -140, -80, .5);
+  g.at(1, c => { focusLines(c, 960, 480, 380, g.lt, { n: 110, col: rgba('#0a0610', .85) }); moth(c, 960, 470, 1150, g.t, { hurt: clamp(1 - g.lt / (3 * B)), wing: .15 + g.lt * .4, eyes: 1 }); X.debris(c, 960, 470, g.lt, { n: 22, power: 1300, col: '#2a2030', sh: '#0e0a12', size: 26 }); X.smoke(c, 1050, 420, 380, clamp(g.lt / (3.5 * B)), { col: '#3a3040', sh: '#1a141e' }); });
+  g.screen(c => sfx(c, 'バキッ', 520, 820, 200, { t: g.lt, shake: 8, rot: .1, col: '#ff5a3a', track: .75 }));
+}, { cam: [{ b: 0, zoom: 1.12 }, { b: 4, zoom: 1.02, e: 'snap' }], shake: lt => 22 * clamp(1 - lt / .6), events: [[0, 'boom'], [.1, 'shatter']] });
+
+// the leap: crouch (anticipation) → leap → slash at the top → land in a crouch (recovery) → stand
+const c12 = cam([0, .45, -4.4], [0, 2.3, 0], 26), p12 = lazy(() => skyPlate(GOLDSKY, 47, { clouds: { lit: '#f0a070', mid: '#a0506a', shadow: '#4a2a50', rim: '#ffd08a' } }));
+const GF = { fL: [.06, .04, .1], fR: [.06, .04, -.08] };
+const leapK = moves([{ t: 0, pose: pose('ready', GF) }, { t: 1.6 * B, pose: pose('crouch', GF), e: 'slow' }, { t: 2.1 * B, pose: pose('leap'), e: 'snap' },
+  { t: 3.6 * B, pose: pose('leap', { hR: [-.1, .4, .25], hL: [.12, -.05, -.1], spine: [-25, -14, 0], expr: 'shout' }), e: 'io' },
+  { t: 4.1 * B, pose: pose('leap', { hR: [-.12, -.12, .32], hL: [.1, .15, -.12], spine: [30, 10, 0], expr: 'shout' }), e: 'snap' },
+  { t: 5.9 * B, pose: pose('leap', { fL: [.05, .06, .08], fR: [.05, .08, -.08], hL: [.03, -.12, .2], hR: [.03, -.12, .2], eL: [.6, -.2, -.6], eR: [.6, -.2, -.6] }), e: 'io' },
+  { t: 6.1 * B, pose: pose('leap', { fL: [.05, .05, .08], fR: [.05, .06, -.08], hL: [.03, -.14, .2], hR: [.03, -.14, .2], eL: [.6, -.2, -.6], eR: [.6, -.2, -.6] }), e: 'io' }, { t: 6.75 * B, pose: pose('crouch', GF), e: 'io' }, { t: 7.8 * B, pose: pose('ready', GF), e: 'over' }]);
+const leap = t => { const m = leapK(t), a = 2.1 * B, b = 6.1 * B, u = clamp((t - a) / (b - a)); return { ...m, pos: [0, t > a && t < b ? 2.6 * 4 * u * (1 - u) : 0, 0], heading: Math.PI - .5 }; };
+F.shot('leap · slash', 2, g => {
+  g.put(p12(), -140, -80, .4);
+  g.at(1, c => {
+    const sl = g.b - 4.1;
+    moth(c, 1560 - Math.max(0, sl) * 30, 240, 680, g.t, { hurt: sl > 0 ? clamp(1 - sl / 3) : 0, eyes: 1 });
+    sora.at(g.lt, leap); body(g, sora, c12, 'dusk', { wind: [.3, -.5] });
+    if (sl > -.2 && sl < 1.6) { const w = c12.project(sora.joints.wristR); X.slash(c, w[0] + 40, w[1] + 40, 520, -2.6, .3, clamp((sl + .2) / 1.4), { col: '#fff2b0' });
+      const P = []; for (let i = 0; i <= 10; i++) { const a = lerp(-2.6, lerp(-2.6, .3, clamp((sl + .2) * 1.5)), i / 10); P.push([w[0] + 40 + Math.cos(a) * 500, w[1] + 40 + Math.sin(a) * 500]); } if (P.length > 2 && sl > 0 && sl < 1.38) X.flame(c, P, 46 * clamp(1.4 - sl), g.t, { pal: X.GOLDFIRE, seed: 12 }); }
+  });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 2.1, zoom: 1.0 }, { b: 4, zoom: 1.08, y: -60 }, { b: 6.1, zoom: 1.02, y: 0 }], shake: lt => lt > 6.1 * B && lt < 6.6 * B ? 8 : 0,
+  events: [[2.1, 'whoosh', { d: .5 }], [4.1, 'slash'], [4.2, 'fire', { d: 1 }], [6.1, 'step', { db: 4 }]], impacts: [[4.1, 'white', 2]] });
+
+// snuffed: the moth beats once, hard; a wave of soot puts the fire out
+F.shot('snuffed', 1, g => {
+  const k = clamp((g.b - 1) / 2.4);
+  g.put(pSky(), -140, -80, .5);
+  g.at(1, c => {
+    moth(c, 960, 430, 1250, g.t, { wing: g.b < 1 ? lerp(.3, 1, ease.io(g.b)) : 1 - ease.out(clamp((g.b - 1) / .5)) * 1.2, eyes: 1 });
+    for (let i = 0; i < 9; i++) X.smoke(c, 300 + i * 200, 250 + (i % 3) * 140, 360, clamp(k * 1.1 - i * .03), { col: '#2c2632', sh: '#141018', seed: i + 3, drift: [-200, 300] });
+  });
+  g.screen(c => { c.fillStyle = rgba('#100c14', .9 * ease.io(clamp((g.b - 2) / 2))); c.fillRect(0, 0, 1920, 1080); });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 4, zoom: 1.12 }], shake: lt => lt > B && lt < 2 * B ? 12 : 0, events: [[.9, 'wind', { d: 1.6, db: 6 }], [3, 'drop']] });
+
+// ================================================================= BRIDGE (bars 22–25, sad) · in the rain
+const KNEEL = moves([{ t: 0, pose: pose('kneel', { expr: 'sad' }), pos: [0, 0, 0], heading: Math.PI + .5 }, { t: 4 * B, pose: pose('kneel', { neck: [0, 32, 0], expr: 'cry' }), e: 'slow' }]);
+const c14 = cam([1.2, .95, -2.6], [0, .65, 0], 35), p14 = lazy(() => streetPlate(c14, { sky: RAINSKY, rain: true, fog: RAINFOG, windows: .1, dark: .35 }));
+F.shot('the light is out', 2, g => {
+  lamp.show = false;
+  g.at(1, c => {
+    g.put(p14(), 0, 0);
+    hina.at(g.lt, KNEEL);
+    const lp = c14.project([.45, .12, -.15]); drawLamp(c, lp[0], lp[1], .13 * lp[3], 0, g.t, { rot: 1.3 });
+    X.smoke(c, lp[0] + 10, lp[1] - 40, 70, (g.lt / g.dur) * .9, { col: '#8a8696', sh: '#55505e', drift: [10, -120] });
+    body(g, hina, c14, 'rain');
+  });
+  g.screen(c => X.rain(c, [0, 0, 1920, 1080], g.lt, { n: 300, len: 80, seed: 7 }));
+}, { cam: [{ b: 0, zoom: 1.02 }, { b: 8, zoom: 1.1, y: 20 }], events: [[0, 'rain', { d: 6.2 }]], tr: { type: 'black', d: 1 }, section: 'bridge' });
+
+const c15 = cam([-.5, 1.05, -2.5], [.15, .85, 0], 36), p15 = lazy(() => streetPlate(c15, { sky: RAINSKY, rain: true, fog: RAINFOG, windows: .15, dark: .25 }));
+F.shot('a hand', 2, g => {
+  g.at(1, c => {
+    g.put(p15(), 0, 0);
+    hina.at(g.lt, [{ t: 0, pose: pose('kneel', { neck: [0, 20, 0], expr: 'cry' }), pos: [-.32, 0, .05], heading: Math.PI + .6 }, { t: 3.6 * B, pose: pose('kneel', { neck: [0, 18, 0], expr: 'cry' }) }, { t: 5 * B, pose: pose('kneel', { neck: [-20, -25, 0], head: [0, -10, 0], expr: 'sad' }), e: 'slow' }, { t: 7 * B, pose: pose('kneel', { neck: [-22, -28, 0], head: [0, -12, 0], expr: 'calm' }) }]);
+    sora.at(g.lt, [{ t: 0, pose: pose({ neck: [0, 25, 0], fL: [.04, .04, .14], fR: [.03, .04, -.1], expr: 'sad' }), pos: [.62, 0, .3], heading: Math.PI * 1.5 - .6 }, { t: 1.2 * B, pose: pose({ spine: [0, -4, 0], neck: [0, 15, 0], fL: [.04, .04, .14], fR: [.03, .04, -.1], expr: 'sad' }), e: 'slow' },
+      { t: 3.4 * B, pose: pose('reach', { spine: [-10, 30, 0], neck: [0, 10, 0], hR: [-.06, -.12, .36], eR: [.4, -1, 0], expr: 'calm', fL: [.04, .04, .14], fR: [.03, .04, -.1] }), e: 'io' },
+      { t: 8 * B, pose: pose('reach', { spine: [-10, 31, 0], neck: [0, 12, 0], hR: [-.06, -.13, .37], eR: [.4, -1, 0], expr: 'smile', fL: [.04, .04, .14], fR: [.03, .04, -.1] }) }]);
+    body(g, hina, c15, 'rain'); body(g, sora, c15, 'rain');
+  });
+  g.screen(c => X.rain(c, [0, 0, 1920, 1080], g.lt, { n: lerp(300, 80, g.lt / g.dur) | 0, len: 80, seed: 8 }));
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 8, zoom: 1.06, x: 20 }], tr: { type: 'dissolve', d: 1 } });
+
+// ================================================================= STOP (bars 26–27) · now.
+const kanji2 = lazy(() => writing('光', 560, { seed: 11, hairs: 90 }));
+F.shot('now', 2, g => {
+  g.screen(c => { c.fillStyle = '#07060a'; c.fillRect(0, 0, 1920, 1080); const k = clamp(g.b / 5.5); glow(c, 960, 540, 200 + 500 * k, '#ffb04a', .35 * k); kanji2().draw(c, 960, 520, k, { col: '#ffcf6a' }); X.embers(c, [600, 300, 720, 600], g.lt, { n: Math.round(40 * k), seed: 3 }); });
+}, { events: [[0, 'silence'], [0, 'brush', { d: 2 }], [6, 'riser', { d: 1 }]], section: 'stop' });
+
+// ================================================================= FINAL CHORUS (bars 28–33, wrath, up a tone) · every lantern
+const FACE = { spine: [0, -4, 0], neck: [0, -16, 0], hL: [.03, -.27, .06], hR: [.03, -.27, .06], gL: 'fist', gR: 'fist', expr: 'focus' }, FACE_H = hold(FACE, [-.55, 0, 2.2], 0), FACE_S = hold(FACE, [.55, 0, 2.2], 0);
+const c17 = cam([0, 1.7, -5], [0, 2.4, 20], 26), p17 = lazy(() => streetPlate(c17, { windows: .8 }));
+F.shot('every lantern', 2, g => {
+  const wave = g.lt * 26;
+  g.at(1, c => {
+    g.put(p17(), 0, 0);
+    moth(c, 960, 150 - g.lt * 20, 520, g.t, { hurt: .4, eyes: 1, flap: .8 });
+    lanterns(c, c17, g.lt, it => clamp((wave - it.p[2]) / 3), { col: '#ffb43a' });
+    for (const [Fg, m] of [[hina, FACE_H], [sora, FACE_S]]) { Fg.at(g.lt, m); body(g, Fg, c17, 'fire'); }
+  });
+  g.screen(c => X.embers(c, [0, 300, 1920, 780], g.lt, { n: 120, seed: 9 }));
+}, { cam: [{ b: 0, zoom: 1.08 }, { b: 8, zoom: 1.0, y: -30 }], tr: { type: 'white', d: 1 }, events: [[0, 'flash'], [0, 'chime'], [2, 'lantern'], [4, 'lantern'], [6, 'lantern']], impacts: [[0, 'white', 2]], section: 'final' });
+
+// together: charge (anticipation, flame aura), the punch (snap) up at the moth, a pillar of fire; the moth burns
+const c18 = cam([.2, .6, -3.1], [.8, 3, 6], 28), p18 = lazy(() => skyPlate(GOLDSKY, 61, { clouds: { lit: '#ffb070', mid: '#c0605a', shadow: '#5a2a4a', rim: '#ffe0a0' } }));
+const UPPER = { hip: [-20, 4, 0], spine: [-20, -8, 0], neck: [10, -25, 0], hR: [-.06, .44, .24], eR: [.6, -1, 0], gR: 'fist', hL: [.02, -.14, .1], gL: 'fist', toeR: 25, expr: 'shout' };
+const together = side => { const ff = { fL: [.09, .04, .14], fR: [.03, .04, -.16] }; return [{ t: 0, pose: pose('ready', ff) }, { t: 2 * B, pose: pose('ready', { ...ff, root: [0, -.06, 0], spine: [0, 14, 0], neck: [0, 10, 0], hR: [.02, -.18, .05], expr: 'angry' }), e: 'slow' },
+  { t: 2.8 * B, pose: pose('windup', ff), e: 'slow' }, { t: 3.1 * B, pose: pose(UPPER, ff), e: 'snap' }, { t: 5 * B, pose: pose(UPPER, { ...ff, neck: [10, -30, 0] }), e: 'over' }, { t: 8 * B, pose: pose('ready', { ...ff, neck: [0, -20, 0], expr: 'focus' }) }]; };
+const TOG_H = place(together(1), [-.5, 0, .3], .45), TOG_S = place(together(-1), [.55, 0, 0], .3);
+F.shot('together', 2, g => {
+  const hit = g.b - 3.1, burn = clamp(hit / 4.5);
+  g.put(p18(), -140, -80, .4);
+  g.at(1, c => {
+    moth(c, 1280, 250, 640, g.t, { hurt: hit > 0 ? .8 : .2, burn, eyes: 1 - burn });
+    if (hit > 0) { const a = c18.project([.5, 2, .8]); X.flame(c, [[a[0], a[1] + 80], [lerp(a[0], 1280, .5) - 60, lerp(a[1], 250, .5)], [1280, 250]], 120 * clamp(1.2 - hit / 6), g.t, { pal: X.GOLDFIRE, seed: 21 }); }
+    hina.at(g.lt, TOG_H);
+    sora.at(g.lt, TOG_S);
+    if (hit < 0 && g.b > 1) for (const Fg of [hina, sora]) { const q = c18.project(Fg.joints.pelvis), p = [-90, -40, 0, 40, 90].map(dx => [q[0] + dx * q[3] / 300, q[1] + q[3] * .3]); X.aura(c, p, q[3] * .5 * clamp(g.b - 1), g.t, { pal: X.GOLDFIRE, density: .9 }); }
+    body(g, sora, c18, 'fire'); body(g, hina, c18, 'fire');
+  });
+  g.screen(c => { if (hit > 0 && hit < 2.5) sfx(c, 'ドン!', 620, 300, 240, { t: g.lt, shake: 12, rot: -.1, col: '#fff3c0' }); });
+}, { cam: [{ b: 0, zoom: 1.0 }, { b: 3.1, zoom: 1.0 }, { b: 3.4, zoom: 1.14, e: 'snap' }, { b: 8, zoom: 1.05 }], shake: lt => lt > 3.1 * B ? 18 * clamp(1 - (lt - 3.1 * B) / .8) : 0,
+  events: [[2, 'riser', { d: .45 }], [3.1, 'punch'], [3.1, 'impact'], [3.2, 'fire', { d: 2.4, db: 4 }]], impacts: [[3.1, 'invert', 2], [3.1 + 2 / 9, 'red', 2]] });
+
+// sky lanterns: the street's light rising (the moth is ash)
+const pGold = lazy(() => skyPlate(GOLDSKY, 71, { stars: 300, clouds: { lit: '#ffb878', mid: '#b0606a', shadow: '#4a2a50', rim: '#ffe6b0' } }));
+function skyLanterns(ctx, t, n, box, seed = 5) { const R = rng(seed); for (let i = 0; i < n; i++) { const z = .3 + R() * .9, x = box[0] + R() * box[2] + Math.sin(t * .5 + i) * 18 * z, y = box[1] + box[3] - (((R() + t * .04 * (.6 + z)) % 1.2)) * box[3], s = 16 * z; glow(ctx, x, y, s * 4, '#ffa040', .45 * z); ctx.fillStyle = mix('#ffcf7a', '#fff4d0', z * .5); ctx.beginPath(); ctx.moveTo(x - s * .5, y - s * .6); ctx.lineTo(x + s * .5, y - s * .6); ctx.lineTo(x + s * .4, y + s * .6); ctx.lineTo(x - s * .4, y + s * .6); ctx.closePath(); ctx.fill(); } }
+F.shot('lanterns rise', 2, g => {
+  g.put(pGold(), -140, -80, .5);
+  g.at(1, c => { skyLanterns(c, g.lt + 8, 90, [-100, -200, 2120, 1400]); X.embers(c, [0, 200, 1920, 900], g.lt, { n: 80, seed: 14 }); });
+}, { cam: [{ b: 0, zoom: 1.0, y: 80 }, { b: 8, zoom: 1.06, y: -60 }], events: [[0, 'crowd', { d: 3 }], [0, 'bell', { f: 330 }]] });
+
+// ================================================================= OUTRO (bars 34–35) · on the roof
+const ROOF = new W.Set3D().box([-6, 0, 0], [12, 2.4, 3], { col: '#2a2236', roof: '#3a2e48' }).box([-6, 2.4, .9], [12, .25, 1.2], { col: '#3a2e48', roof: '#4a3a5a' });
+const c20 = cam([0, 3.4, -6], [0, 4.2, 10], 28), p20 = lazy(() => F.plate(1920, 1080, (c, w, h) => { const R = rng(81); W.sky(c, w, h, GOLDSKY, R); W.stars(c, w, h, R, 260); W.paintSet(c, c20, ROOF, { amb: .2, sun: [0, .3, 1], R: rng(12), shadowTint: '#120c1e' }); }));
+const END = { neck: [0, -18, 0], hL: [.03, -.28, .02], hR: [.03, -.28, .02], expr: 'smile' }, END_H = hold(END, [-.35, 2.65, 1.5], .1), END_S = hold(END, [.4, 2.65, 1.5], -.08);
+const kanji3 = lazy(() => writing('灯', 300, { seed: 5, hairs: 70 }));
+F.shot('light it', 2, g => {
+  g.at(1, c => {
+    g.put(p20(), 0, 0);
+    skyLanterns(c, g.lt + 12, 70, [-100, -100, 2120, 900], 9);
+    for (const [Fg, m] of [[hina, END_H], [sora, END_S]]) { Fg.at(g.lt, m); body(g, Fg, c20, 'dusk'); }
+  });
+  g.screen(c => { const k = clamp((g.b - .5) / 4); kanji3().draw(c, 1580, 300, k, { col: '#fff0d6' }); c.globalAlpha = clamp((g.b - 3) / 2); c.fillStyle = '#fff0d6'; c.font = '600 46px Georgia, serif'; c.textAlign = 'center'; c.fillText('L I G H T   I T', 1580, 520); c.globalAlpha = 1; });
+}, { cam: [{ b: 0, zoom: 1.04 }, { b: 8, zoom: 1.0 }], events: [[0, 'chime']], tr: { type: 'dissolve', d: 1 }, section: 'outro' });
+
+// ---------------------------------------------------------------- film rules (scripts/check.mjs runs these at sampled times)
+F.check('the film is exactly the song', () => Math.abs(F.dur - SONG.dur) < 1e-6);
+F.check('every lyric line falls inside the film', () => F.lyrics().every(l => l.a >= 0 && l.b <= F.dur));
+F.start();
+</script>
+</body>
+</html>
