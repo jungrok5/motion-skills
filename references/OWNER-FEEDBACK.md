@@ -28,6 +28,11 @@ follows is the part of it that is not about that one game.
 - A file too big to send (a film) goes to a GitHub release of its repository, never into a commit; give the owner the
   link (2026-11-28).
 
+- A skill made from someone's look ("이 느낌 그대로") is the same form with the topic changed: put a frame of yours beside
+  the source at the same size and compare — composition and camera, value and hue (measure them), the hand (how rough,
+  how crisp), how light lands — before showing it; taking the source's nouns in another form is not the look
+  (2026-12-02, painted-cinemagraph: "같은 형태로 주제만 바꿨다는 느낌이 안들어 전혀", "원본이 훨씬 더 거칠다 … 우리는 그냥 뿌옇잖아").
+
 ## Effects and motion
 
 - Effects at AAA console-game quality — the way an Unreal or console game draws them, not photographs of the real

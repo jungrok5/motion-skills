@@ -2,32 +2,39 @@
 
 ## The look
 - **Topic, in one line:** the last stop before home on a snowing night — a shelter that keeps its light on.
-- **The place** (what stands in the light; why this place for this topic): a bus shelter with a lit ad panel and two
-  vending machines beside it, at the foot of apartment towers; the only lit thing at street level, waiting for whoever
-  is still out.
-- **The hour and the weather:** 11:48 pm, steady heavy snow (`amount` 1.05) leaning left, one gust at 5.5 s.
-- **The light:** the ad panel (`fluo`, peach #ffc49c) leads — its light takes the snow in front of the shelter peach; the
-  pink machine adds a rosy spill, the blue one a cold one; a sodium lamp on the pole lights its own patch.
-- **Layers, far → near:** sky (0) · far towers (.32, blur 2.4, heavy snow haze) · two near towers (.62, blur .9) ·
-  street (1: ground, tree, wires, shelter, machines, pole) · near snowbanks (1.35, blur 1.6).
-- **Palette:** violet-blue key (#18214a → #6a76ad sky, #5160a0 towers, #a7abe0 snow); warm peach light; accent the
-  ad's red circle (#ea6f62).
-- **Frame:** 1920×1080; the shelter and machines across the middle, their base at 79 %; the lit snow in front.
+- **The place** (what stands in the light; why this place for this topic): a bus shelter — four posts, a mustard roof
+  slab heaped with snow, a lit glass back panel with a route map and a timetable, a lightbox ad at its right end, a
+  bench — with two vending machines (pink, blue) beside it. The only lit thing at street level, waiting for whoever is
+  still out.
+- **The hour and the weather:** 11:48 pm, a heavy snowstorm (`amount` 1.1) blowing down-left, a gust at 5.5 s.
+- **The light:** the shelter's tube (`fluo`) leads; the glass back panel is the lamp (pale yellow under the roof,
+  peach, pink to the floor); the mustard roof's face is dim ochre so the opening blazes under its bright lip; posts are
+  mauve with warm rims; a dark contact line under the panel, the posts and the machines; on the snow, overlapping strokes
+  — pale over the light's reach, stronger peach on top, cream at the base — melting into the snow (`k.litFloor`,
+  `k.spill`); the machines give a smaller, cooler spill; a lamp on the post out of frame.
+- **Layers, far → near:** blocks (.3: five apartment blocks at 95–150 m, cropped by the top, upright dabs) ·
+  near-blocks (.62: two nearer blocks) · street (1: snow field, the dark hedge band, a low shut shop, the post, the
+  shelter, the machines, footprints) · near (1.35: snow banks at the corners).
+- **Palette:** azure key (blocks #5876a6–#7383bd, ground #93a5c9 → #8296bf), peach-orange light, mustard roof; accent
+  the ad's red disc.
+- **Frame:** 1920×1080; eye 1.4 m, horizon .57; the shelter 12.5 m away at yaw −18°, left of centre, ~40 % of the width.
 
 ## The life
-- **What always moves:** snow in four depths; window glows; the machines' buzz; the camera breathing in a slow push.
-- **Moments:** 1.6 s and 5.0 s windows switch on in the towers · 2.8 s the ad tube stutters (.7 s) then holds ·
-  4.2–7.8 s a car's lights cross the snow right to left (eased) · 8.1–8.9 s snow on the shelter roof trembles, at 8.9 s
-  it slides off in three pieces and puffs on the ground.
-- **Camera:** push ×1 → ×1.065 and 32 px right over the whole film, eased.
+- **What always moves:** chip snow in four depths (warming in front of the shelter); window glows; the machines' buzz;
+  the camera's slow push.
+- **Moments:** 1.6, 4.0, 6.4 s windows switch on · 2.8 s the tube stutters (.7 s) then holds · 4.2–7.8 s a car's lights
+  cross the snow right to left (eased) · 8.1–8.9 s the snow on the roof's right end trembles, at 8.9 s it slides off in
+  three pieces and puffs on the ground.
+- **Camera:** push ×1 → ×1.06 and 24 px right over the whole film, eased.
 - **Duration:** 14 s.
 
 ## Words
 - **Kicker / title / caption:** Snowfall · 11:48 pm / Last Bus / The shelter keeps its light on for whoever is still out.
 
 ## Stills review
-- [x] Is it a painting? Strokes show in the sky, the walls and the ground, not only in the subject; no flat vector fills.
-- [x] Does the light tell the story? One warm light against a cool night, and it lands on the ground in front of it.
+- [x] Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
+      (rough, crisp, not foggy), the same light on snow? — yes: measured median .56 (source .56), crisp 18.6 (source 15.2).
+- [x] Does the light land the way the source's does — in overlapping layers of strokes (pale over the whole reach, stronger warm on top, cream at the base), no gaps or bands, stopping short?
 - [x] Is the subject the brightest, clearest thing, sitting where the eye lands first?
 - [x] Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 - [x] Is the weather the right weight — present in every part of the frame, never hiding the subject?

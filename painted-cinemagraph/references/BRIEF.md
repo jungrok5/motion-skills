@@ -4,7 +4,7 @@ Write `BRIEF.md` in the project before any code (`templates/BRIEF.md` is the for
 held for 8–20 seconds, so the brief is mostly about the picture and its light; the life comes second and must be small.
 
 ## The look
-- **Topic → place.** One small place where a light is on while the rest of the world is cool and quiet: a bus stop, a
+- **Topic → place.** The form is fixed (references/LOOK.md "The form"); the topic gives the place. One small place where a light is on while the rest of the world is cool and quiet: a bus stop, a
   kiosk, a coin laundry, a pojangmacha, a bookshop window, a phone booth, a ferry ticket hut, a greenhouse, a lighthouse
   keeper's door. Say why this place carries the topic (whose light is it? who is it on for?).
 - **Hour and weather.** Night is the default key (`key: 'night'`); dusk or dawn work with a warmer sky. Weather: snow
@@ -32,8 +32,10 @@ Kicker (place · weather · hour), title (2–4 words), caption (one line, who t
 asked otherwise. Held from ~3.5 s before the end; `words: false` for the painting alone.
 
 ## Stills review (answer in BRIEF.md from rendered frames, tick only when true)
-1. Is it a painting? Strokes show in the sky, the walls and the ground, not only in the subject; no flat vector fills.
-2. Does the light tell the story? One warm light against a cool night, and it lands on the ground in front of it.
+1. Beside the source frame at the same size: the same form (low 3/4, blocks leaving the frame, no sky), the same hand
+   (rough, crisp, not foggy), the same light on snow? Does it read as the same painting with another topic?
+2. Does the light land the way the source's does — in overlapping layers of strokes — pale over its whole
+   reach, stronger warm on top, cream at the base — with no gap or band between them, stopping short?
 3. Is the subject the brightest, clearest thing, sitting where the eye lands first?
 4. Does depth read? Far layers softer and hazier, the weather bigger and faster towards the lens.
 5. Is the weather the right weight — present in every part of the frame, never hiding the subject?

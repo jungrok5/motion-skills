@@ -253,6 +253,140 @@ export function painter(ctx, { seed = 1, layer = 0, W, H, reg }) {
     gr.addColorStop(0, css(c, a * .45)); gr.addColorStop(1, css(c, a1 ?? a)); ctx.fillStyle = gr; ctx.fillRect(-W, -H, W * 3, H * 3); ctx.restore();
   };
 
+  // ── perspective (lib/persp.js): paint on a face of a box in its own (u, v) units ──
+  p.face = (face, u0, v0, u1, v1, o = {}) => p.poly(face.quad(u0, v0, u1, v1), o);
+  // a lumpy snow band lying along a screen polyline (a roof edge seen at an angle): h px thick, rising above the line
+  p.snowline = (pts, o = {}) => {
+    const h = o.h ?? 14, col = o.color || '#eef2fb', top = [], bot = [], s0 = r() * 60; let L = 0;
+    const seg = []; for (let k = 0; k < pts.length - 1; k++) { const d = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); seg.push(d); L += d; }
+    const n = Math.max(8, Math.round(L / 7));
+    const along = u => { let d = u * L, k = 0; while (k < seg.length - 1 && d > seg[k]) { d -= seg[k]; k++; } const t = seg[k] ? d / seg[k] : 0; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]; };
+    for (let i = 0; i <= n; i++) { const u = i / n, [x, y] = along(u), e = Math.pow(Math.sin(Math.PI * Math.min(1, Math.min(u, 1 - u) * (o.taper ?? 3) + .02)), .5), hh = h * (o.hk ? o.hk(u) : 1);
+      top.push([x, y - hh * e * (.6 + .4 * noise2(s0 + i * .33, 0))]); bot.push([x, y + (o.drip ?? hh * .25) * e * noise2(s0 + i * .8, 5)]); }
+    p.poly([...top, ...bot.reverse()], { color: col, to: o.under || mix(col, '#a3aedb', .5), brush: o.brush ?? Math.max(4, h * .4), dir: 0, spread: 10, rough: .6, jitter: { h: 4, s: .1, l: .03 }, alpha: [.3, .6], lit: o.lit });
+    return { top, bot };
+  };
+  // a grid of windows on a face (margins in u / v); lit warm or dark cool, `live` of them switch in the film; each is
+  // a quad in perspective. Returns the quads.
+  p.faceWindows = (face, o = {}) => {
+    const cols = o.cols ?? 6, rows = o.rows ?? 10, [mu0, mu1] = o.mu || [.06, .06], [mv0, mv1] = o.mv || [.05, .06], gx = o.gx ?? .42, gy = o.gy ?? .45;
+    const warm = o.warm || ['#ffd27a', '#ffb866', '#ffe2a6', '#f6a77e', '#ffc98f'], dark = rgb(o.dark || '#3d4a7c'), out = [];
+    const cw = (1 - mu0 - mu1) / cols, ch = (1 - mv0 - mv1) / rows;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      if (o.skip && r() < o.skip) continue;
+      const u0 = mu0 + (i + gx / 2) * cw, v0 = mv0 + (j + gy / 2) * ch, u1 = u0 + cw * (1 - gx), v1 = v0 + ch * (1 - gy);
+      out.push({ q: face.quad(u0, v0, u1, v1), on: r() < (o.lit ?? .3), c: rgb(pick(warm)) });
+    }
+    const live = new Set(); const nLive = Math.min(o.live ?? 0, out.length); while (live.size < nLive) live.add(Math.floor(r() * out.length));
+    out.forEach((b, k) => {
+      const isLive = live.has(k), xs = b.q.map(q => q[0]), ys = b.q.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      ctx.beginPath(); ctx.moveTo(...b.q[0]); for (const q of b.q.slice(1)) ctx.lineTo(...q); ctx.closePath();
+      if (b.on && !isLive) { ctx.fillStyle = css(mix(b.c, '#ffffff', r() * .3)); ctx.globalAlpha = rr(.85, 1); ctx.fill(); ctx.globalAlpha = 1; if (o.glow !== 0) p.glow(x + w / 2, y + h / 2, Math.max(w, h) * 1.6, b.c, .2); }
+      else { ctx.fillStyle = css(jit(dark, { h: 8, s: .12, l: .04 })); ctx.globalAlpha = rr(.7, .95); ctx.fill(); ctx.globalAlpha = 1; }
+      if (isLive) reg.windows.push({ layer, x, y, w, h, q: b.q, on: b.on, c: b.c, id: reg.windows.length });
+      strokes++;
+    });
+    return out;
+  };
+  // text on a face (a sign), mapped by the face's affine frame at (u0, v0)–(u1, v1)
+  p.faceText = (face, u0, v0, u1, v1, txt, o = {}) => {
+    const A = face.at(u0, v1), B = face.at(u1, v1), C = face.at(u0, v0), w = 1000, h = 1000 * (o.aspect ?? .22);   /* top-left, top-right, bottom-left: canvas y runs down */
+    ctx.save(); ctx.transform((B[0] - A[0]) / w, (B[1] - A[1]) / w, (C[0] - A[0]) / h, (C[1] - A[1]) / h, A[0], A[1]);
+    ctx.font = o.font || `600 ${h * .62}px PCSerif, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = css(o.color || '#fff');
+    if (o.glow) { ctx.shadowColor = css(o.glow); ctx.shadowBlur = o.blur ?? 30; }
+    ctx.fillText(txt, w / 2, h / 2, w * .94); ctx.restore();
+  };
+
+  const blot = (x, y, w, h, ang, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = css(c); ctx.beginPath(); const k = 6 + (r() * 3 | 0), ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let j = 0; j < k; j++) { const t = j / k * 6.2832, jr = .7 + r() * .45, px = Math.cos(t) * w * jr, py = Math.sin(t) * h * jr; ctx.lineTo(x + px * ca - py * sa, y + px * sa + py * ca); }
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; strokes++; };
+  p.blot = blot;
+  // ── a flat brush pulled across: a slightly bent band with tapered, dry-broken ends and bristle streaks inside it ──
+  // (what a gouache stroke looks like up close: one colour laid in, a few lighter and darker hairs, a ragged tail)
+  p.brush = (x, y, len, wid, ang, c, a = .8, o = {}) => {
+    const col = rgb(c), ca = Math.cos(ang), sa = Math.sin(ang), bend = (r() - .5) * wid * (o.bend ?? .8), n = 10;
+    const P = (t, v) => { const xx = (t - .5) * len, yy = v * wid / 2 + bend * (1 - (2 * t - 1) ** 2); return [x + xx * ca - yy * sa, y + xx * sa + yy * ca]; };
+    const prof = t => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), .35);               // full in the middle, tapered ends
+    const top = [], bot = []; for (let i = 0; i <= n; i++) { const t = i / n, k = prof(t) * (.85 + .3 * r()); top.push(P(t, -k)); bot.push(P(t, k)); }
+    ctx.globalAlpha = a; ctx.fillStyle = css(col); ctx.beginPath(); ctx.moveTo(...top[0]); for (const q of top.slice(1)) ctx.lineTo(...q); for (const q of bot.reverse()) ctx.lineTo(...q); ctx.closePath(); ctx.fill();
+    // bristle streaks: the paint thins and thickens along the hairs
+    const hairs = o.hairs ?? 4; ctx.lineCap = 'round';
+    for (let h = 0; h < hairs; h++) { const v = (r() - .5) * 1.6, t0 = r() * .25, t1 = 1 - r() * .3, light = r() < .5;
+      ctx.globalAlpha = a * (.25 + r() * .3); ctx.strokeStyle = css(mix(col, light ? '#ffffff' : '#6a6290', light ? .18 : .12)); ctx.lineWidth = Math.max(.6, wid * (.06 + r() * .1));
+      ctx.beginPath(); for (let i = 0; i <= 8; i++) { const t = t0 + (t1 - t0) * i / 8, q = P(t, v * prof(t)); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.stroke(); }
+    // dry break at the tail: a few gaps of what was underneath
+    ctx.globalAlpha = 1; strokes++;
+  };
+
+  // ── the light on the snow at an opening, painted the way the source paints it: in layers of strokes ──
+  // 1. a PALE colour, in broad strokes, over the whole reach of the light (the range)
+  // 2. a STRONGER warm colour on top, where the light is strong (the intensity) — fewer, smaller strokes
+  // 3. the hottest cream right against the base and on the tops of the lumps it hits; cool hollows under the lumps
+  // Where each layer stops, its last strokes show: the edges are brush edges, not a gradient and not a cut plane.
+  // The reach follows the snow: a drift with height along the base (its back slope faces the lamp, its front turns
+  // away), so the light shapes itself to the relief and stops short. A–B: the base on screen; Hpx: the opening's height.
+  p.spill = (A, B, Hpx, o = {}) => {
+    const pale = rgb(o.pale || '#c8bbd3'), warm = rgb(o.warm || '#eec1b6'), hot = rgb(o.hot || '#fbe3c9'), hollow = rgb(o.hollow || '#a69bc4');
+    const sc = o.scale ?? 1, cap = o.cap ?? 1, H = Hpx, ax = B[0] - A[0], ay = B[1] - A[1], W = Math.hypot(ax, ay) || 1, along = Math.atan2(ay, ax);
+    let nx = -ay / W, ny = ax / W; if (ny < 0) { nx = -nx; ny = -ny; }
+    const s0 = r() * 80, Ad = H * .035, w = H * .045, d0 = u => H * (.07 + .02 * (noise2(s0 + u * 9, 2) * 2 - 1));
+    const h = (u, d) => Ad * Math.exp(-(((d - d0(u)) / w) ** 2)) + Ad * .3 * (noise2(s0 + u * W / 70, d / 40 + 3) - .5) * 2;
+    const ap = u => { const e = Math.max(0, -u, u - 1) / .25; return e >= 1 ? 0 : 1 - e * e * (3 - 2 * e); };
+    const r0 = H * (o.reach ?? .2), lift = H * .3;
+    // the light's strength: distance falloff × aperture (smooth, so the layers NEST — each covers everything inside it,
+    // no gaps between them); the drift's relief only shades the colour a little (relief())
+    const E = (u, d) => { const lat = Math.max(0, Math.abs(u - .5) - .5) * W, dist = Math.hypot(d, lat * .6, lift * .3);
+      return (1 / (1 + (dist / r0) ** 2)) * ap(u) * cap * (.9 + .2 * noise2(s0 + u * W / 60, d / 30 + 7)); };
+    const relief = (u, d) => Math.max(-1, Math.min(1, (h(u, d + 1) - h(u, d - 1)) / 2 * w / Ad));   // + faces the lamp, − turns away
+    const at = (u, d) => [A[0] + ax * u + nx * d, A[1] + ay * u + ny * d];
+    const scatter = (count, thresh, fn) => { for (let i = 0; i < count; i++) { const u = -.35 + 1.7 * r(), d = r() * H * .45, e = E(u, d); if (e < thresh) continue;
+      // near the threshold of a layer, strokes thin out: the layer's edge is made of its last strokes
+      // each layer thins out AND fades over a wide margin past its threshold, so it melts into the one below
+      const k = Math.min(1, (e - thresh) / .22); if (r() > .2 + .8 * k) continue; fn(u, d, e, .35 + .65 * k); } };
+    const dir = () => along + (r() - .5) * .22;
+    // 1. the range: a pale colour, broad strokes
+    // 0. the outermost: strokes half snow, half pale, laid over the edge of the range so it melts into the snow
+    const ground = rgb(o.ground || '#93a5c9');
+    scatter(Math.round(W * H * .6 / (160 * sc * sc)) + 50, .17, (u, d, e, f) => { if (e > .34) return; const [x, y] = at(u, d); p.brush(x, y, H * (.14 + r() * .14), H * (.035 + r() * .02), dir(), mix(ground, pale, .3 + r() * .4), .5 + r() * .2, { hairs: 3 }); });
+    // (all the way up to the base: the pale wash runs under the warmer layers, so there is no gap between them)
+    scatter(Math.round(W * H * 1.4 / (160 * sc * sc)) + 80, .24, (u, d, e, f) => { const [x, y] = at(u, d), rl = relief(u, d); p.brush(x, y, H * (.16 + r() * .14), H * (.04 + r() * .025), dir(), mix(mix(pale, warm, Math.min(.4, e * .4)), rl < 0 ? hollow : '#ffffff', Math.abs(rl) * .12), (.62 + r() * .2) * f, { hairs: 3 }); });
+    // 2. the intensity: a stronger warm colour on top where the light is strong
+    scatter(Math.round(W * H * 1.1 / (160 * sc * sc)) + 50, .36, (u, d, e, f) => { const [x, y] = at(u, d), rl = relief(u, d); p.brush(x, y, H * (.1 + r() * .12), H * (.03 + r() * .02), dir(), mix(mix(warm, hot, Math.max(0, (e - .4) * 1.1)), rl < 0 ? hollow : '#ffffff', Math.abs(rl) * .1), (.64 + r() * .2) * f, { hairs: 4 }); });
+    // 3. the hottest: cream at the base and on the lumps it hits, with their cool hollows under them
+    scatter(Math.round(W * H * 1.1 / (160 * sc * sc)) + 50, .5, (u, d, e, f) => { const [x, y] = at(u, d); p.brush(x, y, H * (.12 + r() * .12), H * (.026 + r() * .018), dir(), mix(hot, '#fff6ea', r() * .5), .78 * f, { hairs: 3 }); });
+    for (let i = 0; i < 12; i++) { const u = -.1 + 1.2 * r(), d = d0(u) + H * (r() - .2) * .16, e = E(u, d); if (e < .45) continue; const [x, y] = at(u, d), ww = H * (.07 + r() * .1);
+      p.brush(x, y + ww * .14, ww * (1 + r() * .4), ww * .16, dir(), mix(hollow, warm, .35), .45, { hairs: 2 }); p.brush(x + (r() - .5) * ww * .3, y - ww * .04, ww * (.6 + r() * .5), ww * .13, dir(), mix(hot, '#ffffff', .3), .7, { hairs: 2 }); }
+    // the base: right against the place the snow is hottest — a cream band of strokes along it
+    for (let i = 0; i < Math.round(W / (H * .06)); i++) { const u = r(), [x, y] = at(u, H * (.004 + r() * .02)); if (ap(u) < .5) continue; p.brush(x, y, H * (.08 + r() * .08), H * (.016 + r() * .012), dir(), mix(hot, '#fff4e4', r() * .6), .85 * cap, { hairs: 2 }); }
+  };
+
+  // a thin dark warm-violet contact line where a thing meets the snow (hard top, slightly soft below): the small dark
+  // that makes the light next to it pop
+  p.contact = (a, b, o = {}) => { const w = o.width ?? 3; p.line([a, b], { width: w, color: o.color || '#5a4660', alpha: .9, lit: 0 }); ctx.save(); ctx.filter = 'blur(1px)'; ctx.globalAlpha = .5; ctx.strokeStyle = css(o.color || '#5a4660'); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1] + w); ctx.lineTo(b[0], b[1] + w); ctx.stroke(); ctx.restore(); };
+
+  // halation that eats edges: the bright interior inside `rect` (scene px), blurred, laid back over itself and its
+  // frames with screen — drawn after the frames so they dissolve a little at the top, then it stops
+  p.halate = (rect, o = {}) => {
+    const m = ctx.getTransform(), cvs = ctx.canvas, grow = o.grow ?? 12, [rx, ry, rw, rh] = rect;
+    const X0 = Math.floor(m.a * (rx - grow) + m.e), Y0 = Math.floor(m.d * (ry - grow) + m.f), W0 = Math.ceil(m.a * (rw + 2 * grow)), H0 = Math.ceil(m.d * (rh + 2 * grow));
+    const a = document.createElement('canvas'); a.width = W0; a.height = H0; const ax2 = a.getContext('2d');
+    ax2.drawImage(cvs, X0 + m.a * grow, Y0 + m.d * grow, m.a * rw, m.d * rh, m.a * grow, m.d * grow, m.a * rw, m.d * rh);
+    const bcv = document.createElement('canvas'); bcv.width = W0; bcv.height = H0; const bx = bcv.getContext('2d'); bx.filter = `blur(${(o.blur ?? 6) * m.a}px)`; bx.drawImage(a, 0, 0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = o.alpha ?? .42; ctx.drawImage(bcv, X0, Y0); ctx.restore();
+  };
+
+  // keep: paint now, in order (later things still cover it), on its own sheet; the repaint then restores these pixels
+  // wherever they still show, so flat light planes and their crisp edges survive it
+  p.keep = fn => {
+    const c2 = document.createElement('canvas'); c2.width = ctx.canvas.width; c2.height = ctx.canvas.height; const x2 = c2.getContext('2d'); x2.setTransform(ctx.getTransform());
+    const q = painter(x2, { seed: seed + 991 + (reg.keeps ? reg.keeps.length : 0), layer, W, H, reg: { ...reg, late: null, keeps: null } });
+    fn(q); strokes += q.count();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c2, 0, 0); ctx.restore();
+    if (reg.keeps) reg.keeps.push({ layer, cv: c2 });
+  };
+  // late: draw after the layer is repainted (crisp light planes and hard edges the repaint must not break up)
+  p.late = fn => { if (reg.late) reg.late.push({ layer, fn }); else fn(p); };
+
   // registers (the film animates these)
   p.ledge = (id, x0, x1, y, o = {}) => { reg.ledges[id] = { id, layer, x0, x1, y, ground: o.ground ?? y + 120, color: rgb(o.color || '#eef2fb') }; };
   p.steam = (o) => { reg.steam.push({ layer, x: o.x, y: o.y, rate: o.rate ?? 2.2, rise: o.rise ?? 46, spread: o.spread ?? 24, size: o.size ?? 26, life: o.life ?? 3.2, color: rgb(o.color || '#dfe6f5'), a: o.a ?? .22, seed: reg.steam.length + 1 }); };
