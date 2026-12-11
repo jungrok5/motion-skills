@@ -225,3 +225,8 @@
 - Re-rendering a range and splicing it into an old render by stream copy is only safe when everything outside the range
   is frame-identical to the old render. Compare them after the splice; equal frame counts prove nothing (a dropped
   keyframe shifted the rest of a film 1–3 frames early with the count unchanged). If they differ, render whole.
+- A frame must draw the same whatever was drawn before it (render workers start anywhere; splices, stills and previews
+  assume it). In 3D scene code, call camera.updateMatrixWorld() before reading matrixWorldInverse for a uniform (a sun's
+  view direction, a rim light): otherwise it holds the previous render's camera, and a lake glare that was bright in
+  sequence dropped in one frame. Test by drawing a frame after its neighbour, after a frame 5 s earlier and after one far
+  away, and comparing — a single still never shows it.
