@@ -214,3 +214,14 @@
 - Packaging: the film's three looks became kits (`lamplit`, `inkmap`, `illuminated`) by moving functions verbatim and
   aliasing them in the film; 276 stills before/after, max diff 0. Dead code turned up on the way (a simpler sky the film
   no longer drew) — kit what the film actually draws.
+- A fade or dissolve must take every element of the outgoing scene with it: a halo, net, glow or shadow drawn in its own
+  pass needs the scene alpha multiplied in too, or it lingers as a ghost after the scene is gone (and multiplying twice
+  makes it vanish early). Check transitions at 0.1–0.2 s steps — 0.5 s contact sheets miss them.
+- 3D sets: an off-screen wall or roof throws its shadow onto an on-screen surface and the viewer sees a shadow with no
+  caster. Turn off `receiveShadow` on that surface (tag it) or `castShadow` on the off-screen piece.
+- Landscape is not the portrait shot made wider: a subject placed for 1920 tall drifts down into the caption band, and
+  the hero object (a globe, a city) reads small on a TV. Check the landscape render on its own — hero action above the
+  bottom ~20 %, hero object at least half the frame height; long captions over a figure split into pieces.
+- Re-rendering a range and splicing it into an old render by stream copy is only safe when everything outside the range
+  is frame-identical to the old render. Compare them after the splice; equal frame counts prove nothing (a dropped
+  keyframe shifted the rest of a film 1–3 frames early with the count unchanged). If they differ, render whole.
