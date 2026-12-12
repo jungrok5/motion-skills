@@ -4148,6 +4148,46 @@
      "url": "https://jungrok5.github.io/motion-skills/flash-step-arena/demo/shun/"
     }
    ]
+  },
+  {
+   "id": "vlog-shorts",
+   "name": "vlog-shorts",
+   "tagline": "직접 찍은 휴대폰 영상 · 사진과 주제 한 줄을 주면 VLLO의 AI 자동 편집처럼 세로 브이로그 쇼츠를 편집합니다. 에이전트가 먼저 영상을 보고(접촉 시트, 선명 · 흔들림 · 밝기, 얼굴, 말소리) 편집 계획을 쓰고, 훅 제목 · 박자에 맞춘 컷 · 강조 자막 · 스티커 · 얼굴 모자이크 · 무료 로컬 AI 나레이션과 배경음악을 넣은 1080×1920 MP4와 자막 파일을 냅니다.",
+   "posterAlt": "vlog-shorts로 편집한 「주말 브이로그」의 세로 장면 네 개: 말차 라떼 위 튤립 무늬와 훅 제목, 노란 강조 단어가 들어간 자수 비빔밥 자막, 햇빛이 새는 해질녘 숲길, 눈 내리는 밤 코인 빨래방과 마무리 문구",
+   "poster": "vlog-shorts/poster.jpg",
+   "tags": [
+    "쇼츠 · 릴스",
+    "자동 편집",
+    "AI 나레이션",
+    "자막 · 스티커",
+    "MP4 + SRT"
+   ],
+   "stats": [
+    "CPU만으로 무료 로컬 음성 · 음악",
+    "나레이션 역전사 · 음량 · 안전 영역 검사"
+   ],
+   "page": "vlog-shorts/",
+   "source": "vlog-shorts/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "vlog-shorts/examples/weekend-vlog/"
+   },
+   "sources": [
+    {
+     "title": "VLLO 블로 – AI 영상 편집기 (App Store)",
+     "url": "https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883"
+    }
+   ],
+   "workedExample": [
+    {
+     "title": "「주말 브이로그」 · 이 레포의 영상 네 개로 편집 · 미리보기",
+     "url": "https://jungrok5.github.io/motion-skills/vlog-shorts/demo/?src=weekend/short.json"
+    },
+    {
+     "title": "「단지 팝업 뿌시러 가기」 · 실제 요청의 브리프와 편집 계획",
+     "url": "https://github.com/jungrok5/motion-skills/tree/main/vlog-shorts/examples/danji-popup"
+    }
+   ]
   }
  ]
 }

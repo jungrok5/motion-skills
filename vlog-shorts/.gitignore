@@ -1,0 +1,10 @@
+# Footage, analysis and renders are never committed (the user's footage is private; renders are large).
+footage/
+analysis/
+out/
+music/
+*.mp4
+*.mov
+*.wav
+*.mp3
+__pycache__/

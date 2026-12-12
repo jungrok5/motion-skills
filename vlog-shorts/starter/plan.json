@@ -1,0 +1,26 @@
+{
+  "topic": "퇴근길에 카페 들르기",
+  "style": "clean", "accent": "#76d6a8", "filter": "bright",
+  "voice": {"engine": "supertonic", "name": "F3", "speed": 1.08},
+  "music": {"engine": "procedural", "mood": "cozy", "bpm": 92, "seed": 11},
+  "music_db": -16, "beat_sync": true,
+  "title": {"kicker": "오늘의 기록", "text": "퇴근길\n[카페] 들르기", "until": 2.5, "y": 0.25, "kicker_color": "#76d6a8"},
+  "outro": {"text": "내일도 [수고했어]", "dur": 1.6, "y": 0.3},
+  "shots": [
+    {"src": "footage/latte.mp4", "in": 3.0, "zoom": [1.4, 1.15], "focus": [0.5, 0.47], "len": 2.6, "orig": 0.0,
+     "say": "오늘은 그냥 집에 못 가겠더라."},
+    {"src": "footage/street.mp4", "in": 0.0, "zoom": [1.0, 1.06], "transition": "whip",
+     "say": "퇴근하자마자 단골 카페로 직행.", "cap": "퇴근하자마자\n[단골 카페]로 직행"},
+    {"src": "footage/sign.mp4", "in": 0.3, "zoom": [1.0, 1.12], "focus": [0.5, 0.38], "transition": "punch",
+     "say": "간판 불 켜진 거 보면 벌써 기분 좋아.", "cap": "간판 불만 봐도\n[기분 좋아]",
+     "stickers": [{"kind": "sparkle", "x": 0.78, "y": 0.2, "at": 0.4, "size": 140, "color": "#76d6a8"}]},
+    {"src": "footage/latte.mp4", "in": 0.6, "out": 3.0, "speech": true, "zoom": [1.05, 1.12], "focus": [0.5, 0.5],
+     "cap": "\"와, [하트] 진짜 귀엽다!\"",
+     "stickers": [{"kind": "heart", "x": 0.8, "y": 0.28, "at": 0.5, "size": 150, "color": "#ff7a9a"}]},
+    {"src": "footage/cake.jpg", "kind": "photo", "zoom": [1.05, 1.25], "focus": [0.5, 0.52], "transition": "fade",
+     "say": "케이크까지 시키면 완벽한 마무리.", "cap": "케이크까지 시키면\n[완벽한 마무리]",
+     "stickers": [{"kind": "label", "text": "오늘의 보상", "x": 0.68, "y": 0.18, "at": 0.6, "size": 120, "rot": -6, "color": "#ffd640"}]},
+    {"src": "footage/latte.mp4", "in": 2.5, "rate": 0.8, "zoom": [1.1, 1.3], "focus": [0.5, 0.47], "transition": "fade", "tail": 1.0,
+     "say": "오늘 하루도 고생 많았어."}
+  ]
+}

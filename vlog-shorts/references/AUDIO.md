@@ -1,0 +1,38 @@
+# Voice and music
+
+Free and local first. Everything below runs on a CPU; nothing here needs a GPU or an account.
+
+## Narration
+
+| option | how | licence | notes |
+|---|---|---|---|
+| **Supertonic 3** (default) | `voice: {engine: supertonic, name: F1–F5 / M1–M5, speed}`; `pip install supertonic`; model from Hugging Face `Supertone/supertonic-3` on first use | code MIT, weights OpenRAIL-M (commercial use allowed with use restrictions) | ~1 s a line on 4 cores, 31 languages incl. Korean, clear diction (Whisper reads it back word for word). Sample every voice: `voices.py "<line>"`. The take is seeded (`say_seed` for another) |
+| Qwen3-TTS 0.6B CustomVoice | generate each line to a WAV, give it as `say_file` | Apache-2.0 | more expressive, voice design and 3-s cloning; Korean preset "Sohee"; ~3× slower than real time on 4 cores. Clone only a voice the user owns or has permission for |
+| "보이스박스" (Voicebox, jamiepine/voicebox) | a desktop app around Qwen3-TTS / Chatterbox; its local REST API can write the WAVs | app MIT, each model its own | a GUI, not needed here; use the engines directly |
+| VARCO Sound TTS (connected) | `varco_voices` → `varco_text_to_speech` → download → `say_file` | NCSOFT's terms | **paid: only with the owner's yes for that request** (what, how many lines, cost). Footnote "Powered by VARCO Sound" when presented |
+| ElevenLabs (connected) | `creative_generate_speech` → `say_file` | ElevenLabs terms | **paid: only with the owner's yes for that request** |
+| the user's own recording | `say_file` | theirs | best of all when they want their own voice |
+
+A `say_file` is trimmed of silence and placed like a TTS line; anything ffmpeg reads works.
+
+## Music
+
+| option | how | licence | notes |
+|---|---|---|---|
+| **procedural** (default) | `music: {engine: procedural, mood, bpm, seed}` — `bgm.py` | the repo's | moods `bright` (ukulele pop), `cozy` (maj7 lo-fi), `dreamy` (no drums), `hype` (busy stabs). Instant, no licence questions, a bit plain |
+| **Magenta RealTime 2 small** (local AI) | `python3 vlog-shorts/scripts/music_gen.py --prompt "<style>" --seconds <n> --out music/bgm.wav` → `music: {file: music/bgm.wav, bpm}` | code Apache-2.0, weights **CC-BY-4.0** (Google LLC); ONNX export by blanchon (`cuio/magenta-realtime-2-onnx`), not gated | real instruments from a text prompt, 48 kHz stereo. **Put the credit in the post:** "Music: Magenta RealTime 2 © Google LLC, CC BY 4.0". Speed and download size: see the script's docstring |
+| Stable Audio 3 Small Music | not wired; would write a WAV for `music.file` | Stability Community Licence (free under $1M revenue) | best fit on paper, but gated on Hugging Face (accept terms + token) |
+| MusicGen | do not use for posts | weights CC-BY-NC | non-commercial |
+| VARCO Sound music (connected) | `varco_music_generate` → poll `varco_music_status` → mp3 → `music.file` | NCSOFT's terms | **paid: owner's yes first**; ~2 min a job |
+| Suno (connected) | `audio-create` → `audio-download` → `music.file` | Suno's terms | **paid: owner's yes first** |
+| a library track | `music.file` | the track's | only tracks the user may use on the platform |
+
+`music.file` is looped (or trimmed) to the film, faded out over `fade_out` s, and ducked under every voice. Set
+`music.bpm` to the track's tempo when `beat_sync` is on, or cuts snap to the wrong grid.
+
+## Mix
+
+Narration and kept speech are normalised to the same peak; music sits at `music_db` (-15 dB) and dips by `duck` (0.65)
+under any voice with a 80 ms attack / 300 ms release; SFX (whoosh on whip / zoom / punch / fade, shimmer on flash, pop
+on stickers and the title) sit under the voice. ffmpeg `loudnorm` brings the whole to -14 LUFS, true peak -1.5 dBTP;
+`check.py` measures it.
