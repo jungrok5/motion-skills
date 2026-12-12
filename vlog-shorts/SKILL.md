@@ -1,0 +1,136 @@
+---
+name: vlog-shorts
+description: Auto-edit a vertical vlog Short from someone's own raw phone clips and photos plus one line of topic ("광교 갤러리아 단지 팝업 뿌시러 가기") — the way VLLO's AI auto-edit does it. The agent looks at the footage (contact sheets, sharp / steady windows, faces, what people say via Whisper), writes a brief and an edit plan, and the scripts render a 1080×1920 MP4 with a hook title, cut-to-the-beat shots with punch-ins / whips / zooms / fades, captions in one of three looks with highlighted words, code-drawn stickers, colour looks, face mosaic, the clip's own voices kept where they matter, free local AI narration (Supertonic, CPU) and background music (procedural, a local model, or a supplied track) ducked under every voice, loudness at -14 LUFS, plus an SRT. A check transcribes the narration back, measures loudness, safe zones, caption reading speed, black / frozen / flickering frames. Use for "쇼츠 만들어줘", "릴스 만들어줘", "브이로그 편집", "영상 편집해줘", "자막이랑 나레이션 넣어서", "블로처럼 자동 편집", "영상 던져줄게 알아서 만들어줘", "auto edit my clips into a Short", "vlog short", "Reels from my videos", "add captions and voiceover". Give it the clips and a topic and it designs a new edit for that topic — never a template fill. Source — made from VLLO's AI auto-edit, https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883.
+---
+
+# vlog-shorts
+
+Someone hands over the clips and photos from a day out and one line ("광교 갤러리아 단지 팝업 뿌시러 가기"); this skill
+returns the Short they would have spent an hour on in a phone editor. It is the job VLLO's AI auto-edit does ("영상만
+고르고 원클릭으로 … AI가 컷편집부터 자막, 배경음악, 효과음과 꾸미기까지"), done by the agent: it **looks** at the
+footage first (`analyze.py`: timestamped contact sheets, which seconds are sharp, steady and lit, where the faces are,
+what people say), writes `BRIEF.md` and `plan.json` — which moments, in what order, how long, the hook, every caption,
+every narration line, where a real voice stays — and `render.py` makes the MP4. Everything runs on a CPU with free
+models: Supertonic 3 speaks Korean (and 30 other languages) in about a second a line; music is synthesised in code, made
+by a local model, or a supplied file. `check.py` proves the result.
+
+Source: VLLO 블로 – AI 영상 편집기 (Vimosoft), its AI auto-edit, AI voice, auto / smart captions and AI BGM —
+https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883 .
+`references/VLLO-FEATURES.md` maps its features to this skill's. Built on a real request — the owner's family's
+desserts-popup footage, edited from the clips and that one line (`examples/danji-popup/`: brief and plan; the footage
+is theirs and stays out of the repo) — then proven on a topic of a different kind, `examples/weekend-vlog/` (a weekend
+told through four films made by other skills in this repo), and on the code-made `starter/`.
+
+**Fixed by the skill (the style)**
+- Vertical 1080×1920, 30 fps, 12–45 s, H.264 + AAC at -14 LUFS, an SRT beside it.
+- A hook in the first 2 s: the most striking frame (often the payoff shown first) under a title card.
+- Story order: hook → getting there → the place → the thing → the reveal → a closing line. Narration drives shot length;
+  cuts can snap to the beat.
+- One short spoken line per shot, a caption of ≤ 2 lines × ≤ 16 characters with one `[marked]` word; the caption is a
+  shortened echo of the line, never a transcript.
+- The grammar of the cut: a 7 % punch-in that settles on every cut, whoosh on whips and zooms, a slow Ken Burns push on
+  every shot (photos included) toward the subject.
+- Kept real voices: a moment where someone says something worth hearing plays with their sound and a quoted caption.
+- Music under everything, ducked ~65 % under any voice; nothing clips.
+- The Shorts safe zone: nothing to read under the top bar, the bottom title block or the right-hand buttons.
+- Free and local by default (Supertonic TTS, procedural or local-model music). Paid services (VARCO Sound, ElevenLabs,
+  Suno) only on the owner's yes for that request.
+
+**Designed for every topic (never reused from an example)**
+- Which moments, in what order, with what in / out / speed; the hook frame and the title words.
+- Every narration line and caption, in the user's language and persona (a cheerful food vlog, a calm day log, a
+  review); the voice (F1–F5 / M1–M5, speed, pitch) — if the user names a VLLO voice, its preset (`adam` = "애덤", see
+  `references/VLLO-FEATURES.md`).
+- The caption look (`pop`, `box`, `clean`), accent colour, colour look, music mood / tempo / source, stickers and where
+  they point, which transitions, which faces to hide, the outro.
+
+## What's in this folder
+| path | what |
+|---|---|
+| `scripts/analyze.py` | look at the footage: probe (rotation applied), timestamped contact sheets, per-step sharpness / brightness / motion / faces, usable windows, Whisper transcript of speech, `OVERVIEW.md` |
+| `scripts/render.py` | plan → MP4 + SRT + timing; `--preview` (half size), `--storyboard` (one captioned frame per shot) |
+| `scripts/check.py` | format, loudness, narration CER (Whisper), caption length / speed, safe zones, black / frozen / flicker frames, hook |
+| `scripts/bgm.py` | procedural music in four moods (bright, cozy, dreamy, hype): plucked ukulele (Karplus-Strong), e-piano, bass, light drums |
+| `scripts/music_gen.py` | local AI music: Magenta RealTime 2 small (ONNX, CPU, CC-BY-4.0 — credit Google) → a WAV for `music.file` |
+| `scripts/voices.py` | voice sampler: one line in every Supertonic voice, to pick from |
+| `scripts/thumbs.py` | stills from a render: one frame per shot (cover / thumbnail picks) and a 1200×675 poster |
+| `scripts/common.py` | probe, paths, face detector (YuNet) |
+| `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools); `--music` adds the Magenta RT 2 ones |
+| `lib/fonts/` | Pretendard Bold / ExtraBold / Black, KS X 1001 subset (OFL) |
+| `lib/models/` | YuNet face detector (MIT) |
+| `references/PLAN.md` | the plan format, every key |
+| `references/BRIEF.md` | the brief template and the stills review |
+| `references/AUDIO.md` | voices and music: free local options, connected paid ones, licences, attribution |
+| `references/VLLO-FEATURES.md` | VLLO's features → this skill |
+| `references/FILM-QA.md` | every fault found so far: how it showed, cause, what catches it, the fix |
+| `references/LESSONS.md` | problem → cause → fix |
+| `starter/` | code-made stand-in footage (`make-footage.py`), brief and plan: runs from a clean copy |
+| `examples/danji-popup/` | the original request: brief and plan (footage not included) |
+| `examples/weekend-vlog/` | a new topic: footage rendered by four other skills (`footage.sh`), brief and plan |
+| `player/index.html` | in-browser preview of a plan exported with `render.py --web` (the samples page's live demo) |
+
+## Project layout
+```
+my-short/
+  footage/            the user's clips and photos (never committed)
+  analysis/           analyze.py output: OVERVIEW.md, analysis.json, sheets/*.jpg
+  BRIEF.md            topic, persona, length, voice, music, hook, story, privacy, stills review
+  plan.json           the edit
+  music/              optional: a generated or supplied track
+  out/                short.mp4, short.srt, short.timing.json, board.jpg, preview.mp4 (git-ignored)
+```
+
+## Requirements
+Python ≥ 3.10, ffmpeg, `bash vlog-shorts/scripts/setup.sh` (pip). First use downloads Supertonic 3 (~250 MB) and
+Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
+
+## Workflow
+1. **Topic → brief.** Take the user's line and their footage folder. Run
+   `python3 vlog-shorts/scripts/analyze.py footage --out analysis`, then read `analysis/OVERVIEW.md` and **look at every
+   sheet** (`analysis/sheets/*.jpg`). Write `BRIEF.md` from `references/BRIEF.md`: platform and length, persona and tone,
+   voice, music mood, the hook frame, the story beats mapped to real moments (file + seconds), which speech to keep,
+   whose faces to hide. Ask the user only what the footage cannot tell (a name, a price, how it tasted) — otherwise
+   write lines that describe what is seen and say so when you guess.
+2. **Plan.** Write `plan.json` (`references/PLAN.md`): one shot per beat, in / out from the usable windows (sharp,
+   steady, lit), `focus` on the subject, the hook first, a line and a caption per shot, `speech` shots for the voices
+   worth hearing, transitions with reasons (whip = travel, zoom = going in, fade = time passes, flash = the reveal).
+3. **Voice and music.** Pick the voice (`python3 vlog-shorts/scripts/voices.py "<hook line>"` writes a sampler) and the
+   music: procedural mood, `music_gen.py --prompt …` (local model), or a file the user gives / a connected service
+   produced with the owner's yes (`references/AUDIO.md`).
+4. **Storyboard.** `python3 vlog-shorts/scripts/render.py plan.json out/board.jpg --storyboard` — one captioned frame per
+   shot with timings. Answer the stills review in `BRIEF.md`; fix the plan. Show the owner the board (and a
+   `--preview` MP4) before the full render.
+5. **Render.** `python3 vlog-shorts/scripts/render.py plan.json out/short.mp4` (~4–6× the film's length on 4 cores).
+6. **Check.** `python3 vlog-shorts/scripts/check.py plan.json out/short.mp4` — must end `0 fail`. Then watch it: frames at
+   full size around every cut (`ffmpeg -ss <cut-0.1> -i out/short.mp4 -frames:v 8 …`), and listen for the mix.
+7. **Deliver.** The MP4 and the SRT; cover picks from `scripts/thumbs.py out/short.mp4 --out out/thumbs`; a
+   one-paragraph post caption and hashtags in the user's language if asked. If a
+   music model was used, the attribution line from `references/AUDIO.md` goes in the description.
+
+## Rules
+- **Design for this topic.** Every edit is new: moments, order, words, look and music come from this footage and this
+  line. The examples are examples; never copy their lines, stickers or titles.
+- **One style.** Whatever the topic: the hook, the punch-in grammar, ≤ 2-line captions with one marked word, ducked
+  music, the safe zone, -14 LUFS.
+- **Look before writing.** No plan without reading every sheet and the overview. A line says what the picture shows or
+  what was said; a taste or a price nobody said is marked as a guess to the user, or asked.
+- **The narration adds, the caption shortens.** A line says what the picture cannot (why, how it felt, what's next);
+  the caption is its short echo. Neither describes the obvious ("여기는 버스입니다").
+- **Usable seconds only.** Shots come from the analyzer's sharp, steady, lit windows unless the moment matters more
+  than the blur; dim clips are lifted (`grade: auto`), not left dark.
+- **Real voices are kept, not covered.** A `speech` shot has no narration over it; its caption quotes what was said.
+- **Faces of strangers are hidden** (`blur_faces`), the user's own family only if they want.
+- **The words fit the font.** The bundled subset is KS X 1001 (2,350 syllables); `render.py` stops on a missing
+  syllable — reword it, or point `lib/fonts` at the full Pretendard.
+- **Nothing to read under the Shorts UI** — `check.py` fails it.
+- **Free first.** Paid generation (VARCO Sound, ElevenLabs, Suno) only after the owner says yes for that request: say
+  what, which model, how many takes, rough cost, then wait. Generated audio is never committed.
+- **Footage is private.** Never commit or publish the user's clips, photos, renders or transcripts; `docs/` shows only
+  code-made or owner-cleared material.
+
+## Contract
+- `render.py` is deterministic for a plan: the same plan gives the same frames and the same narration take (the TTS
+  noise is seeded from voice + line + `say_seed`).
+- `out/<name>.timing.json`: `total`, `timeline` [[start, dur]…], `cut_frames`, `lead`, `voice_secs`, `boxes`
+  (title, caption and sticker ink boxes in pixels), `lines`, `speech` — what `check.py` reads.
+- `out/<name>.srt`: one cue per caption, from the line's first word to the cut.

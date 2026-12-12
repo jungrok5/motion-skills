@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vlog-shorts player</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0b0d; color: #eee; font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #wrap { position: relative; height: 100%; display: grid; place-items: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; max-width: 100vw; aspect-ratio: 9 / 16; background: #000; display: block; }
+  #ui { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(92vw, calc(100vh * 9 / 16 - 20px));
+        display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,.55); border-radius: 10px; padding: 6px 10px; box-sizing: border-box; }
+  button { background: #ffd640; color: #111; border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+  input[type=range] { flex: 1; min-width: 0; }
+  #tm { font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; font-size: 12px; }
+  #note { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #aaa; background: rgba(0,0,0,.5);
+          padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="540" height="960"></canvas>
+  <div id="note">미리보기: 스틸 + 브라우저 음성 · 실제 MP4는 render.py</div>
+  <div id="ui"><button id="play" type="button">▶ 재생</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="위치"><span id="tm">0.0 / 0.0</span></div>
+</div>
+<script>
+// Plays a plan exported with `render.py plan.json out/web --web`: the shot stills with their Ken Burns push, the same
+// caption / title / sticker images the MP4 uses, the transitions, narration through the browser's own voice
+// (speechSynthesis) and a small WebAudio version of the procedural music. A preview of the edit, not the film.
+const q = new URLSearchParams(location.search);
+const SRC = q.get('src') || 'short.json';
+const base = SRC.includes('/') ? SRC.slice(0, SRC.lastIndexOf('/') + 1) : '';
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const btn = document.getElementById('play'), seekEl = document.getElementById('seek'), tmEl = document.getElementById('tm');
+let cover = !q.get('t');
+let doc, imgs = {}, playing = false, t = +(q.get('t') || 0), last = 0, said = new Set(), audio = null;
+
+const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = base + src; });
+const smooth = x => x * x * (3 - 2 * x), easeOut = x => 1 - (1 - x) ** 3;
+function pop(t) { if (t <= 0) return 0; if (t >= .24) return 1; const x = t / .24;
+  return .8 + .28 * Math.sin(x * Math.PI * .62) / Math.sin(Math.PI * .62) - .08 * Math.max(0, (x - .62) / .38); }
+
+function drawShot(s, tt, extra = 1, alpha = 1, dx = 0) {
+  const im = imgs[s.img]; if (!im) return;
+  const W = cv.width, H = cv.height, x = Math.min(1, Math.max(0, tt / s.d));
+  const z = (s.zoom[0] + (s.zoom[1] - s.zoom[0]) * smooth(x)) * extra;
+  const fx = s.focus[0] + (s.focus_end[0] - s.focus[0]) * smooth(x), fy = s.focus[1] + (s.focus_end[1] - s.focus[1]) * smooth(x);
+  const k = Math.min(im.width / W, im.height / H), bw = W * k / z, bh = H * k / z;
+  const ccx = Math.min(Math.max(fx * im.width, bw / 2), im.width - bw / 2), ccy = Math.min(Math.max(fy * im.height, bh / 2), im.height - bh / 2);
+  cx.globalAlpha = alpha; cx.drawImage(im, ccx - bw / 2, ccy - bh / 2, bw, bh, dx, 0, W, H); cx.globalAlpha = 1;
+}
+function overlay(src, x, y, sc, a = 1, rot = 0) {
+  const im = imgs[src]; if (!im || sc <= .01 || a <= .01) return;
+  cx.save(); cx.globalAlpha = a; cx.translate(x, y); cx.rotate(rot * Math.PI / 180); cx.scale(sc, sc);
+  cx.drawImage(im, -im.width / 2, -im.height / 2); cx.restore();
+}
+const TR = { fade: .35, whip: .26, zoom: .3, flash: .12, punch: .28, cut: .28, none: 0 };
+
+function frame(T) {
+  const W = cv.width, H = cv.height; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+  let i = doc.shots.findIndex(s => T < s.t0 + s.d); if (i < 0) i = doc.shots.length - 1;
+  const s = doc.shots[i], tt = T - s.t0, prev = doc.shots[i - 1], L = TR[s.transition] ?? .28, x = L ? tt / L : 1;
+  if (!prev || tt >= L) drawShot(s, tt);
+  else if (s.transition === 'fade') { drawShot(prev, prev.d + tt); drawShot(s, tt, 1, smooth(x)); }
+  else if (s.transition === 'whip') { const off = smooth(x) * W; drawShot(prev, prev.d + tt, 1, 1, -off); drawShot(s, tt, 1, 1, W - off); }
+  else if (s.transition === 'zoom') { drawShot(s, tt, 1 + .25 * (1 - easeOut(x))); if (x < .5) drawShot(prev, prev.d + tt, 1 + .3 * x, 1 - x * 2); }
+  else if (s.transition === 'flash') { drawShot(s, tt); cx.fillStyle = `rgba(255,255,255,${(1 - x) * .7})`; cx.fillRect(0, 0, W, H); }
+  else drawShot(s, tt, 1 + .07 * (1 - easeOut(x)));
+  if (doc.title && T < doc.title.until) overlay(doc.title.img, W / 2, doc.title.y * H, pop(T - .1), T < doc.title.until - .2 ? 1 : (doc.title.until - T) / .2);
+  for (const st of s.stickers) { const lt = tt - st.at; if (lt > 0 && lt < st.dur)
+    overlay(st.img, st.x * W, st.y * H + 2 * Math.sin(lt * 3.1), pop(lt) * (1 + .03 * Math.sin(lt * 7)), Math.min(1, (st.dur - lt) / .15), st.wobble * Math.sin(lt * 5.5)); }
+  if (s.cap) overlay(s.cap.img, W / 2, s.cap.y * H, pop(tt - doc.lead + .05), Math.min(1, (s.d - tt) / .08));
+  if (doc.outro && i === doc.shots.length - 1 && tt > s.d - doc.outro.dur) overlay(doc.outro.img, W / 2, doc.outro.y * H, pop(tt - (s.d - doc.outro.dur)));
+  // narration: the browser's own voice, at each line's cut + lead
+  if (playing && s.say && !said.has(i) && tt >= doc.lead && tt < s.d - .3 && 'speechSynthesis' in window) {
+    said.add(i); const u = new SpeechSynthesisUtterance(s.say); u.lang = doc.lang === 'ko' ? 'ko-KR' : doc.lang;
+    u.rate = Math.min(1.6, doc.speed * 1.05); u.onstart = () => audio && audio.duck(true); u.onend = () => audio && audio.duck(false);
+    speechSynthesis.speak(u);
+  }
+  seekEl.value = Math.round(T / doc.total * 1000); tmEl.textContent = `${T.toFixed(1)} / ${doc.total.toFixed(1)}`;
+}
+
+// a small WebAudio cousin of scripts/bgm.py: chord stabs, bass, plucks, light drums, by mood
+function music(mood, bpm, seed) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), out = ac.createGain(); out.gain.value = .22; out.connect(ac.destination);
+  const M = { bright: [[53, [65, 69, 72]], [50, [62, 65, 69]], [46, [58, 62, 65, 69]], [48, [60, 64, 67, 72]]],
+              cozy: [[48, [60, 64, 67, 71]], [45, [57, 60, 64, 67]], [41, [53, 57, 60, 64]], [43, [55, 59, 62, 65]]],
+              dreamy: [[50, [62, 65, 69, 72]], [46, [58, 62, 65, 69]], [43, [55, 58, 62, 65]], [45, [57, 61, 64, 67]]],
+              hype: [[45, [57, 60, 64]], [41, [53, 57, 60]], [48, [60, 64, 67]], [43, [55, 59, 62]]] }[mood] || null;
+  const prog = M || [[53, [65, 69, 72]], [50, [62, 65, 69]], [46, [58, 62, 65, 69]], [48, [60, 64, 67, 72]]];
+  const hz = n => 440 * 2 ** ((n - 69) / 12), beat = 60 / bpm; let s = seed || 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const note = (f, t0, dur, type, g) => { const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.value = f;
+    e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(g, t0 + .01); e.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(e).connect(out); o.start(t0); o.stop(t0 + dur + .05); };
+  const noise = (t0, dur, g, hp) => { const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); src.buffer = b; f.type = 'highpass'; f.frequency.value = hp; e.gain.value = g;
+    src.connect(f).connect(e).connect(out); src.start(t0); };
+  let next = ac.currentTime + .05, bar = 0, timer;
+  const sched = () => { while (next < ac.currentTime + 1.2) { const [root, ch] = prog[bar % 4];
+      for (const st of [0, 1.5, 2.5]) ch.forEach(n => note(hz(n), next + st * beat, beat * 1.1, 'sine', .05));
+      for (const st of [0, 2]) note(hz(root - 12), next + st * beat, beat * .9, 'triangle', .14);
+      for (let e8 = 0; e8 < 8; e8++) if (rnd() > .35) note(hz(ch[Math.floor(rnd() * ch.length)] + 12), next + e8 * beat / 2, beat * .45, 'triangle', .05);
+      if (bar > 0 && mood !== 'dreamy') for (let b = 0; b < 4; b++) { if (b % 2 === 0) note(60, next + b * beat, .2, 'sine', .3); else noise(next + b * beat, .12, .12, 1500);
+        noise(next + b * beat + beat / 2, .04, .04, 6000); }
+      next += 4 * beat; bar++; } timer = setTimeout(sched, 300); };
+  sched();
+  return { duck(on) { out.gain.setTargetAtTime(on ? .08 : .22, ac.currentTime, .08); }, stop() { clearTimeout(timer); ac.close(); } };
+}
+
+function tick(now) {
+  if (playing) { t += (now - last) / 1000; if (t >= doc.total) { t = doc.total - .001; stop(); } }
+  last = now; frame(t); requestAnimationFrame(tick);
+}
+function stop() { playing = false; btn.textContent = '▶ 재생'; if (audio) { audio.stop(); audio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+btn.onclick = () => { if (playing) return stop(); if (t >= doc.total - .05 || cover) t = 0; cover = false;
+  playing = true; btn.textContent = '❚❚ 멈춤'; said = new Set(doc.shots.map((s, i) => i).filter(i => doc.shots[i].t0 + doc.lead < t));
+  try { audio = music(doc.music.mood || 'bright', doc.music.bpm || 100, doc.music.seed || 7); } catch (e) { audio = null; } };
+seekEl.oninput = () => { cover = false; t = seekEl.value / 1000 * doc.total; if (playing) { speechSynthesis.cancel(); said = new Set(doc.shots.map((s, i) => i).filter(i => doc.shots[i].t0 + doc.lead < t)); } };
+
+(async () => {
+  doc = await (await fetch(SRC)).json();
+  const [W, H] = doc.size; cv.width = W; cv.height = H;
+  const names = [doc.title?.img, doc.outro?.img, ...doc.shots.flatMap(s => [s.img, s.cap?.img, ...s.stickers.map(x => x.img)])].filter(Boolean);
+  await Promise.all(names.map(async n => { imgs[n] = await load(n); }));
+  if (cover && doc.title) t = Math.min(1, doc.title.until * .5);  // the still shows the title card; play starts at 0
+  window.__ready = true; requestAnimationFrame(n => { last = n; tick(n); });
+})();
+</script>
+</body>
+</html>

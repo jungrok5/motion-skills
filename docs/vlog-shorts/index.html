@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vlog-shorts · motion-skills</title>
+<meta name="description" content="직접 찍은 휴대폰 영상 · 사진과 주제 한 줄을 주면 VLLO의 AI 자동 편집처럼 세로 브이로그 쇼츠를 편집합니다. 에이전트가 먼저 영상을 보고(접촉 시트, 흔들림 · 초점 · 밝기, 얼굴, 말소리) 편집 계획을 쓰고, 훅 제목 · 박자에 맞춘 컷 · 자막 · 스티커 · 얼굴 모자이크 · 무료 로컬 AI 나레이션과 배경음악을 넣은 1080×1920 MP4를 냅니다.">
+<meta property="og:title" content="vlog-shorts · motion-skills">
+<meta property="og:description" content="직접 찍은 휴대폰 영상 · 사진과 주제 한 줄로 VLLO처럼 자막 · 나레이션 · 배경음악이 들어간 세로 쇼츠를 자동 편집합니다.">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/vlog-shorts/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/vlog-shorts">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / vlog-shorts</nav>
+  <h1>vlog-shorts</h1>
+  <p>직접 찍은 휴대폰 영상 · 사진과 주제 한 줄("광교 갤러리아 단지 팝업 뿌시러 가기")을 주면 VLLO의 AI 자동 편집처럼 세로 브이로그 쇼츠를 편집합니다. 에이전트가 먼저 영상을 보고 편집 계획을 쓴 뒤, 훅 제목 · 박자에 맞춘 컷 · 강조 단어가 있는 자막 · 스티커 · 얼굴 모자이크 · 무료 로컬 AI 나레이션과 배경음악을 넣은 1080×1920 MP4와 자막 파일을 냅니다.
+    원본: <a href="https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883">VLLO 블로 – AI 영상 편집기</a>의 AI 자동 편집을 보고 만들었습니다.</p>
+  <ul class="tags"><li>쇼츠 · 릴스</li><li>자동 편집</li><li>AI 나레이션</li><li>자막 · 스티커</li><li>MP4 + SRT</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>휴대폰 영상 · 사진 폴더와 주제 한 줄</dd>
+      <dt>보기</dt><dd>analyze.py: 시간이 찍힌 접촉 시트, 선명하고 흔들리지 않고 밝은 구간, 얼굴 위치, Whisper로 받아 적은 말소리</dd>
+      <dt>편집 계획</dt><dd>BRIEF.md와 plan.json: 훅 장면과 제목, 컷 순서 · 구간 · 속도, 컷마다 나레이션 한 줄과 두 줄 이내 자막, 살릴 실제 목소리, 전환, 스티커, 색감, 가릴 얼굴</dd>
+      <dt>렌더</dt><dd>render.py: 켄 번스 밀기와 7 % 펀치인, 휙 · 줌 · 디졸브 · 플래시 전환, 자막 세 가지 모양, 코드로 그린 스티커, Supertonic 나레이션(VLLO의 '애덤'에 맞춘 <code>adam</code> 프리셋 포함), 박자 맞춘 컷, 목소리 밑으로 줄어드는 배경음악(코드로 만든 곡 또는 로컬 AI 음악 Magenta RT 2), -14 LUFS</dd>
+      <dt>검사 · 출력</dt><dd>check.py(나레이션 역전사 오차, 음량, 쇼츠 안전 영역, 자막 읽기 속도, 검은 · 멈춘 · 깜빡이는 프레임, 색 보정 순서) 후 MP4 · SRT</dd>
+    </dl>
+    <pre><code>bash vlog-shorts/scripts/setup.sh
+python3 vlog-shorts/scripts/analyze.py footage --out analysis
+python3 vlog-shorts/scripts/render.py plan.json out/board.jpg --storyboard
+python3 vlog-shorts/scripts/render.py plan.json out/short.mp4
+python3 vlog-shorts/scripts/check.py plan.json out/short.mp4</code></pre>
+    <p class="mute">요구 사항: Python ≥ 3.10, ffmpeg, pip 패키지(supertonic, faster-whisper, opencv), CPU만으로 동작. 처음 쓸 때 Supertonic 3와 Whisper small을 내려받습니다. 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/SKILL.md">SKILL.md</a>에 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:9/16;--h-phone:min(82vh,calc((100vw - 34px)*1.7778));--demo-bg:#0b0b0d">
+    <iframe data-src="demo/?src=weekend/short.json" title="vlog-shorts 예제 미리보기 재생" allow="fullscreen" allowfullscreen></iframe>
+    <noscript><a href="demo/?src=weekend/short.json">데모 열기</a></noscript>
+    <div class="bar"><span data-cap-target>예제 <code>examples/weekend-vlog</code> · 편집 미리보기(스틸 + 브라우저 음성)</span>
+      <span class="btns" role="group" aria-label="데모 예제">
+        <button class="btn" type="button" data-src="demo/?src=weekend/short.json" data-cap="예제 &lt;code&gt;examples/weekend-vlog&lt;/code&gt; · 편집 미리보기(스틸 + 브라우저 음성)" aria-pressed="true">주말 브이로그</button>
+        <button class="btn" type="button" data-src="demo/?src=starter/short.json" data-cap="스타터 &lt;code&gt;starter&lt;/code&gt; · 코드로 만든 대역 영상 · 편집 미리보기" aria-pressed="false">퇴근길 카페</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">예제의 렌더 프레임입니다. 라이브 데모는 같은 편집을 스틸과 브라우저 음성으로 미리 보여 주고, 실제 MP4는 render.py가 만듭니다. 카드를 누르면 미리보기가 그 순간에서 열립니다(재생 버튼으로 소리와 함께 재생).</p>
+  <div id="gallery">
+    <div class="group">
+      <h3>주말 브이로그 <small>새 주제로 만든 예제 · 21초</small></h3>
+      <p>원본과 다른 종류의 영상으로 만든 예제입니다. 이 레포의 다른 스킬 네 개가 만든 영상(코인 빨래방 시네마그래프, 자수 비빔밥, 말차 라떼 아트, 해질녘 숲)을 "찍어 온 영상"으로 넘기고 주제 한 줄만 주었습니다. 컷 순서, 나레이션, 자막, 스티커, 음악 분위기는 이 영상을 보고 새로 썼습니다. MP4의 목소리는 로컬 <code>adam</code>, 음악은 로컬 AI 음악(Magenta RealTime 2 © Google LLC, CC BY 4.0)이고, 이 미리보기는 브라우저 음성과 코드로 만든 대체 음악으로 재생합니다.</p>
+      <div class="grid tall">
+        <a class="tile" href="demo/?src=weekend/short.json&amp;t=1.7" target="_blank" rel="noopener">
+          <img src="samples/weekend-01.jpg" alt="주말 하루 꽉 채우기 — weekend 샷 1" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">01 · 훅</span><b>주말 하루 꽉 채우기</b>
+          <span class="how">완성된 튤립을 첫 장면에 — 꽉 당겼다가 풀어 주며 제목 카드</span></div></a>
+        <a class="tile" href="demo/?src=weekend/short.json&amp;t=5.6" target="_blank" rel="noopener">
+          <img src="samples/weekend-03.jpg" alt="달걀은 무조건 반숙으로 — weekend 샷 3" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">03 · punch</span><b>달걀은 무조건 반숙으로</b>
+          <span class="how">스치듯 당겨 들어가는 컷과 반짝이 스티커, 원본 글씨는 자막 아래로</span></div></a>
+        <a class="tile" href="demo/?src=weekend/short.json&amp;t=12.6" target="_blank" rel="noopener">
+          <img src="samples/weekend-06.jpg" alt="짜잔, 성공! — weekend 샷 6" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">06 · flash</span><b>짜잔, 성공!</b>
+          <span class="how">흰 플래시로 공개하는 순간, 하트 스티커</span></div></a>
+        <a class="tile" href="demo/?src=weekend/short.json&amp;t=15.0" target="_blank" rel="noopener">
+          <img src="samples/weekend-07.jpg" alt="해 질 무렵 숲길 산책 — weekend 샷 7" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">07 · fade</span><b>해 질 무렵 숲길 산책</b>
+          <span class="how">역광 실루엣은 밝히지 않고(grade 1.0) 그대로</span></div></a>
+        <a class="tile" href="demo/?src=weekend/short.json&amp;t=20.2" target="_blank" rel="noopener">
+          <img src="samples/weekend-09.jpg" alt="다음 주말도 기대 중 — weekend 샷 9" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">09 · outro</span><b>다음 주말도 기대 중</b>
+          <span class="how">가로 영상에서 세로 한 조각을 골라 천천히 밀고 들어가며 마무리</span></div></a>
+      </div>
+    </div>
+    <div class="group">
+      <h3>퇴근길 카페 <small>스타터 · 17초</small></h3>
+      <p>스킬 폴더만 복사해도 돌아가는 스타터입니다. 대역 영상(저녁 거리, 카페 간판, 친구 목소리가 들어간 라떼, 케이크 사진)을 코드로 만들고, 친구가 한 말은 그 목소리 그대로 살려 따옴표 자막을 붙였습니다.</p>
+      <div class="grid tall">
+        <a class="tile" href="demo/?src=starter/short.json&amp;t=1.6" target="_blank" rel="noopener">
+          <img src="samples/starter-01.jpg" alt="퇴근길 카페 들르기 — starter 샷 1" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">01 · 훅</span><b>퇴근길 카페 들르기</b>
+          <span class="how">라떼를 꽉 당긴 첫 장면과 제목 카드, clean 자막 모양</span></div></a>
+        <a class="tile" href="demo/?src=starter/short.json&amp;t=4.2" target="_blank" rel="noopener">
+          <img src="samples/starter-02.jpg" alt="단골 카페로 직행 — starter 샷 2" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">02 · whip</span><b>단골 카페로 직행</b>
+          <span class="how">휙 넘기는 전환 — 움직임 블러가 끊기지 않게</span></div></a>
+        <a class="tile" href="demo/?src=starter/short.json&amp;t=10.0" target="_blank" rel="noopener">
+          <img src="samples/starter-04.jpg" alt="&quot;와, 하트 진짜 귀엽다!&quot; — starter 샷 4" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">04 · 실제 목소리</span><b>&quot;와, 하트 진짜 귀엽다!&quot;</b>
+          <span class="how">친구 목소리는 그대로 살리고 음악만 낮춰 따옴표 자막</span></div></a>
+        <a class="tile" href="demo/?src=starter/short.json&amp;t=12.7" target="_blank" rel="noopener">
+          <img src="samples/starter-05.jpg" alt="케이크까지 시키면 완벽한 마무리 — starter 샷 5" loading="lazy" width="360" height="640">
+          <div class="cap"><span class="no">05 · fade</span><b>케이크까지 시키면 완벽한 마무리</b>
+          <span class="how">사진 한 장도 천천히 밀어 넣고 &quot;오늘의 보상&quot; 라벨</span></div></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">이 스킬은 실제 요청에서 시작했습니다. 가족이 찍은 디저트 팝업 영상 네 개와 사진 두 장, 그리고 "광교 갤러리아 단지 팝업 뿌시러 가기" 한 줄로 쇼츠를 만들었습니다. 영상은 가족의 것이라 레포와 이 사이트에 넣지 않고, 브리프와 편집 계획만 남겼습니다.</p>
+  <div class="works">
+    <a class="work" href="https://github.com/jungrok5/motion-skills/tree/main/vlog-shorts/examples/danji-popup"><b>단지 팝업 뿌시러 가기 · 브리프와 편집 계획</b><span>11컷 · 32초 · 직원 얼굴 모자이크 · 실제 대화 한 컷</span><span class="url">vlog-shorts/examples/danji-popup</span></a>
+    <a class="work" href="https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883" target="_blank" rel="noopener"><b>원본 · VLLO 블로 – AI 영상 편집기</b><span>AI 자동 편집 · AI 보이스 · 자동 자막 · AI BGM</span><span class="url">apps.apple.com · VLLO</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/SKILL.md">SKILL.md</a> <span>워크플로</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/vlog-shorts">폴더</a> <span>scripts · references · starter · examples · player</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/references/PLAN.md">references/PLAN.md</a> <span>편집 계획 형식</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/references/BRIEF.md">references/BRIEF.md</a> <span>브리프 틀과 스틸 검토</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/references/AUDIO.md">references/AUDIO.md</a> <span>목소리 · 음악 선택과 라이선스</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/references/VLLO-FEATURES.md">references/VLLO-FEATURES.md</a> <span>VLLO 기능과 대응</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/references/FILM-QA.md">references/FILM-QA.md</a> <span>찾은 결함과 잡는 검사</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/vlog-shorts/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 예제 영상: painted-cinemagraph · embroidery-reel · latte-art-pour · canopy-light-loop (이 레포) · 글꼴 Pretendard (OFL)
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
