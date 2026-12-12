@@ -68,7 +68,10 @@ def main():
 
     print("format")
     w, h, dur, has_audio, vfps = probe(a.video)
-    (OK if [w, h] == plan.get("size", [1080, 1920]) else FAIL)(f"size {w}x{h}")
+    full = plan.get("size", [1080, 1920])
+    if [w, h] == full: OK(f"size {w}x{h}")
+    elif [w, h] == [full[0] // 2, full[1] // 2] == [W, H]: WARN(f"size {w}x{h}: a --preview render — check the full render before delivering")
+    else: FAIL(f"size {w}x{h}")
     (OK if abs(vfps - fps) < 0.01 else FAIL)(f"fps {vfps}")
     (OK if abs(dur - tm["total"]) < 0.15 else FAIL)(f"duration {dur:.2f}s vs timeline {tm['total']:.2f}s")
     (OK if dur <= a.max else FAIL)(f"length {dur:.1f}s ≤ {a.max:.0f}s")
