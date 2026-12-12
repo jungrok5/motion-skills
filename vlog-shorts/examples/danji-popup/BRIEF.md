@@ -10,7 +10,7 @@
   - `06_section.jpg` the matcha cross-sections, sharpest frame of the day
 - **Platform / length:** YouTube Shorts / Reels, ~30 s, 1080×1920.
 - **Persona / tone:** a cheerful food-popup vlog, 존댓말 섞인 들뜬 말투, short lines.
-- **Voice:** Supertonic F2, 1.12. **Music:** procedural `bright`, 100 bpm, cuts on the beat.
+- **Voice:** `adam` — the voice VLLO used for this film ("애덤"), locally: Supertonic M1, speed 1.2, pitch −3. **Music:** procedural `bright`, 100 bpm, cuts on the beat.
 - **Look:** `pop` captions, yellow `#ffd640` accent, `food` colour look, dim shots lifted.
 - **Hook:** the matcha cross-section (06), tight and pulling out, title "광교 갤러리아 / 단지 팝업 [뿌시러] 가기" — the
   payoff first.

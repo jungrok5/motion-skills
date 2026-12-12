@@ -1,7 +1,7 @@
 {
   "topic": "광교 갤러리아 단지 팝업 뿌시러 가기",
   "style": "pop", "accent": "#ffd640", "filter": "food",
-  "voice": {"engine": "supertonic", "name": "F2", "speed": 1.12},
+  "voice": {"engine": "supertonic", "name": "adam"},
   "music": {"engine": "procedural", "bpm": 100, "seed": 7, "mood": "bright"},
   "music_db": -15, "beat_sync": true, "beat_div": 1,
   "title": {"kicker": "광교 갤러리아", "text": "단지 팝업\n[뿌시러] 가기", "until": 2.75, "y": 0.27},

@@ -10,7 +10,7 @@ Confirmed = in the store text; the rest is how this skill answers the same need.
 |---|---|---|
 | 자동 편집 (AI auto-edit, v15.0, 2026-10): pick videos → one tap → cuts, captions, BGM, SFX, decoration | yes | the whole skill: `analyze.py` → agent writes `BRIEF.md` + `plan.json` → `render.py` |
 | 자동 편집 템플릿 / 페르소나 (연말 리캡, 크리스마스 브이로그): shot picking, date / activity captions | yes | persona and tone in the brief; designed per topic, not picked from a menu |
-| AI 보이스 (text → narration, 52 character voices in v15.6) | yes | Supertonic 3, 10 voices, local, free (`voices.py` sampler); Qwen3-TTS or a paid voice as `say_file` (AUDIO.md) |
+| AI 보이스 (text → narration, 52 character voices in v15.6) | yes | Supertonic 3, 10 voices, local, free (`voices.py` sampler); VLLO's **"애덤"** → `voice: {name: "adam"}` (M1, speed 1.2, pitch −3: matched to a VLLO render by pitch range ~110–215 Hz, timbre and pace); another VLLO voice → pick the nearest M/F, then `speed` / `pitch`; Qwen3-TTS or a paid voice as `say_file` (AUDIO.md) |
 | 자동 자막 (speech → captions) | yes | Whisper in `analyze.py`; `speech` shots keep the voice with a quoted caption; every caption also in the SRT |
 | 스마트 자막 (captions for clips without speech) | yes | the agent writes captions from what the sheets show |
 | AI BGM 생성 (music for a mood) | yes | `bgm.py` (procedural moods), `music_gen.py` (Magenta RT 2, local), or a supplied file / connected service |

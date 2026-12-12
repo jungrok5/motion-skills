@@ -12,7 +12,7 @@
     so both are cut around
 - **Platform / length:** Shorts / Reels, ~30 s, 1080×1920.
 - **Persona / tone:** a calm weekend diary, 반말, one short line a shot.
-- **Voice:** Supertonic F1, 1.1. **Music:** local AI (Magenta RT 2), "warm lo-fi weekend vlog, acoustic guitar, soft
+- **Voice:** `adam` (VLLO's "애덤", locally Supertonic M1, speed 1.2, pitch −3). **Music:** local AI (Magenta RT 2), "warm lo-fi weekend vlog, acoustic guitar, soft
   rhodes piano, light brushed drums, 90 bpm", seed 3, ducked under the voice. Credit in the post: "Music: Magenta RealTime 2 ©
   Google LLC, CC BY 4.0". (Without the model: `"music": {"engine": "procedural", "mood": "cozy", "bpm": 90}`.)
 - **Look:** `pop` captions, warm yellow `#ffc94d` accent, `film` look.

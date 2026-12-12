@@ -1,7 +1,7 @@
 {
   "topic": "주말 하루 꽉 채우기",
   "style": "pop", "accent": "#ffc94d", "filter": "film",
-  "voice": {"engine": "supertonic", "name": "F1", "speed": 1.1},
+  "voice": {"engine": "supertonic", "name": "adam"},
   "music": {"engine": "mrt2", "prompt": "warm lo-fi weekend vlog, acoustic guitar, soft rhodes piano, light brushed drums, 90 bpm",
             "seed": 3, "seconds": 34, "bpm": 90},
   "music_db": -15, "beat_sync": false,

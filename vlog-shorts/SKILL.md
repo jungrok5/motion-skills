@@ -39,7 +39,8 @@ told through four films made by other skills in this repo), and on the code-made
 **Designed for every topic (never reused from an example)**
 - Which moments, in what order, with what in / out / speed; the hook frame and the title words.
 - Every narration line and caption, in the user's language and persona (a cheerful food vlog, a calm day log, a
-  review); the voice (F1–F5 / M1–M5) and its speed.
+  review); the voice (F1–F5 / M1–M5, speed, pitch) — if the user names a VLLO voice, its preset (`adam` = "애덤", see
+  `references/VLLO-FEATURES.md`).
 - The caption look (`pop`, `box`, `clean`), accent colour, colour look, music mood / tempo / source, stickers and where
   they point, which transitions, which faces to hide, the outro.
 

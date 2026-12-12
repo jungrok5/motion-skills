@@ -30,11 +30,34 @@ def load_plan(path):
     d.setdefault("size", [W0, H0]); d.setdefault("fps", 30)
     d.setdefault("style", "pop"); d.setdefault("accent", "#ffd640")
     d.setdefault("filter", "none"); d.setdefault("blur_faces", False)
-    d.setdefault("voice", {}); d["voice"].setdefault("engine", "supertonic"); d["voice"].setdefault("name", "F2")
-    d["voice"].setdefault("speed", 1.12); d["voice"].setdefault("lead", 0.12)
+    d.setdefault("voice", {})
+    for k, val in VOICE_PRESETS.get(d["voice"].get("name"), {}).items():  # "adam" → M1 + speed + pitch
+        if k == "name" or k not in d["voice"]: d["voice"][k] = val
+    d["voice"].setdefault("engine", "supertonic"); d["voice"].setdefault("name", "F2")
+    d["voice"].setdefault("speed", 1.12); d["voice"].setdefault("lead", 0.12); d["voice"].setdefault("pitch", 0)
     d.setdefault("music", {"engine": "procedural"}); d.setdefault("music_db", -15)
     d.setdefault("beat_sync", False); d.setdefault("cap_y", 0.69)
     return plan, base
+
+
+# Local stand-ins for VLLO's AI voices, matched by ear-free numbers (pitch range, timbre, pace) against a VLLO render.
+VOICE_PRESETS = {
+    "adam": {"name": "M1", "speed": 1.2, "pitch": -3},   # VLLO "애덤": mid male, ~150 Hz, quick (6–7 syllables/s)
+}
+
+
+def pitch_shift(x, semitones):
+    """Shift pitch, keep length and formants (ffmpeg rubberband; asetrate fallback keeps length too)."""
+    if not semitones: return x
+    r = 2 ** (semitones / 12)
+    af = f"rubberband=pitch={r:.5f}:formant=preserved"
+    run = lambda f: subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f,
+                                    "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True)
+    p = run(af)
+    if p.returncode or not p.stdout:
+        p = run(f"asetrate={SR * r:.0f},aresample={SR},atempo={1 / r:.5f}")
+    y = np.frombuffer(p.stdout, np.float32)
+    return y if len(y) else x
 
 
 def hexrgb(h):
@@ -75,7 +98,7 @@ def narration(plan, base):
         x = wav.squeeze().astype(np.float32)
         if tts.sample_rate != SR:
             x = np.interp(np.arange(int(len(x) * SR / tts.sample_rate)) * tts.sample_rate / SR, np.arange(len(x)), x).astype(np.float32)
-        out.append(trim(x))
+        out.append(trim(pitch_shift(x, s.get("say_pitch", v["pitch"]))))
     return out
 
 
