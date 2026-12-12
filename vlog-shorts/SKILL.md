@@ -53,6 +53,7 @@ told through four films made by other skills in this repo), and on the code-made
 | `scripts/bgm.py` | procedural music in four moods (bright, cozy, dreamy, hype): plucked ukulele (Karplus-Strong), e-piano, bass, light drums |
 | `scripts/music_gen.py` | local AI music: Magenta RealTime 2 small (ONNX, CPU, CC-BY-4.0 — credit Google) → a WAV for `music.file` |
 | `scripts/voices.py` | voice sampler: one line in every Supertonic voice, to pick from |
+| `scripts/thumbs.py` | stills from a render: one frame per shot (cover / thumbnail picks) and a 1200×675 poster |
 | `scripts/common.py` | probe, paths, face detector (YuNet) |
 | `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools); `--music` adds the Magenta RT 2 ones |
 | `lib/fonts/` | Pretendard Bold / ExtraBold / Black, KS X 1001 subset (OFL) |
@@ -102,7 +103,8 @@ Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
 5. **Render.** `python3 vlog-shorts/scripts/render.py plan.json out/short.mp4` (~4–6× the film's length on 4 cores).
 6. **Check.** `python3 vlog-shorts/scripts/check.py plan.json out/short.mp4` — must end `0 fail`. Then watch it: frames at
    full size around every cut (`ffmpeg -ss <cut-0.1> -i out/short.mp4 -frames:v 8 …`), and listen for the mix.
-7. **Deliver.** The MP4 and the SRT; a one-paragraph post caption and hashtags in the user's language if asked. If a
+7. **Deliver.** The MP4 and the SRT; cover picks from `scripts/thumbs.py out/short.mp4 --out out/thumbs`; a
+   one-paragraph post caption and hashtags in the user's language if asked. If a
    music model was used, the attribution line from `references/AUDIO.md` goes in the description.
 
 ## Rules

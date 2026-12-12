@@ -22,3 +22,11 @@ Problem → cause → fix. Add one whenever something goes wrong.
   per-channel uint8 tables around an integer saturation step (~4× faster); don't render two films at once on 4 cores.
 - **Wikimedia Commons answered 429** from this container's shared address, so stock footage for an example could not be
   fetched. → the worked example's footage is rendered by other skills in this repo (`examples/weekend-vlog/footage.sh`).
+- **Supertonic misread "해 질 녘엔"** (Whisper heard "해질력행", CER 0.31 → check FAIL). → reword rare spellings
+  (녘 → 무렵) rather than re-seeding; the CER check is what caught it, so never skip it.
+- **A silhouette clip was flagged "dark / shaky"** by `analyze.py` (the sun through pines, camera drifting) — on purpose,
+  not bad footage. → look at the sheet before dropping a clip, and give it `grade: 1.0` so auto-lift leaves the mood alone.
+- **The web demo was 1.7 MB** because 16:9 clips exported their whole frame for a 9:16 slice. → `--web` crops each still to
+  what the push-in can show and remaps the focus (`web_crop`), and exports at 1.25× the canvas, JPEG 70.
+- **VLLO's voice was "애덤"** (the owner's note). → matched locally by numbers (pitch range, timbre profile, pace) against the
+  VLLO render: Supertonic M1, speed 1.2, pitch −3 — the `adam` preset. Paid "Adam" (ElevenLabs) only with the owner's yes.

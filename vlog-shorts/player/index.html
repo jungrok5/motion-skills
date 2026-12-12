@@ -33,6 +33,7 @@ const SRC = q.get('src') || 'short.json';
 const base = SRC.includes('/') ? SRC.slice(0, SRC.lastIndexOf('/') + 1) : '';
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 const btn = document.getElementById('play'), seekEl = document.getElementById('seek'), tmEl = document.getElementById('tm');
+let cover = !q.get('t');
 let doc, imgs = {}, playing = false, t = +(q.get('t') || 0), last = 0, said = new Set(), audio = null;
 
 const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = base + src; });
@@ -113,16 +114,17 @@ function tick(now) {
   last = now; frame(t); requestAnimationFrame(tick);
 }
 function stop() { playing = false; btn.textContent = '▶ 재생'; if (audio) { audio.stop(); audio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
-btn.onclick = () => { if (playing) return stop(); if (t >= doc.total - .05) t = 0;
+btn.onclick = () => { if (playing) return stop(); if (t >= doc.total - .05 || cover) t = 0; cover = false;
   playing = true; btn.textContent = '❚❚ 멈춤'; said = new Set(doc.shots.map((s, i) => i).filter(i => doc.shots[i].t0 + doc.lead < t));
   try { audio = music(doc.music.mood || 'bright', doc.music.bpm || 100, doc.music.seed || 7); } catch (e) { audio = null; } };
-seekEl.oninput = () => { t = seekEl.value / 1000 * doc.total; if (playing) { speechSynthesis.cancel(); said = new Set(doc.shots.map((s, i) => i).filter(i => doc.shots[i].t0 + doc.lead < t)); } };
+seekEl.oninput = () => { cover = false; t = seekEl.value / 1000 * doc.total; if (playing) { speechSynthesis.cancel(); said = new Set(doc.shots.map((s, i) => i).filter(i => doc.shots[i].t0 + doc.lead < t)); } };
 
 (async () => {
   doc = await (await fetch(SRC)).json();
   const [W, H] = doc.size; cv.width = W; cv.height = H;
   const names = [doc.title?.img, doc.outro?.img, ...doc.shots.flatMap(s => [s.img, s.cap?.img, ...s.stickers.map(x => x.img)])].filter(Boolean);
   await Promise.all(names.map(async n => { imgs[n] = await load(n); }));
+  if (cover && doc.title) t = Math.min(1, doc.title.until * .5);  // the still shows the title card; play starts at 0
   window.__ready = true; requestAnimationFrame(n => { last = n; tick(n); });
 })();
 </script>

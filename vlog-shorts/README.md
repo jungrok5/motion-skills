@@ -30,6 +30,7 @@ python3 ../scripts/analyze.py footage --out analysis       # look: analysis/OVER
 python3 ../scripts/render.py plan.json out/board.jpg --storyboard
 python3 ../scripts/render.py plan.json out/short.mp4       # → out/short.mp4 + short.srt
 python3 ../scripts/check.py plan.json out/short.mp4        # must end "0 fail"
+python3 ../scripts/thumbs.py out/short.mp4 --out out/thumbs # cover / thumbnail picks
 ```
 
 With your own footage, put the clips in `footage/`, run `analyze.py`, and ask the agent: "이 영상들로 쇼츠 만들어줘 —

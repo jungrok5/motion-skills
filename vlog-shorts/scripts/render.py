@@ -362,6 +362,25 @@ class Shot:
         return arr
 
 
+def web_crop(img, W, H, zmin, f0, f1):
+    """Crop a still to the part base() can show (a 16:9 clip in a 9:16 Short uses a third of it) and remap the focus
+    points, so the player's crop math — the same as base() — lands on the same pixels."""
+    cw, ch = img.size; k = min(cw / W, ch / H)
+    box, f0, f1 = [0, 0, cw, ch], list(f0), list(f1)
+    for ax, (n, full) in enumerate(((cw, W * k), (ch, H * k))):
+        win = full / zmin
+        cs = [min(max(f[ax] * n, win / 2), n - win / 2) for f in (f0, f1)]
+        lo, hi = min(cs) - win / 2, max(cs) + win / 2
+        if hi - lo < full:  # never narrower than the zoom-1 window, so the cover scale stays the same
+            mid = (lo + hi) / 2; lo, hi = mid - full / 2, mid + full / 2
+        lo, hi = max(0, lo), min(n, hi)
+        if hi - lo < full: lo, hi = (0, full) if lo == 0 else (n - full, n)
+        lo, hi = int(math.floor(lo)), int(math.ceil(hi))
+        for f, c in zip((f0, f1), cs): f[ax] = (c - lo) / (hi - lo)
+        box[ax], box[ax + 2] = lo, hi
+    return img.crop(tuple(box)), f0, f1
+
+
 # ============================== transitions ==============================
 TR_LEN = {"fade": 0.35, "whip": 0.26, "zoom": 0.3, "flash": 0.12, "punch": 0.28, "cut": 0.28, "none": 0}
 
@@ -604,12 +623,13 @@ def build(plan_path, out, preview=False, storyboard=False, web=None):
         for si, (s, (t0, d)) in enumerate(zip(shots, tl)):
             cur = Shot(s, base, plan, W, H, d, fps).load(0.1)
             z0, z1 = cur.z0, cur.z1
-            src = cur.source_at(min(d * 0.5, d - 0.05))  # the whole source frame; the player crops and pushes in like base()
-            k = 1.4 / min(src.width / W, src.height / H)
+            src = cur.source_at(min(d * 0.5, d - 0.05))  # the source frame; the player crops and pushes in like base()
+            src, f0, f1 = web_crop(src, W, H, min(z0, z1), cur.f0, cur.f1)  # keep only what the push-in can show
+            k = 1.25 / min(src.width / W, src.height / H)  # a little over the canvas: zooms stay sharp, the page stays light
             still = src.resize((int(src.width * k), int(src.height * k)), Image.BICUBIC)
             if cur.filter != "none" or cur.gamma != 1.0: still = Image.fromarray(look(np.asarray(still), cur.filter, cur.gamma))
-            doc["shots"].append({"t0": t0, "d": d, "img": save(still, f"shot{si + 1:02d}.jpg", 78), "zoom": [z0, z1],
-                                 "focus": cur.f0, "focus_end": cur.f1, "transition": s.get("transition", "cut") if si else "none",
+            doc["shots"].append({"t0": t0, "d": d, "img": save(still, f"shot{si + 1:02d}.jpg", 70), "zoom": [z0, z1],
+                                 "focus": f0, "focus_end": f1, "transition": s.get("transition", "cut") if si else "none",
                                  "say": s.get("say"), "speech": bool(s.get("speech")),
                                  "cap": dict(img=save(caps[si], f"cap{si + 1:02d}.png"), y=s.get("cap_y", plan["cap_y"]), text=s["cap"]) if caps[si] else None,
                                  "stickers": [dict(img=save(im, f"st{si + 1:02d}_{k}.png"), x=st.get("x", 0.8), y=st.get("y", 0.3),
@@ -631,6 +651,7 @@ def build(plan_path, out, preview=False, storyboard=False, web=None):
         cols = min(6, len(tiles)); rows = math.ceil(len(tiles) / cols)
         sheet = Image.new("RGB", (cols * (W // 2), rows * (H // 2)), (10, 10, 10))
         for i, t in enumerate(tiles): sheet.paste(t, ((i % cols) * (W // 2), (i // cols) * (H // 2)))
+        if not os.path.splitext(out)[1]: out += ".jpg"
         sheet.save(out, quality=85); print("wrote", out); return
 
     wav, total = mix_audio(plan, base, shots, tl, voices, work)
