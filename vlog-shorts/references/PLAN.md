@@ -15,7 +15,7 @@ Paths are relative to the plan file. `render.py` turns it into the Short; `check
 | `filter` | `none` | colour look for every shot: `none`, `food`, `bright`, `film`, `cool`, `mono` |
 | `blur_faces` | `false` | mosaic every face (YuNet) in every shot; per shot too |
 | `voice` | `{engine: supertonic, name: F2, speed: 1.12, lead: 0.12}` | narration. `name` F1–F5 / M1–M5; `lead` = seconds from cut to first word. Other engines: give each line a `say_file` (references/AUDIO.md) |
-| `music` | `{engine: procedural}` | `{file: "music/bgm.wav", offset: 0}` for a generated or library track, or `{engine: procedural, mood: bright\|cozy\|dreamy\|hype, bpm, seed}` |
+| `music` | `{engine: procedural}` | `{file: "music/bgm.wav", offset: 0}` for a generated or library track (looped with a 1 s equal-power crossfade if short); `{engine: mrt2, prompt: "cozy acoustic guitar vlog, soft shaker", seed, seconds, bpm, loop_from}` for local AI music (Magenta RT 2 — runs `music_gen.py` once, caches `music/mrt2_<hash>.wav`; set `seconds` a little over the film so re-timing does not regenerate; `bpm` is only for `beat_sync`, write the tempo you asked for in the prompt; credit Google in the post); or `{engine: procedural, mood: bright\|cozy\|dreamy\|hype, bpm, seed}` |
 | `music_db`, `duck` | `-15`, `0.65` | music level under nothing; how far it dips under a voice (0–1) |
 | `beat_sync`, `beat_div` | `false`, `1` | snap every cut to the music's beat grid (`60/bpm*beat_div` s) |
 | `title` | — | `{kicker, text, until, y, size, kicker_color}`: the hook card over the first shot(s). `text` takes `\n` and `[marked]` words |

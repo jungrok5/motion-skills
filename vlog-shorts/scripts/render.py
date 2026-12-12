@@ -16,7 +16,7 @@ import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import FONT_DIR, SR, probe, resolve, detect_faces  # noqa: E402
+from common import FONT_DIR, HERE, SR, probe, resolve, detect_faces  # noqa: E402
 import bgm as bgmlib  # noqa: E402
 
 W0, H0 = 1080, 1920
@@ -128,21 +128,45 @@ def orig_audio(src, t_in, dur, rate):
     return np.frombuffer(raw, np.float32)
 
 
+def loop_to(x, n, xf=1.0):
+    """Repeat x to n samples, joining each repeat with an equal-power crossfade of xf seconds."""
+    if len(x) >= n: return x[:n].copy()
+    k = min(int(xf * SR), len(x) // 3)
+    if k < 2: return np.resize(x, (n,) + x.shape[1:])
+    a = np.sqrt(np.linspace(0, 1, k))[:, None]
+    out = x.copy()
+    while len(out) < n:
+        out = np.concatenate([out[:-k], out[-k:] * a[::-1] + x[:k] * a, x[k:]])
+    return out[:n].copy()
+
+
+def mrt2_music(plan, base, m, total):
+    """Local AI music (Magenta RealTime 2) from m['prompt'], cached per prompt / seed / length.
+    Give m['seconds'] (a little over the film) so re-timing the cut does not regenerate the track."""
+    secs = float(m.get("seconds") or math.ceil(total + 1))
+    key = zlib.crc32(f"{m['prompt']}|{m.get('seed', 7)}|{secs}|{m.get('loop_from', 0)}".encode())
+    path = os.path.join(base, "music", f"mrt2_{key:08x}.wav")
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        cmd = [sys.executable, os.path.join(HERE, "music_gen.py"), "--prompt", m["prompt"], "--seconds", str(secs),
+               "--seed", str(m.get("seed", 7)), "--out", path]
+        if m.get("loop_from"): cmd += ["--loop-from", str(m["loop_from"])]
+        print("music: Magenta RT 2 —", m["prompt"], flush=True)
+        subprocess.run(cmd, check=True)
+    return path
+
+
 def music_track(plan, base, total):
     m = plan["music"]
-    if m.get("file"):
-        x = load_audio(resolve(base, m["file"]), mono=False)
-        x = x[int(m.get("offset", 0) * SR):]
-        n = int(total * SR)
-        if len(x) < n:  # loop with a short crossfade
-            reps = [x]
-            while sum(len(r) for r in reps) < n: reps.append(x)
-            x = np.concatenate(reps)
-        x = x[:n].copy()
-    elif m.get("engine", "procedural") == "procedural":
+    eng = m.get("engine", "procedural")
+    if m.get("file") or eng == "mrt2":
+        src = resolve(base, m["file"]) if m.get("file") else mrt2_music(plan, base, m, total)
+        x = load_audio(src, mono=False)
+        x = loop_to(x[int(m.get("offset", 0) * SR):], int(total * SR))
+    elif eng == "procedural":
         x = bgmlib.make(total, m.get("bpm", 100), m.get("seed", 7), m.get("mood", "bright")).astype(np.float32)
     else:
-        raise SystemExit("music: give a file (from music_gen.py, VARCO, a library) or engine 'procedural'")
+        raise SystemExit("music: give a file (from music_gen.py, VARCO, a library), engine 'mrt2' with a prompt, or engine 'procedural'")
     f = int(m.get("fade_out", 1.2) * SR)
     if f and len(x) > f: x[-f:] *= np.linspace(1, 0, f)[:, None]
     return x / (np.abs(x).max() + 1e-9) * 0.85

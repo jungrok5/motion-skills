@@ -53,7 +53,7 @@ told through four films made by other skills in this repo), and on the code-made
 | `scripts/music_gen.py` | local AI music: Magenta RealTime 2 small (ONNX, CPU, CC-BY-4.0 — credit Google) → a WAV for `music.file` |
 | `scripts/voices.py` | voice sampler: one line in every Supertonic voice, to pick from |
 | `scripts/common.py` | probe, paths, face detector (YuNet) |
-| `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools) |
+| `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools); `--music` adds the Magenta RT 2 ones |
 | `lib/fonts/` | Pretendard Bold / ExtraBold / Black, KS X 1001 subset (OFL) |
 | `lib/models/` | YuNet face detector (MIT) |
 | `references/PLAN.md` | the plan format, every key |

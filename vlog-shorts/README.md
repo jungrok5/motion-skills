@@ -23,7 +23,7 @@ https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%
 ## Quick start
 
 ```bash
-bash vlog-shorts/scripts/setup.sh                          # pip packages; models download on first use
+bash vlog-shorts/scripts/setup.sh                          # pip packages; models download on first use (add --music for local AI music)
 python3 vlog-shorts/starter/make-footage.py                # stand-in footage, made in code
 cd vlog-shorts/starter
 python3 ../scripts/analyze.py footage --out analysis       # look: analysis/OVERVIEW.md + sheets/
