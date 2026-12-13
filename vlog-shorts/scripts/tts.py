@@ -79,7 +79,46 @@ def eng_supertonic(v, items):
     return out
 
 
-ENGINES = {"supertonic": eng_supertonic}
+VOICE_CACHE = os.environ.get("VLOG_VOICE_CACHE", os.path.expanduser("~/.cache/vlog-shorts/voices"))
+QWEN_PY = os.environ.get("VLOG_QWEN_PY", os.path.expanduser("~/.cache/vlog-shorts/qwen-venv/bin/python"))
+LANGS = {"ko": "Korean", "en": "English", "ja": "Japanese", "zh": "Chinese"}
+
+
+def designed_ref(v):
+    """The cached reference take of a designed voice (made on first use from its description + seed)."""
+    k = zlib.crc32(json.dumps([v["design"], v["ref_text"], v.get("design_seed", 1)], ensure_ascii=False).encode())
+    return os.path.join(VOICE_CACHE, f"{v.get('preset', 'voice')}_{k:08x}.wav")
+
+
+def tempo(x, sr, speed):
+    """Faster / slower with pitch kept (ffmpeg atempo)."""
+    if abs(speed - 1) < 1e-3: return x
+    p = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={speed:.4f}",
+                        "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(p.stdout, np.float32)
+
+
+def eng_qwen3(v, items):
+    """Qwen3-TTS: a designed voice (1.7B VoiceDesign, once) spoken by 0.6B Base — scripts/qwen_voice.py in its venv."""
+    if not os.path.exists(QWEN_PY):
+        raise SystemExit(f"voice {v.get('preset') or v['name']!r} needs Qwen3-TTS: run `bash vlog-shorts/scripts/setup.sh --voices` "
+                         f"(or set VLOG_QWEN_PY), or pick a supertonic voice")
+    import tempfile
+    d = tempfile.mkdtemp(prefix="vlog_qwen_")
+    job = {"ref": {"design": v["design"], "ref_text": v["ref_text"], "seed": v.get("design_seed", 1), "path": designed_ref(v)},
+           "lang": LANGS.get(v.get("lang", "ko"), "Korean"),
+           "lines": [{"text": t, "seed": zlib.crc32(f"{t}|{sd}".encode()) % 100000, "out": os.path.join(d, f"{i:03d}.wav")}
+                     for i, (t, sd) in enumerate(items)]}
+    json.dump(job, open(os.path.join(d, "job.json"), "w"), ensure_ascii=False)
+    subprocess.run([QWEN_PY, os.path.join(HERE, "qwen_voice.py"), os.path.join(d, "job.json")], check=True)
+    out = []
+    for ln in job["lines"]:
+        x, sr = sf.read(ln["out"], dtype="float32")
+        out.append((tempo(x, sr, v.get("speed", 1.0)), sr))
+    return out
+
+
+ENGINES = {"supertonic": eng_supertonic, "qwen3": eng_qwen3}
 
 
 def lines(items, cache_dir=None):
