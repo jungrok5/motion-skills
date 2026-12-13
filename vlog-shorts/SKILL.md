@@ -56,6 +56,10 @@ told through four films made by other skills in this repo), and on the code-made
 | `scripts/music_gen.py` | local AI music: Magenta RealTime 2 small (ONNX, CPU, CC-BY-4.0 — credit Google), one take |
 | `scripts/music_pick.py` | best of 4 takes by measurement (beat, harmony, low end, level, clicks), looped by whole bars → `music.file` |
 | `scripts/voices.py` | voice sampler: one line in every Supertonic voice, to pick from |
+| `scripts/presets.py` | what there is to choose from — voices, music, tones (`lib/presets.json`) — and samples: every voice saying one line, 10 s of each music preset; `music --use <id>` makes the full track |
+| `scripts/tts.py` | narration engines, voice presets, the per-line cache (`cache/voice/`: a changed line re-speaks only itself) |
+| `scripts/tone.py` | the tone check (also in `check.py`): not a description, 2–3 s a line, slang in range and fresh, varied endings, one register |
+| `scripts/lines.py` | the numbered script: table, `set 3 "…"`, `cap`, `voice`, `take`, `speed`, `preview 3` (a short clip around it), `export` / `import` |
 | `scripts/thumbs.py` | stills from a render: one frame per shot (cover / thumbnail picks) and a 1200×675 poster |
 | `scripts/common.py` | probe, paths, face detector (YuNet) |
 | `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools); `--music` adds the Magenta RT 2 ones |
@@ -63,6 +67,7 @@ told through four films made by other skills in this repo), and on the code-made
 | `lib/models/` | YuNet face detector (MIT) |
 | `references/PLAN.md` | the plan format, every key |
 | `references/BRIEF.md` | the brief template and the stills review |
+| `references/TONE.md` | how the lines talk: the five tone presets, the rules (no describing the screen, one beat a line, slang as seasoning), the slang lists |
 | `references/AUDIO.md` | voices and music: free local options, connected paid ones, licences, attribution |
 | `references/VLLO-FEATURES.md` | VLLO's features → this skill |
 | `references/FILM-QA.md` | every fault found so far: how it showed, cause, what catches it, the fix |
@@ -70,7 +75,8 @@ told through four films made by other skills in this repo), and on the code-made
 | `starter/` | code-made stand-in footage (`make-footage.py`), brief and plan: runs from a clean copy |
 | `examples/danji-popup/` | the original request: brief and plan (footage not included) |
 | `examples/weekend-vlog/` | a new topic: footage rendered by four other skills (`footage.sh`), brief and plan |
-| `player/index.html` | in-browser preview of a plan exported with `render.py --web` (the samples page's live demo) |
+| `player/index.html` | in-browser preview of a plan exported with `render.py --web` (the samples page's live demo); `?edit=1` adds the numbered script — edit, play, "변경 복사" → `lines.py` commands |
+| `lib/presets.json` | voice, music and tone presets, the slang lists |
 
 ## Project layout
 ```
@@ -88,15 +94,22 @@ Python ≥ 3.10, ffmpeg, `bash vlog-shorts/scripts/setup.sh` (pip). First use do
 Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
 
 ## Workflow
+0. **Ask only what is unset.** Tone, music and voice each have presets (`python3 vlog-shorts/scripts/presets.py tones|music|voices`).
+   If the user named one, use it; if they described one ("좀 차분하게", "신나는 음악"), take the closest preset or follow
+   the description. If not: tone defaults to `mz` (say so in one line, list the others); music — suggest 2–3 presets
+   that fit the topic with their 10 s samples (`presets.py music --sample folk,pop,bossa`) and go with the first unless
+   they pick; voice — the default narrator, and "목소리 뭐 있어?" gets the list plus `presets.py voices --sample "<hook line>"`.
 1. **Topic → brief.** Take the user's line and their footage folder. Run
    `python3 vlog-shorts/scripts/analyze.py footage --out analysis`, then read `analysis/OVERVIEW.md` and **look at every
    sheet** (`analysis/sheets/*.jpg`). Write `BRIEF.md` from `references/BRIEF.md`: platform and length, persona and tone,
    voice, music mood, the hook frame, the story beats mapped to real moments (file + seconds), which speech to keep,
-   whose faces to hide. Ask the user only what the footage cannot tell (a name, a price, how it tasted) — otherwise
-   write lines that describe what is seen and say so when you guess.
+   whose faces to hide. Ask the user only what the footage cannot tell (a name, a price, how it tasted) — guesses are
+   marked as guesses to the user.
 2. **Plan.** Write `plan.json` (`references/PLAN.md`): one shot per beat, in / out from the usable windows (sharp,
    steady, lit), `focus` on the subject, the hook first, a line and a caption per shot, `speech` shots for the voices
    worth hearing, transitions with reasons (whip = travel, zoom = going in, fade = time passes, flash = the reveal).
+   The lines follow `references/TONE.md` in the plan's `tone`: reactions, inner thoughts, a twist on the reveal — not a
+   description of the picture. `python3 vlog-shorts/scripts/tone.py plan.json` before the storyboard.
 3. **Voice and music.** Pick the voice (`python3 vlog-shorts/scripts/voices.py "<hook line>"` writes a sampler) and the
    music: `music_pick.py --prompt …` (local model, best of 4 takes, bar-true loop — see AUDIO.md), a procedural mood
    (instant, plainer), or a file the user gives / a connected service
@@ -107,7 +120,11 @@ Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
 5. **Render.** `python3 vlog-shorts/scripts/render.py plan.json out/short.mp4` (~4–6× the film's length on 4 cores).
 6. **Check.** `python3 vlog-shorts/scripts/check.py plan.json out/short.mp4` — must end `0 fail`. Then watch it: frames at
    full size around every cut (`ffmpeg -ss <cut-0.1> -i out/short.mp4 -frames:v 8 …`), and listen for the mix.
-7. **Deliver.** The MP4 and the SRT; cover picks from `scripts/thumbs.py out/short.mp4 --out out/thumbs`; a
+7. **Show the script, take changes.** With the MP4, send the numbered script (`lines.py plan.json`) and the numbered
+   storyboard. "3번 멘트 바꿔줘" → `lines.py plan.json set 3 "…"` (and `cap 3`), `lines.py plan.json preview 3`, send
+   that short clip; then re-render the whole film (only changed lines are re-spoken) and check again. Many changes at
+   once: `export` → the user edits the text → `import`; or the player's `?edit=1` page, whose "변경 복사" gives the commands.
+8. **Deliver.** The MP4 and the SRT; cover picks from `scripts/thumbs.py out/short.mp4 --out out/thumbs`; a
    one-paragraph post caption and hashtags in the user's language if asked. If a
    music model was used, the attribution line from `references/AUDIO.md` goes in the description.
 
@@ -118,8 +135,11 @@ Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
   music, the safe zone, -14 LUFS.
 - **Look before writing.** No plan without reading every sheet and the overview. A line says what the picture shows or
   what was said; a taste or a price nobody said is marked as a guess to the user, or asked.
-- **The narration adds, the caption shortens.** A line says what the picture cannot (why, how it felt, what's next);
-  the caption is its short echo. Neither describes the obvious ("여기는 버스입니다").
+- **The narration adds, the caption shortens.** A line says what the picture cannot (why, how it felt, what's next, the
+  twist) in the plan's tone — default `mz`, the owner's "맛깔나게, 센스 있게, 요즘 MZ 말투랑 유행어"; the caption is its
+  short echo. Neither describes the obvious ("여기는 버스입니다"). `references/TONE.md`; `check.py` warns on it.
+- **Our own voices.** Voice presets are designed from a target tone and pace (pitch, speed, energy) — never a clone of
+  a person or of another app's voice (the owner: VLLO's voices are theirs; not family voices either).
 - **Usable seconds only.** Shots come from the analyzer's sharp, steady, lit windows unless the moment matters more
   than the blur; dim clips are lifted (`grade: auto`), not left dark.
 - **Real voices are kept, not covered.** A `speech` shot has no narration over it; its caption quotes what was said.

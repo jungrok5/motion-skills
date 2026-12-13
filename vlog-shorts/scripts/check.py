@@ -10,6 +10,8 @@ Usage: python3 <skill>/scripts/check.py plan.json out/short.mp4 [--no-asr] [--ma
   safe zone  captions, title and stickers clear of the Shorts UI (top bar, bottom title block, right buttons)
   frames     no black frames, no frozen stretch over 1.2 s, no flicker (a frame-to-frame jump away from a cut)
   hook       something to read in the first 2 seconds
+  tone       the lines against the plan's tone preset (tone.py, references/TONE.md): not a description, 2–3 s a line,
+             slang in range and fresh, varied endings, one register
 """
 import argparse, json, os, re, subprocess, sys
 import numpy as np
@@ -169,6 +171,12 @@ def main():
     print("hook")
     first = plan.get("title") or (shots[0].get("cap") and tm["timeline"][0][1] > 0)
     (OK if first else WARN)("words on screen in the first 2 s" if first else "nothing to read in the first 2 s")
+
+    print("tone")
+    from tone import check_lines
+    res = check_lines(plan, tm.get("voice_secs"))
+    for lv, m in res: (FAIL if lv == "fail" else WARN)(m)
+    if not res: OK(f"tone {plan.get('tone', 'mz')}")
 
     print(f"\n{len(fails)} fail, {len(warns)} warn")
     sys.exit(1 if fails else 0)
