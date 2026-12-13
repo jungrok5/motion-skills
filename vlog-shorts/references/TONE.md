@@ -33,7 +33,9 @@ others in one line (`python3 scripts/presets.py tones`). A user's own words ("�
 6. **One register.** `review` is 존댓말; the others are 반말. Don't switch mid-film unless it's a deliberate gag.
 7. **Truth.** A taste, price or wait nobody said is the agent's guess — mark it to the user, or ask. Exaggeration is
    fine (`세상에서 제일 바삭`), invented facts are not.
-8. **Second voice for punchlines.** A short reaction insert (`바삭!`, `이거지~`) can go to the character voice preset
+8. **End on an aside.** A whispered afterthought lands better than a summary (VLLO's own edits do this): a last card or
+   line that winks — `다음 주말? 벌써 계획 중`, `(지갑은 못 본 척해 주세요… 속닥)` — beats "오늘도 즐거웠다".
+9. **Second voice for punchlines.** A short reaction insert (`바삭!`, `이거지~`) can go to the character voice preset
    (`say_voice`) — once or twice a film, like a sound effect, never a dialogue.
 
 ## The slang lists

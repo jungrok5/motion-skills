@@ -15,12 +15,15 @@ from common import HERE, SR  # noqa: E402
 
 PRESETS = json.load(open(os.path.join(HERE, "..", "lib", "presets.json")))
 DEFAULT = {"engine": "supertonic", "name": "F2", "speed": 1.12, "pitch": 0, "lang": "ko"}
+DEFAULT_VOICE = next((k for k, v in PRESETS["voices"].items() if v.get("default")), "adam")  # the owner's pick: buddy
+FALLBACK = "adam"  # when the designed voices are not installed: Supertonic, no setup
 
 
 def resolve(v, base=None):
     """Voice dict (or a preset id) → full settings. `base` (the plan's voice) fills what `v` leaves out."""
     if isinstance(v, str): v = {"name": v}
     v = dict(v or {})
+    if base is None and not v.get("name"): v["name"] = DEFAULT_VOICE  # the film's voice, unset → the default preset
     out = dict(DEFAULT)
     if base:  # a per-line voice inherits the plan's lang, not its engine / name / speed
         out["lang"] = base.get("lang", out["lang"])
@@ -124,7 +127,13 @@ ENGINES = {"supertonic": eng_supertonic, "qwen3": eng_qwen3}
 def lines(items, cache_dir=None):
     """items: [(voice dict (resolved), text, seed)] → [float32 clip at SR], pitch shifted and trimmed."""
     out = [None] * len(items); todo = {}
+    warned = set()
     for i, (v, text, seed) in enumerate(items):
+        if v["engine"] == "qwen3" and not os.path.exists(QWEN_PY):  # before the cache key: a stand-in is cached as itself
+            if v.get("preset") not in warned:
+                print(f"voice {v.get('preset')}: designed voices are not installed (setup.sh --voices) — using {FALLBACK} instead", flush=True)
+                warned.add(v.get("preset"))
+            v = resolve(FALLBACK, v)
         k = key(v, text, seed); p = cache_dir and os.path.join(cache_dir, k + ".wav")
         if p and os.path.exists(p):
             out[i] = sf.read(p, dtype="float32")[0]

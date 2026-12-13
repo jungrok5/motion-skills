@@ -58,7 +58,7 @@ def main():
         m = items[a.use]; out = os.path.join("music", "bgm.wav")
         subprocess.run([sys.executable, os.path.join(HERE, "music_pick.py"), "--prompt", m["prompt"], "--seconds", str(a.seconds),
                         "--out", out], check=True)
-        print(f'plan.json: "music": {{"file": "{out}", "bpm": {m["bpm"]}, "mood": "{m["fallback"]["mood"]}", "preset": "{a.use}"}}')
+        print(f'plan.json: "music": {{"file": "{out}", "bpm": <the loop bpm above>, "mood": "{m["fallback"]["mood"]}", "preset": "{a.use}"}}')
         return
     if a.sample is None: return
     ids = [i for i in (a.sample or ",".join(items)).split(",") if i]

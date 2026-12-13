@@ -34,3 +34,19 @@ Problem → cause → fix. Add one whenever something goes wrong.
   end (bass share 0.05), a weak beat (0.28) and 28 clicks, and the mix sat it ~22 dB under the narration. → `music_pick.py`
   (best of 4 seeds by measurement, then a bar-true loop of the best phrase: score −0.05 → 3.37), temperature 1.1 / cfg 2.2,
   and the mix at -12 dB / duck 0.55. Free only — paid music (Suno, VARCO) stays off unless the owner asks for it.
+- **"The voice is too machine-like, and very different from VLLO's"** (the owner). Measured VLLO's two voices (Demucs to
+  lift the voice out of the music, Whisper word times, ECAPA to split speakers, pitch / pace / loudness per line): a male
+  narrator ~132 Hz, ±2.6 st, very fast 9.2 syllables/s; a high cute character voice ~350 Hz for punchlines. CLAP heard
+  every one of them — VLLO's too — as "synthetic", so it could not say why ours sounded worse; pitch movement alone did not
+  either (Supertonic moved as much). → the owner: VLLO's voices are copyrighted and family voices are out, so **design our
+  own**: Qwen3-TTS VoiceDesign from a description, locked with one reference take, spoken by 0.6B Base; tuned to the
+  measured tone and pace targets with `speed` / `pitch`. The owner picked ① `buddy` (default narrator) and ② `bestie`.
+- **"Bright, cheerful" in a voice description came out high** (a "bubbly woman" at 330–400 Hz, a "lively man" at
+  175–215 Hz). → say the register outright ("low-pitched … baritone", "medium-low alto, not high-pitched"), make 2–3
+  seeded takes, keep the closest to the target, and fine-tune with `pitch` (±2 st, formants kept). Pitch trackers
+  disagree on high voices (pYIN vs YIN gave 336 vs 207 Hz for one take) — the ear decides.
+- **"Lines read like a description, not a Short"** (the owner: 맛깔나게, 센스 있게, 요즘 MZ 말투랑 유행어). → tone presets
+  and `references/TONE.md`; `tone.py` (in `check.py`) flags lines with no reaction, slang outside the tone's range, dated
+  or demeaning words. The weekend example's first script had 7 of 9 lines flagged; rewritten, 0.
+- **Changing one line meant re-rendering and re-speaking everything.** → per-line voice cache (`cache/voice/`), `lines.py`
+  for numbered edits, `render.py --shots A-B` for a clip around the change.

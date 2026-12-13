@@ -46,8 +46,8 @@ A collection of Claude Code skills for making motion graphics. Each top-level fo
   at a pinned revision: never vendor the model or `tessera.js`, never commit or put in `docs/` a sprite it painted (previews go to the
   git-ignored `ref/`), and keep a hand-drawn grid for every cast member. Its motion is code-keyed (no generated motion).
 - `vlog-shorts` edits a person's own phone footage into a Short: their clips, photos, transcripts and renders are private —
-  never committed, never in `docs/` (its samples are made from code or from this repo's own films). Narration is local
-  Supertonic and music is procedural or local (Magenta RT 2, CC-BY-4.0, credit Google); paid voices / music (VARCO
+  never committed, never in `docs/` (its samples are made from code or from this repo's own films). Narration is local —
+  our own voices designed on Qwen3-TTS (Apache-2.0; never a clone of a person or of another app's voice) or Supertonic — and music is procedural or local (Magenta RT 2, CC-BY-4.0, credit Google); paid voices / music (VARCO
   Sound, ElevenLabs, Suno) only on the owner's yes for that request.
 - Generated video / image / voice is a reference, never a committed asset: keep it out of the repo (scratch or a
   git-ignored `ref/`), never in `docs/`. **ElevenLabs (any tool: speech, sound, music, image, video, voice design,

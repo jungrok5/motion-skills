@@ -1,6 +1,6 @@
 ---
 name: vlog-shorts
-description: Auto-edit a vertical vlog Short from someone's own raw phone clips and photos plus one line of topic ("광교 갤러리아 단지 팝업 뿌시러 가기") — the way VLLO's AI auto-edit does it. The agent looks at the footage (contact sheets, sharp / steady windows, faces, what people say via Whisper), writes a brief and an edit plan, and the scripts render a 1080×1920 MP4 with a hook title, cut-to-the-beat shots with punch-ins / whips / zooms / fades, captions in one of three looks with highlighted words, code-drawn stickers, colour looks, face mosaic, the clip's own voices kept where they matter, free local AI narration (Supertonic, CPU) and background music (procedural, a local model, or a supplied track) ducked under every voice, loudness at -14 LUFS, plus an SRT. A check transcribes the narration back, measures loudness, safe zones, caption reading speed, black / frozen / flickering frames. Use for "쇼츠 만들어줘", "릴스 만들어줘", "브이로그 편집", "영상 편집해줘", "자막이랑 나레이션 넣어서", "블로처럼 자동 편집", "영상 던져줄게 알아서 만들어줘", "auto edit my clips into a Short", "vlog short", "Reels from my videos", "add captions and voiceover". Give it the clips and a topic and it designs a new edit for that topic — never a template fill. Source — made from VLLO's AI auto-edit, https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883.
+description: Auto-edit a vertical vlog Short from someone's own raw phone clips and photos plus one line of topic ("광교 갤러리아 단지 팝업 뿌시러 가기") — the way VLLO's AI auto-edit does it. The agent looks at the footage (contact sheets, sharp / steady windows, faces, what people say via Whisper), writes a brief and an edit plan, and the scripts render a 1080×1920 MP4 with a hook title, cut-to-the-beat shots with punch-ins / whips / zooms / fades, captions in one of three looks with highlighted words, code-drawn stickers, colour looks, face mosaic, the clip's own voices kept where they matter, free local AI narration (our own designed voices on Qwen3-TTS, or Supertonic; CPU) and background music (procedural, a local model, or a supplied track) ducked under every voice, loudness at -14 LUFS, plus an SRT. A check transcribes the narration back, measures loudness, safe zones, caption reading speed, black / frozen / flickering frames. Use for "쇼츠 만들어줘", "릴스 만들어줘", "브이로그 편집", "영상 편집해줘", "자막이랑 나레이션 넣어서", "블로처럼 자동 편집", "영상 던져줄게 알아서 만들어줘", "auto edit my clips into a Short", "vlog short", "Reels from my videos", "add captions and voiceover". Give it the clips and a topic and it designs a new edit for that topic — never a template fill. Source — made from VLLO's AI auto-edit, https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91%EA%B8%B0/id952050883.
 ---
 
 # vlog-shorts
@@ -11,7 +11,7 @@ returns the Short they would have spent an hour on in a phone editor. It is the 
 footage first (`analyze.py`: timestamped contact sheets, which seconds are sharp, steady and lit, where the faces are,
 what people say), writes `BRIEF.md` and `plan.json` — which moments, in what order, how long, the hook, every caption,
 every narration line, where a real voice stays — and `render.py` makes the MP4. Everything runs on a CPU with free
-models: Supertonic 3 speaks Korean (and 30 other languages) in about a second a line; music is synthesised in code, made
+models: the narrator is one of our own designed voices (Qwen3-TTS, a voice made from a description — `buddy` by default) or Supertonic 3, which speaks Korean (and 30 other languages) in about a second a line; music is synthesised in code, made
 by a local model, or a supplied file. `check.py` proves the result.
 
 Source: VLLO 블로 – AI 영상 편집기 (Vimosoft), its AI auto-edit, AI voice, auto / smart captions and AI BGM —
@@ -33,7 +33,7 @@ told through four films made by other skills in this repo), and on the code-made
 - Kept real voices: a moment where someone says something worth hearing plays with their sound and a quoted caption.
 - Music under everything, audible: ~14 dB under the voice (`music_db` -12, `duck` 0.55); nothing clips.
 - The Shorts safe zone: nothing to read under the top bar, the bottom title block or the right-hand buttons.
-- Free and local (the owner: "전부 무료로" — Supertonic TTS, Magenta RT 2 or procedural music). Paid services (VARCO
+- Free and local (the owner: "전부 무료로" — designed voices on Qwen3-TTS or Supertonic, Magenta RT 2 or procedural music). Paid services (VARCO
   Sound, ElevenLabs, Suno) only if the owner asks for one in that request.
 - Music that sounds full, not "simple" (the owner's note): local-model music goes through `music_pick.py` (best of 4 takes
   by measurement, bar-true loop), never a single unscored take.
@@ -91,7 +91,9 @@ my-short/
 
 ## Requirements
 Python ≥ 3.10, ffmpeg, `bash vlog-shorts/scripts/setup.sh` (pip). First use downloads Supertonic 3 (~250 MB) and
-Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
+Whisper small (~460 MB) from Hugging Face into their caches. CPU only. The designed voices (the default narrator):
+`bash vlog-shorts/scripts/setup.sh --voices` once — a Qwen3-TTS venv (uv or Python 3.12) and, on first use, 6.7 GB of
+models; ~4 GB RAM while speaking. Without it the narrator falls back to `adam` (Supertonic) and says so.
 
 ## Workflow
 0. **Ask only what is unset.** Tone, music and voice each have presets (`python3 vlog-shorts/scripts/presets.py tones|music|voices`).

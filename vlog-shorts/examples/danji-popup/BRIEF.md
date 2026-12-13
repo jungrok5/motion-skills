@@ -10,7 +10,11 @@
   - `06_section.jpg` the matcha cross-sections, sharpest frame of the day
 - **Platform / length:** YouTube Shorts / Reels, ~30 s, 1080×1920.
 - **Persona / tone:** a cheerful food-popup vlog, 존댓말 섞인 들뜬 말투, short lines.
-- **Voice:** `adam` — the voice VLLO used for this film ("애덤"), locally: Supertonic M1, speed 1.2, pitch −3. **Music:** procedural `bright`, 100 bpm, cuts on the beat.
+- **Tone:** `mz` (the owner's 맛깔나게, 센스 있게): 못 참지, 반칙, 비주얼 그 잡채, 바삭함 실화?, 폼 미쳤다 — reactions, not a tour.
+- **Voice:** `buddy` — our own designed narrator (the owner's pick ①), tuned to the tone and pace of the narrator in
+  VLLO's version (a male voice, quick, lively ends) without copying it. First pass was `adam` (Supertonic M1).
+  **Music:** the `pop` preset — `presets.py music --use pop --seconds 40` (best of 4 takes; loop measured at 71.4 bpm, cuts on
+  half beats). Credit Google in the post.
 - **Look:** `pop` captions, yellow `#ffd640` accent, `food` colour look, dim shots lifted.
 - **Hook:** the matcha cross-section (06), tight and pulling out, title "광교 갤러리아 / 단지 팝업 [뿌시러] 가기" — the
   payoff first.
@@ -24,8 +28,9 @@
 1. Shot 1 stops the scroll — the green layer, big; title readable. ✔
 2. Subjects clear of captions; the plate photo's `focus` on the three. ✔
 3. Captions ≤ 2 lines, ≤ 14 a line; marked words carry the line. ✔ (the quote was one line too wide → shrink rule)
-4. Lines add why / how (열렸다길래, 비주얼 합격, 무슨 일이야), not what's visible. ✔
+4. Lines add why / how and a reaction (못 참지, 그 잡채, 양심 있네, 손 떨렸다), not what's visible. ✔ (`tone.py`: 0 warn;
+   two list lines run 4.1 s — the pauses between "흑임자, 초코, 말차" are worth it)
 5. Order tells the trip; each transition has a reason. ✔
 6. The kept voice is quoted, no narration over it. ✔
 7. The staff face is mosaicked. ✔
-8. Bright ukulele mood, ducked under the voice. ✔
+8. Upbeat pop, ducked under the voice. ✔
