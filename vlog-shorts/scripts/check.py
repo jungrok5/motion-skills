@@ -3,7 +3,7 @@
 
 Usage: python3 <skill>/scripts/check.py plan.json out/short.mp4 [--no-asr] [--max 60]
 
-  format     size, fps, duration matches the plan's timeline, ≤ --max seconds
+  format     size, fps, duration matches the plan's timeline, ≤ --max seconds, audio at 44.1 / 48 kHz
   loudness   integrated -14 LUFS ±1.5, true peak ≤ -1 dBTP (Shorts / Reels normalise to about -14)
   narration  each line transcribed back with Whisper from the finished mix; character error ≤ 0.25
   captions   ≤ 2 lines, ≤ 18 characters a line, reading speed ≤ 14 characters a second
@@ -78,6 +78,9 @@ def main():
     (OK if abs(dur - tm["total"]) < 0.15 else FAIL)(f"duration {dur:.2f}s vs timeline {tm['total']:.2f}s")
     (OK if dur <= a.max else FAIL)(f"length {dur:.1f}s ≤ {a.max:.0f}s")
     (OK if has_audio else FAIL)("audio track")
+    sr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate,codec_name",
+                         "-of", "csv=p=0", a.video], capture_output=True, text=True).stdout.strip()
+    (OK if sr.split(",")[-1] in ("44100", "48000") else FAIL)(f"audio {sr} Hz (44.1 / 48 kHz: KakaoTalk and others play 96 kHz AAC at half speed — a deep, slowed voice)")
 
     print("loudness")
     li, pk = loudness(a.video)

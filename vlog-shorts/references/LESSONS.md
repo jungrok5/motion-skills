@@ -50,3 +50,8 @@ Problem → cause → fix. Add one whenever something goes wrong.
   or demeaning words. The weekend example's first script had 7 of 9 lines flagged; rewritten, 0.
 - **Changing one line meant re-rendering and re-speaking everything.** → per-line voice cache (`cache/voice/`), `lines.py`
   for numbered edits, `render.py --shots A-B` for a clip around the change.
+- **Sent over KakaoTalk, the voice turned into a slowed, deep "monster" voice** (the owner). The MP4's AAC was 96 kHz:
+  ffmpeg's `loudnorm` works at 192 kHz and, with no output rate given, the encoder kept 96 kHz; messengers that
+  re-encode read it as 48 kHz — half speed, an octave down (the voice shows it most). → `render.py` ends the audio chain
+  with `aresample=48000` / `-ar 48000`; `check.py` fails any rate but 44.1 / 48 kHz. Any ffmpeg command that uses
+  `loudnorm` must say its output rate.

@@ -640,7 +640,7 @@ def build(plan_path, out, preview=False, storyboard=False, web=None, only=None):
         wav = os.path.join(work, "range.wav"); sf.write(wav, x[int(a0 * sr): int(a1 * sr)], sr)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
                             "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "veryfast" if preview else "medium", "-crf", "19",
-                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000", "-ar", "48000",  # loudnorm runs at 192 kHz: say 48k or the AAC is 96 kHz, which messengers (KakaoTalk) play at half speed
                             "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE)
     prev = None; cut_frames = []
     for si, (s, (t0, d)) in enumerate(zip(shots, tl)):
