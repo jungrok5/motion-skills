@@ -30,3 +30,7 @@ Problem → cause → fix. Add one whenever something goes wrong.
   what the push-in can show and remaps the focus (`web_crop`), and exports at 1.25× the canvas, JPEG 70.
 - **VLLO's voice was "애덤"** (the owner's note). → matched locally by numbers (pitch range, timbre profile, pace) against the
   VLLO render: Supertonic M1, speed 1.2, pitch −3 — the `adam` preset. Paid "Adam" (ElevenLabs) only with the owner's yes.
+- **"The music is too simple"** (the owner, on the weekend example). Measured, not guessed: that take had almost no low
+  end (bass share 0.05), a weak beat (0.28) and 28 clicks, and the mix sat it ~22 dB under the narration. → `music_pick.py`
+  (best of 4 seeds by measurement, then a bar-true loop of the best phrase: score −0.05 → 3.37), temperature 1.1 / cfg 2.2,
+  and the mix at -12 dB / duck 0.55. Free only — paid music (Suno, VARCO) stays off unless the owner asks for it.

@@ -14,8 +14,10 @@
     so both are cut around
 - **Platform / length:** Shorts / Reels, ~30 s, 1080×1920.
 - **Persona / tone:** a calm weekend diary, 반말, one short line a shot.
-- **Voice:** `adam` (VLLO's "애덤", locally Supertonic M1, speed 1.2, pitch −3). **Music:** local AI (Magenta RT 2), "warm lo-fi weekend vlog, acoustic guitar, soft
-  rhodes piano, light brushed drums, 90 bpm", seed 3, ducked under the voice. Credit in the post: "Music: Magenta RealTime 2 ©
+- **Voice:** `adam` (VLLO's "애덤", locally Supertonic M1, speed 1.2, pitch −3). **Music:** local AI (Magenta RT 2), best of 4 takes, a 4-bar loop at 90 bpm, cuts on
+  the beat, -11 dB, ducked 0.55 under the voice:
+  `python3 ../../scripts/music_pick.py --prompt "acoustic guitar fingerpicking, warm cozy folk pop, light percussion, shaker" --seconds 34 --out music/bgm.wav`
+  (seed 2 wins, score 3.37). Credit in the post: "Music: Magenta RealTime 2 ©
   Google LLC, CC BY 4.0". (Without the model: `"music": {"engine": "procedural", "mood": "cozy", "bpm": 90}`.)
 - **Look:** `pop` captions, warm yellow `#ffc94d` accent, `film` look.
 - **Hook:** the finished tulip, tight and pulling out — the prettiest frame of the day first — with "주말 하루 / [꽉] 채우기".

@@ -31,10 +31,12 @@ told through four films made by other skills in this repo), and on the code-made
 - The grammar of the cut: a 7 % punch-in that settles on every cut, whoosh on whips and zooms, a slow Ken Burns push on
   every shot (photos included) toward the subject.
 - Kept real voices: a moment where someone says something worth hearing plays with their sound and a quoted caption.
-- Music under everything, ducked ~65 % under any voice; nothing clips.
+- Music under everything, audible: ~14 dB under the voice (`music_db` -12, `duck` 0.55); nothing clips.
 - The Shorts safe zone: nothing to read under the top bar, the bottom title block or the right-hand buttons.
-- Free and local by default (Supertonic TTS, procedural or local-model music). Paid services (VARCO Sound, ElevenLabs,
-  Suno) only on the owner's yes for that request.
+- Free and local (the owner: "전부 무료로" — Supertonic TTS, Magenta RT 2 or procedural music). Paid services (VARCO
+  Sound, ElevenLabs, Suno) only if the owner asks for one in that request.
+- Music that sounds full, not "simple" (the owner's note): local-model music goes through `music_pick.py` (best of 4 takes
+  by measurement, bar-true loop), never a single unscored take.
 
 **Designed for every topic (never reused from an example)**
 - Which moments, in what order, with what in / out / speed; the hook frame and the title words.
@@ -51,7 +53,8 @@ told through four films made by other skills in this repo), and on the code-made
 | `scripts/render.py` | plan → MP4 + SRT + timing; `--preview` (half size), `--storyboard` (one captioned frame per shot) |
 | `scripts/check.py` | format, loudness, narration CER (Whisper), caption length / speed, safe zones, black / frozen / flicker frames, hook |
 | `scripts/bgm.py` | procedural music in four moods (bright, cozy, dreamy, hype): plucked ukulele (Karplus-Strong), e-piano, bass, light drums |
-| `scripts/music_gen.py` | local AI music: Magenta RealTime 2 small (ONNX, CPU, CC-BY-4.0 — credit Google) → a WAV for `music.file` |
+| `scripts/music_gen.py` | local AI music: Magenta RealTime 2 small (ONNX, CPU, CC-BY-4.0 — credit Google), one take |
+| `scripts/music_pick.py` | best of 4 takes by measurement (beat, harmony, low end, level, clicks), looped by whole bars → `music.file` |
 | `scripts/voices.py` | voice sampler: one line in every Supertonic voice, to pick from |
 | `scripts/thumbs.py` | stills from a render: one frame per shot (cover / thumbnail picks) and a 1200×675 poster |
 | `scripts/common.py` | probe, paths, face detector (YuNet) |
@@ -95,7 +98,8 @@ Whisper small (~460 MB) from Hugging Face into their caches. CPU only.
    steady, lit), `focus` on the subject, the hook first, a line and a caption per shot, `speech` shots for the voices
    worth hearing, transitions with reasons (whip = travel, zoom = going in, fade = time passes, flash = the reveal).
 3. **Voice and music.** Pick the voice (`python3 vlog-shorts/scripts/voices.py "<hook line>"` writes a sampler) and the
-   music: procedural mood, `music_gen.py --prompt …` (local model), or a file the user gives / a connected service
+   music: `music_pick.py --prompt …` (local model, best of 4 takes, bar-true loop — see AUDIO.md), a procedural mood
+   (instant, plainer), or a file the user gives / a connected service
    produced with the owner's yes (`references/AUDIO.md`).
 4. **Storyboard.** `python3 vlog-shorts/scripts/render.py plan.json out/board.jpg --storyboard` — one captioned frame per
    shot with timings. Answer the stills review in `BRIEF.md`; fix the plan. Show the owner the board (and a

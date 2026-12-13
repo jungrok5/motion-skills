@@ -35,7 +35,7 @@ def load_plan(path):
         if k == "name" or k not in d["voice"]: d["voice"][k] = val
     d["voice"].setdefault("engine", "supertonic"); d["voice"].setdefault("name", "F2")
     d["voice"].setdefault("speed", 1.12); d["voice"].setdefault("lead", 0.12); d["voice"].setdefault("pitch", 0)
-    d.setdefault("music", {"engine": "procedural"}); d.setdefault("music_db", -15)
+    d.setdefault("music", {"engine": "procedural"}); d.setdefault("music_db", -12)
     d.setdefault("beat_sync", False); d.setdefault("cap_y", 0.69)
     return plan, base
 
@@ -167,12 +167,13 @@ def mrt2_music(plan, base, m, total):
     """Local AI music (Magenta RealTime 2) from m['prompt'], cached per prompt / seed / length.
     Give m['seconds'] (a little over the film) so re-timing the cut does not regenerate the track."""
     secs = float(m.get("seconds") or math.ceil(total + 1))
-    key = zlib.crc32(f"{m['prompt']}|{m.get('seed', 7)}|{secs}|{m.get('loop_from', 0)}".encode())
+    temp, cfg = float(m.get("temperature", 1.1)), float(m.get("cfg", 2.2))
+    key = zlib.crc32(f"{m['prompt']}|{m.get('seed', 7)}|{secs}|{m.get('loop_from', 0)}|{temp}|{cfg}".encode())
     path = os.path.join(base, "music", f"mrt2_{key:08x}.wav")
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         cmd = [sys.executable, os.path.join(HERE, "music_gen.py"), "--prompt", m["prompt"], "--seconds", str(secs),
-               "--seed", str(m.get("seed", 7)), "--out", path]
+               "--seed", str(m.get("seed", 7)), "--temperature", str(temp), "--cfg", str(cfg), "--out", path]
         if m.get("loop_from"): cmd += ["--loop-from", str(m["loop_from"])]
         print("music: Magenta RT 2 —", m["prompt"], flush=True)
         subprocess.run(cmd, check=True)
@@ -230,7 +231,7 @@ def mix_audio(plan, base, shots, tl, voices, work):
     talk = np.abs(voice) + np.abs(live)
     k = int(0.08 * SR); env = np.convolve(talk, np.ones(k) / k, mode="same"); env = np.minimum(1, env / 0.05)
     k = int(0.3 * SR); env = np.convolve(env, np.ones(k) / k, mode="same")
-    duck = 1 - plan.get("duck", 0.65) * np.clip(env, 0, 1)
+    duck = 1 - plan.get("duck", 0.55) * np.clip(env, 0, 1)
     gm = 10 ** (plan["music_db"] / 20)
     mix = music * (gm * duck)[:, None] + (voice + live + sfx)[:, None]
     mix /= max(1.0, np.abs(mix).max() / 0.97)

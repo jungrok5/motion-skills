@@ -41,7 +41,7 @@ check.
 
 **Music:** three options.
 - `bgm.py`: procedural moods, no licence questions.
-- `music_gen.py`: Magenta RealTime 2, local, CC-BY-4.0. Credit Google in the post.
+- `music_pick.py` (uses `music_gen.py`): Magenta RealTime 2, local, CC-BY-4.0 — best of 4 takes, looped by whole bars. Credit Google in the post.
 - Any track you supply as `music.file`.
 
 Paid services (VARCO Sound, ElevenLabs, Suno) are used only with the owner's yes (`references/AUDIO.md`).
