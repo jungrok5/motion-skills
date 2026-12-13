@@ -13,6 +13,7 @@
    "design": "A Korean man in his late twenties with a low-pitched, warm, slightly husky and slightly nasal baritone voice. He narrates his daily vlog fast and lively, playful, with bouncy intonation on his reactions, casual and friendly like talking to a close friend.",
    "ref_text": "와, 드디어 왔다! 웨이팅 장난 아니었는데, 이거 하나 먹으려고 버틴 거잖아. 근데 진짜 맛있어.",
    "design_seed": 4,
+   "ref_f0": 151,
    "speed": 1.22,
    "pitch": -2,
    "default": true
@@ -28,6 +29,7 @@
    "design": "A Korean woman in her mid twenties with a medium-low, warm and lively alto voice, energetic and expressive, fast casual pace, like a vlogger excitedly talking to her friends. Not high-pitched.",
    "ref_text": "대박, 여기 분위기 미쳤다! 나 이런 데 완전 좋아하잖아. 일단 사진부터 찍고 시작할게.",
    "design_seed": 5,
+   "ref_f0": 328,
    "speed": 1.22,
    "pitch": 0
   },
@@ -43,6 +45,7 @@
    "design": "A very cute, high-pitched, bright and slightly nasal cartoon character voice of a young Korean girl, bouncy and playful, sweet short exclamations, like a mascot reacting in a variety show.",
    "ref_text": "우와, 바삭바삭! 쫄깃쫄깃! 이거 완전 맛있잖아요! 하나 더 주세요!",
    "design_seed": 1,
+   "ref_f0": 488,
    "speed": 1.1,
    "pitch": 3
   },
@@ -58,6 +61,7 @@
    "design": "A calm, soft-spoken Korean woman in her late twenties, warm and relaxed, a gentle smile in the voice, natural unhurried conversational pace, cozy and kind.",
    "ref_text": "오늘은 좀 천천히 걸어 보기로 했어. 햇빛이 좋아서 괜히 기분이 좋더라. 커피도 맛있고.",
    "design_seed": 1,
+   "ref_f0": 211,
    "speed": 1.08,
    "pitch": 0
   },
@@ -72,6 +76,7 @@
    "design": "A Korean woman in her early thirties with a calm medium-low alto voice, clear crisp articulate delivery, confident and witty like a popular food reviewer, brisk pace, polite speech.",
    "ref_text": "결론부터 말씀드릴게요. 가격은 좀 세요. 대신 양이 반칙이에요. 재방문 의사, 있습니다.",
    "design_seed": 3,
+   "ref_f0": 215,
    "speed": 1.1,
    "pitch": 0
   },
@@ -86,6 +91,7 @@
    "design": "A deep, dry, deadpan Korean male narrator in his forties, documentary style, serious and calm with subtle comic timing, measured pace, low resonant voice.",
    "ref_text": "계획은 완벽했다. 적어도 그때까지는. 그리고 정확히 삼십 분 뒤, 그는 같은 자리에 서 있었다.",
    "design_seed": 2,
+   "ref_f0": 131,
    "speed": 1.0,
    "pitch": 0
   },
@@ -101,6 +107,7 @@
    "design": "A soft, slightly breathy young Korean woman speaking quietly and slowly, reflective and intimate like a diary voice-over at night, gentle and tender.",
    "ref_text": "바람이 조금 차가워졌다. 이런 날은 오래 기억하고 싶어. 다음 계절에도, 여기 다시 올래.",
    "design_seed": 1,
+   "ref_f0": 216,
    "speed": 0.92,
    "pitch": 0
   },
@@ -339,5 +346,6 @@
    "벙어리",
    "절름발이"
   ]
- }
+ },
+ "_ref_f0": "ref_f0: median pitch (pYIN, Hz) of the designed reference take as made here — tts.py warns when a fresh take on another machine is more than 8% off (voice_design.py writes it)."
 }

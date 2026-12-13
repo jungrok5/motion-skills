@@ -36,7 +36,7 @@ def resolve(v, base=None):
 
 
 def key(v, text, seed):
-    ident = {k: v.get(k) for k in sorted(v) if k not in ("lead", "preset", "label", "desc")}
+    ident = {k: v.get(k) for k in sorted(v) if k not in ("lead", "preset", "label", "desc", "ref_f0")}
     return f"{zlib.crc32(json.dumps([ident, text, seed], ensure_ascii=False, sort_keys=True).encode()):08x}"
 
 
@@ -93,6 +93,35 @@ def designed_ref(v):
     return os.path.join(VOICE_CACHE, f"{v.get('preset', 'voice')}_{k:08x}.wav")
 
 
+def ref_pitch(path):
+    """Median pitch (pYIN, Hz) of a reference take — how voice_design.py picked it."""
+    import librosa
+    x, sr = sf.read(path, dtype="float32")
+    if x.ndim > 1: x = x.mean(1)
+    x = librosa.resample(x, orig_sr=sr, target_sr=16000)
+    f0, vf, _ = librosa.pyin(x, fmin=60, fmax=700, sr=16000, frame_length=1024, hop_length=160)
+    f = f0[vf & ~np.isnan(f0)]
+    return float(np.median(f)) if len(f) else 0.0
+
+
+def check_ref(v, path):
+    """A designed take is seeded, but torch / CPU differences can make a different voice on another machine: compare its
+    pitch with the preset's ref_f0 (measured where it was designed) and say so when it is more than 8% off."""
+    want = v.get("ref_f0")
+    if not want: return
+    try:
+        got = ref_pitch(path)
+    except Exception as e:  # noqa: BLE001 — librosa missing: only the check is skipped
+        print(f"voice {v.get('preset')}: could not measure the new reference ({e.__class__.__name__})", flush=True); return
+    off = abs(got / want - 1) if got else 1
+    msg = f"voice {v.get('preset')}: new reference take {got:.0f} Hz (designed at {want:.0f} Hz)"
+    if off > 0.08:
+        print(f"WARN {msg} — this machine made a different voice. Listen (presets.py voices --sample), and if it is off, "
+              f"re-pick a seed: python3 scripts/voice_design.py --id {v.get('preset')} --seeds 1-6 (then delete {path})", flush=True)
+    else:
+        print(msg, flush=True)
+
+
 def tempo(x, sr, speed):
     """Faster / slower with pitch kept (ffmpeg atempo)."""
     if abs(speed - 1) < 1e-3: return x
@@ -113,7 +142,9 @@ def eng_qwen3(v, items):
            "lines": [{"text": t, "seed": zlib.crc32(f"{t}|{sd}".encode()) % 100000, "out": os.path.join(d, f"{i:03d}.wav")}
                      for i, (t, sd) in enumerate(items)]}
     json.dump(job, open(os.path.join(d, "job.json"), "w"), ensure_ascii=False)
+    fresh = not os.path.exists(job["ref"]["path"])
     subprocess.run([QWEN_PY, os.path.join(HERE, "qwen_voice.py"), os.path.join(d, "job.json")], check=True)
+    if fresh: check_ref(v, job["ref"]["path"])
     out = []
     for ln in job["lines"]:
         x, sr = sf.read(ln["out"], dtype="float32")

@@ -60,14 +60,19 @@ told through four films made by other skills in this repo), and on the code-made
 | `scripts/tts.py` | narration engines, voice presets, the per-line cache (`cache/voice/`: a changed line re-speaks only itself) |
 | `scripts/tone.py` | the tone check (also in `check.py`): not a description, 2–3 s a line, slang in range and fresh, varied endings, one register |
 | `scripts/lines.py` | the numbered script: table, `set 3 "…"`, `cap`, `voice`, `take`, `speed`, `preview 3` (a short clip around it), `export` / `import` |
+| `scripts/voice_profile.py` | listen to a reference edit: voices out of the music (Demucs), lines and words (Whisper), who speaks (ECAPA), pitch / movement / pace / loudness per speaker → `analysis/voices/PROFILE.md` (targets, never a clone) |
+| `scripts/voice_design.py` | design a new voice of our own: seeded takes from a description, pick by pitch, sample lines, pace / CER, suggested speed / pitch, `--write` into `lib/presets.json` |
+| `scripts/qwen_voice.py` | the Qwen3-TTS worker `tts.py` / `voice_design.py` run in its own venv (design a reference take; speak lines in it) |
+| `scripts/share.py` | copies to send and look at: messenger-safe 720 px (AAC 48 kHz), `--compare ref.mp4` side by side, `--sheet` contact sheet |
 | `scripts/thumbs.py` | stills from a render: one frame per shot (cover / thumbnail picks) and a 1200×675 poster |
 | `scripts/common.py` | probe, paths, face detector (YuNet) |
-| `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools); `--music` adds the Magenta RT 2 ones |
+| `scripts/setup.sh` | pip packages (supertonic, faster-whisper, opencv, soundfile, fonttools); `--music` adds the Magenta RT 2 ones; `--voices` the Qwen3-TTS venv; `--ears` Demucs / SpeechBrain / librosa |
 | `lib/fonts/` | Pretendard Bold / ExtraBold / Black, KS X 1001 subset (OFL) |
 | `lib/models/` | YuNet face detector (MIT) |
 | `references/PLAN.md` | the plan format, every key |
 | `references/BRIEF.md` | the brief template and the stills review |
 | `references/TONE.md` | how the lines talk: the five tone presets, the rules (no describing the screen, one beat a line, slang as seasoning), the slang lists |
+| `references/VOICES.md` | our voices: how they were designed (and how to add one), the reference-edit profile, the engines tested with numbers, Qwen-on-CPU quirks |
 | `references/AUDIO.md` | voices and music: free local options, connected paid ones, licences, attribution |
 | `references/VLLO-FEATURES.md` | VLLO's features → this skill |
 | `references/FILM-QA.md` | every fault found so far: how it showed, cause, what catches it, the fix |
@@ -112,7 +117,8 @@ models; ~4 GB RAM while speaking. Without it the narrator falls back to `adam` (
    worth hearing, transitions with reasons (whip = travel, zoom = going in, fade = time passes, flash = the reveal).
    The lines follow `references/TONE.md` in the plan's `tone`: reactions, inner thoughts, a twist on the reveal — not a
    description of the picture. `python3 vlog-shorts/scripts/tone.py plan.json` before the storyboard.
-3. **Voice and music.** Pick the voice (`python3 vlog-shorts/scripts/voices.py "<hook line>"` writes a sampler) and the
+3. **Voice and music.** Pick the voice (`presets.py voices --sample "<hook line>"`; a new voice of our own:
+   `voice_design.py`, `references/VOICES.md`; a reference edit to match: `voice_profile.py`) and the
    music: `music_pick.py --prompt …` (local model, best of 4 takes, bar-true loop — see AUDIO.md), a procedural mood
    (instant, plainer), or a file the user gives / a connected service
    produced with the owner's yes (`references/AUDIO.md`).
@@ -126,7 +132,8 @@ models; ~4 GB RAM while speaking. Without it the narrator falls back to `adam` (
    storyboard. "3번 멘트 바꿔줘" → `lines.py plan.json set 3 "…"` (and `cap 3`), `lines.py plan.json preview 3`, send
    that short clip; then re-render the whole film (only changed lines are re-spoken) and check again. Many changes at
    once: `export` → the user edits the text → `import`; or the player's `?edit=1` page, whose "변경 복사" gives the commands.
-8. **Deliver.** The MP4 and the SRT; cover picks from `scripts/thumbs.py out/short.mp4 --out out/thumbs`; a
+8. **Deliver.** The MP4 and the SRT — what goes over a messenger is `scripts/share.py out/short.mp4` (720 px, AAC
+   48 kHz; `--compare` for a side by side with a reference edit, `--sheet` for a contact sheet); cover picks from `scripts/thumbs.py out/short.mp4 --out out/thumbs`; a
    one-paragraph post caption and hashtags in the user's language if asked. If a
    music model was used, the attribution line from `references/AUDIO.md` goes in the description.
 
@@ -153,6 +160,22 @@ models; ~4 GB RAM while speaking. Without it the narrator falls back to `adam` (
   what, which model, how many takes, rough cost, then wait. Generated audio is never committed.
 - **Footage is private.** Never commit or publish the user's clips, photos, renders or transcripts; `docs/` shows only
   code-made or owner-cleared material.
+
+### The owner's notes (2026-12-13, kept as rules)
+- "Vllo목소리는 저작권이 있어서 보내준 결과물영상의 목소리톤이랑 빠르기들어보고 우리만의 목소리 만들자" (and
+  not the owner's wife's voice) → measure a reference edit's tone and pace (`voice_profile.py`), design our own
+  (`voice_design.py`); never clone the app, a person or family.
+- "1 2 가 좋네" → ① `buddy` is the default narrator, ② `bestie` the female one. A new voice is offered next to them,
+  never swapped in silently.
+- The music is good now (after `music_pick.py`) → keep it as the music path (best of 4 takes by measurement, bar-true
+  loop); free only.
+- Unset choices → suggest presets (music with 10 s samples), list voices when asked, follow what the user did say.
+- Line changes must be easy without a screen → numbered script (`lines.py`), `preview N`, the player's `?edit=1`.
+- "맛깔나게, 센스 있게, 요즘 MZ 말투랑 유행어" → tone presets, default `mz`, `tone.py` in `check.py`.
+- "카톡으로 보냈더니 목소리만 늘어진 괴물 목소리" → every MP4 out at AAC 44.1 / 48 kHz (`check.py` fails others); send
+  copies made by `share.py`.
+- "머지해줘 … 대화에만 남아있는 … 전부 깃에" → every tool, number and pitfall of a session goes into this folder
+  (scripts, `references/VOICES.md`, `references/LESSONS.md`) in the PR that made it.
 
 ## Contract
 - `render.py` is deterministic for a plan: the same plan gives the same frames and the same narration take (the TTS

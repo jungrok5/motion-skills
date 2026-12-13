@@ -40,7 +40,9 @@ check.
 **Voices:** our own designed voices (Qwen3-TTS, Apache-2.0, local CPU — a voice made from a text description, never
 cloned): `buddy` (default narrator), `bestie`, `chirp` (a punchline voice), `cozy`, `critic`, `dryman`, `diary`;
 `scripts/presets.py voices --sample "<line>"`. Needs `scripts/setup.sh --voices` once; otherwise Supertonic 3 (`adam`,
-instant, 31 languages; `scripts/voices.py "<line>"`).
+instant, 31 languages; `scripts/voices.py "<line>"`). A new voice: `scripts/voice_design.py`; matching a reference
+edit's tone and pace: `scripts/voice_profile.py` — `references/VOICES.md`. Sending a render over a messenger:
+`scripts/share.py out/short.mp4` (720 px, AAC 48 kHz).
 
 **Tone:** `mz` (default), `warm`, `review`, `sitcom`, `mono` — `references/TONE.md`; `check.py` warns when lines just describe
 the picture. **Changing a line:** `scripts/lines.py plan.json` shows the numbered script; `set 3 "…"`, `preview 3`.
