@@ -14,15 +14,18 @@
     so both are cut around
 - **Platform / length:** Shorts / Reels, ~30 s, 1080×1920.
 - **Persona / tone:** a calm weekend diary, 반말, one short line a shot.
-- **Voice:** `adam` (VLLO's "애덤", locally Supertonic M1, speed 1.2, pitch −3). **Music:** local AI (Magenta RT 2), "warm lo-fi weekend vlog, acoustic guitar, soft
-  rhodes piano, light brushed drums, 90 bpm", seed 3, ducked under the voice. Credit in the post: "Music: Magenta RealTime 2 ©
+- **Tone:** `mz` — reactions and twists, not a tour of the plate: 정성 반칙, 폼 미쳤다, 그냥 느좋 (3 slang words).
+- **Voice:** `bestie` (our designed voice, the owner's pick ②; Qwen3-TTS). **Music:** local AI (Magenta RT 2), best of 4 takes, a 4-bar loop at 90 bpm, cuts on
+  the beat, -11 dB, ducked 0.55 under the voice:
+  `python3 ../../scripts/music_pick.py --prompt "acoustic guitar fingerpicking, warm cozy folk pop, light percussion, shaker" --seconds 34 --out music/bgm.wav`
+  (seed 2 wins, score 3.37). Credit in the post: "Music: Magenta RealTime 2 ©
   Google LLC, CC BY 4.0". (Without the model: `"music": {"engine": "procedural", "mood": "cozy", "bpm": 90}`.)
 - **Look:** `pop` captions, warm yellow `#ffc94d` accent, `film` look.
 - **Hook:** the finished tulip, tight and pulling out — the prettiest frame of the day first — with "주말 하루 / [꽉] 채우기".
 - **Story (the day in order):** lunch: rice (whip = arriving) → the egg (punch, sparkle) → all six cards joined by thread (zoom-through,
   "점심 완성" label) → dessert: the pour, fast, its own pour sound under the line → the tulip (flash, heart) → dusk walk in the
   pines (fade) → night: the laundromat in the snow (whip) → slow push in, closing line, outro "다음 주말도 [기대 중]".
-- **Kept voices:** none (no one speaks); the pour keeps its own sound at 0.35.
+- **Kept voices:** none (no one speaks); the pour keeps its own sound at 0.12 (at 0.25 it smudged the line over it: CER 0.24 → 0.06).
 
 ## Stills review
 1. Shot 1 stops the scroll — the tulip big, title clear of the cup.

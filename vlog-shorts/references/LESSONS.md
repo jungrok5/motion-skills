@@ -30,3 +30,51 @@ Problem → cause → fix. Add one whenever something goes wrong.
   what the push-in can show and remaps the focus (`web_crop`), and exports at 1.25× the canvas, JPEG 70.
 - **VLLO's voice was "애덤"** (the owner's note). → matched locally by numbers (pitch range, timbre profile, pace) against the
   VLLO render: Supertonic M1, speed 1.2, pitch −3 — the `adam` preset. Paid "Adam" (ElevenLabs) only with the owner's yes.
+- **"The music is too simple"** (the owner, on the weekend example). Measured, not guessed: that take had almost no low
+  end (bass share 0.05), a weak beat (0.28) and 28 clicks, and the mix sat it ~22 dB under the narration. → `music_pick.py`
+  (best of 4 seeds by measurement, then a bar-true loop of the best phrase: score −0.05 → 3.37), temperature 1.1 / cfg 2.2,
+  and the mix at -12 dB / duck 0.55. Free only — paid music (Suno, VARCO) stays off unless the owner asks for it.
+- **"The voice is too machine-like, and very different from VLLO's"** (the owner). Measured VLLO's two voices (Demucs to
+  lift the voice out of the music, Whisper word times, ECAPA to split speakers, pitch / pace / loudness per line): a male
+  narrator ~132 Hz, ±2.6 st, very fast 9.2 syllables/s; a high cute character voice ~350 Hz for punchlines. CLAP heard
+  every one of them — VLLO's too — as "synthetic", so it could not say why ours sounded worse; pitch movement alone did not
+  either (Supertonic moved as much). → the owner: VLLO's voices are copyrighted and family voices are out, so **design our
+  own**: Qwen3-TTS VoiceDesign from a description, locked with one reference take, spoken by 0.6B Base; tuned to the
+  measured tone and pace targets with `speed` / `pitch`. The owner picked ① `buddy` (default narrator) and ② `bestie`.
+- **"Bright, cheerful" in a voice description came out high** (a "bubbly woman" at 330–400 Hz, a "lively man" at
+  175–215 Hz). → say the register outright ("low-pitched … baritone", "medium-low alto, not high-pitched"), make 2–3
+  seeded takes, keep the closest to the target, and fine-tune with `pitch` (±2 st, formants kept). Pitch trackers
+  disagree on high voices (pYIN vs YIN gave 336 vs 207 Hz for one take) — the ear decides.
+- **"Lines read like a description, not a Short"** (the owner: 맛깔나게, 센스 있게, 요즘 MZ 말투랑 유행어). → tone presets
+  and `references/TONE.md`; `tone.py` (in `check.py`) flags lines with no reaction, slang outside the tone's range, dated
+  or demeaning words. The weekend example's first script had 7 of 9 lines flagged; rewritten, 0.
+- **Changing one line meant re-rendering and re-speaking everything.** → per-line voice cache (`cache/voice/`), `lines.py`
+  for numbered edits, `render.py --shots A-B` for a clip around the change.
+- **Sent over KakaoTalk, the voice turned into a slowed, deep "monster" voice** (the owner). The MP4's AAC was 96 kHz:
+  ffmpeg's `loudnorm` works at 192 kHz and, with no output rate given, the encoder kept 96 kHz; messengers that
+  re-encode read it as 48 kHz — half speed, an octave down (the voice shows it most). → `render.py` ends the audio chain
+  with `aresample=48000` / `-ar 48000`; `check.py` fails any rate but 44.1 / 48 kHz. Any ffmpeg command that uses
+  `loudnorm` must say its output rate.
+- **Whisper's read-back is not the voice's fault every time.** It writes numbers as digits ("여섯 개" → "6개") and mishears
+  new slang ("폼 미쳤다" → "폰 미쳤다", "오픈런 각"), so CER 0.1–0.2 on such lines is Whisper. → `check.py` normalizes
+  what it can; above 0.15 listen before re-taking. A 44.1 kHz array given to faster-whisper reads as gibberish (CER ~0.9):
+  resample to 16 kHz first.
+- **Comma lists get long pauses.** "재료가 여섯 개, 나물, 고기, 달걀…" made 4 s lines and a halting read. → a list becomes
+  one beat ("재료가 여섯 개?") and the picture shows the rest.
+- **Clip sound buried a line on a fast-forward shot** (CER 0.24 with `orig` 0.25: sped-up ambience is loud and busy). →
+  `orig` ≤ 0.12 under narration on sped-up shots.
+- **Picking a take by ear costs a render.** Two lines missed (one 4.1 s, one misread) → render the line alone with a few
+  `say_seed` values, measure length and CER, set the best seed in the plan (`lines.py take`).
+- **The music's bpm in a preset was not the track's.** `music_pick` measured the loop at 71.4 bpm (half of what the prompt
+  asked; beat trackers pick an octave). → use the bpm `presets.py music --use` prints, and `beat_div 0.5` if cuts land
+  twice a beat.
+- **One heavy model at a time.** Qwen 1.7B in fp32 (~8 GB) beside other jobs was OOM-killed, and a preview took 5 min
+  under contention. → bf16, `VLOG_TTS_THREADS`, run Qwen / Magenta / Demucs one after another.
+- **Tools that would not run here:** UTMOS (needs `trust_remote_code`) → DistillMOS; MeloTTS (installs from GitHub) →
+  skipped; CosyVoice3 (no working PyPI package) → its Hugging Face space's code with CPU shims. CLAP heard every TTS voice,
+  VLLO's included, as "synthetic" → compare voices by prosody numbers, not embeddings (`references/VOICES.md`).
+- **Testing the player from a scratch folder:** Playwright is installed globally → `NODE_PATH=$(npm root -g)` and
+  `createRequire(import.meta.url)("playwright")`, or run the test from the repo (`node tools/site-check.mjs "" vlog-shorts/`).
+- **Everything the session learned stayed in scratch** (the owner: "대화에만 남아있는 … 전부 깃에"). → the listening,
+  designing and sharing tools are `scripts/voice_profile.py`, `voice_design.py`, `share.py`; the engine numbers and Qwen
+  quirks are `references/VOICES.md`; each designed preset carries `ref_f0` so another machine knows if its take differs.

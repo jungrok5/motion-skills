@@ -2,8 +2,8 @@
 """Text prompt -> background music WAV with Magenta RealTime 2 (small), CPU only.
 
     python3 music_gen.py --prompt "cheerful ukulele vlog, light percussion" \
-        --seconds 30 --out bgm.wav [--seed 7] [--temperature 1.3] [--topk 40] \
-        [--cfg 1.6] [--loop-from 10]
+        --seconds 30 --out bgm.wav [--seed 7] [--temperature 1.1] [--topk 40] \
+        [--cfg 2.2] [--loop-from 10]
 
 Pipeline (a Python port of the feed sequence in the demo Space
 blanchon/magenta-realtime-2-demo, src/lib/mrt2/*.ts):
@@ -302,9 +302,10 @@ def main():
     ap.add_argument("--seconds", type=float, default=30.0)
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=None)
-    ap.add_argument("--temperature", type=float, default=1.3, help="reference default 1.3")
+    ap.add_argument("--temperature", type=float, default=1.1,
+                    help="1.1 (the demo uses 1.3; 1.1 gave steadier beats and no clicks in our takes)")
     ap.add_argument("--topk", type=int, default=40, help="reference default 40")
-    ap.add_argument("--cfg", type=float, default=1.6, help="prompt adherence (MusicCoCa CFG)")
+    ap.add_argument("--cfg", type=float, default=2.2, help="prompt adherence (MusicCoCa CFG; demo 1.6, 2.2 held the style better)")
     ap.add_argument("--loop-from", type=float, default=0, metavar="SEC",
                     help="generate only SEC seconds, then loop them with a crossfade")
     ap.add_argument("--fade-out", type=float, default=1.5, help="seconds of fade at the end")

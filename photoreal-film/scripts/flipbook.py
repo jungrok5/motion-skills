@@ -52,7 +52,7 @@ def main():
     wav = film.out('score.wav')
     if not a.no_audio and os.path.exists(wav):
         audio = 'score.m4a'
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '80k',
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', wav, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000', '-ar', '48000', '-c:a', 'aac', '-b:a', '80k',
                         os.path.join(out, audio)], check=True)
         total += os.path.getsize(os.path.join(out, audio))
     shots = [dict(id=s['id'], start=(s['start'] + a.step - 1) // a.step, n=max(1, s['frames'] // a.step)) for s in film.shots]

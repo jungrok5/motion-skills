@@ -64,6 +64,9 @@ follows is the part of it that is not about that one game.
 - The title card only at the end; the repository's address on every frame; © and no-reuse on the card
   (`MEDIA-LICENSE.md`).
 - Show the range of what was made (morning to night, weathers, the far and the near), cut like a game's trailer.
+- Audio out at AAC 44.1 or 48 kHz, said explicitly (`-ar 48000`; `aresample=48000` after `loudnorm`, which runs at
+  192 kHz and otherwise leaves the file at 96 kHz). Messengers (KakaoTalk) play a higher rate at half speed: the owner got
+  a slowed "monster" voice (2026-12-13). Any copy sent to the owner goes out the same way.
 - Post copy: one text for every platform, current (research what is posted on X now, here and abroad), "made with AI"
   as the hook, no technical breakdown.
 

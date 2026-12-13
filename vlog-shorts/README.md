@@ -23,7 +23,7 @@ https://apps.apple.com/kr/app/vllo-%EB%B8%94%EB%A1%9C-ai-%EC%98%81%EC%83%81-%ED%
 ## Quick start
 
 ```bash
-bash vlog-shorts/scripts/setup.sh                          # pip packages; models download on first use (add --music for local AI music)
+bash vlog-shorts/scripts/setup.sh                          # pip packages; models download on first use (--music: local AI music, --voices: designed voices)
 python3 vlog-shorts/starter/make-footage.py                # stand-in footage, made in code
 cd vlog-shorts/starter
 python3 ../scripts/analyze.py footage --out analysis       # look: analysis/OVERVIEW.md + sheets/
@@ -37,11 +37,19 @@ With your own footage, put the clips in `footage/`, run `analyze.py`, and ask th
 <one line>". It writes `BRIEF.md` and `plan.json` (`references/PLAN.md`) for that footage. Then storyboard → render →
 check.
 
-**Voices:** Supertonic 3 (local, CPU, 31 languages). Sample all ten with `scripts/voices.py "<line>"`.
+**Voices:** our own designed voices (Qwen3-TTS, Apache-2.0, local CPU — a voice made from a text description, never
+cloned): `buddy` (default narrator), `bestie`, `chirp` (a punchline voice), `cozy`, `critic`, `dryman`, `diary`;
+`scripts/presets.py voices --sample "<line>"`. Needs `scripts/setup.sh --voices` once; otherwise Supertonic 3 (`adam`,
+instant, 31 languages; `scripts/voices.py "<line>"`). A new voice: `scripts/voice_design.py`; matching a reference
+edit's tone and pace: `scripts/voice_profile.py` — `references/VOICES.md`. Sending a render over a messenger:
+`scripts/share.py out/short.mp4` (720 px, AAC 48 kHz).
+
+**Tone:** `mz` (default), `warm`, `review`, `sitcom`, `mono` — `references/TONE.md`; `check.py` warns when lines just describe
+the picture. **Changing a line:** `scripts/lines.py plan.json` shows the numbered script; `set 3 "…"`, `preview 3`.
 
 **Music:** three options.
 - `bgm.py`: procedural moods, no licence questions.
-- `music_gen.py`: Magenta RealTime 2, local, CC-BY-4.0. Credit Google in the post.
+- `music_pick.py` (uses `music_gen.py`): Magenta RealTime 2, local, CC-BY-4.0 — best of 4 takes, looped by whole bars. Credit Google in the post.
 - Any track you supply as `music.file`.
 
 Paid services (VARCO Sound, ElevenLabs, Suno) are used only with the owner's yes (`references/AUDIO.md`).

@@ -1,5 +1,5 @@
 {
-  "topic": "퇴근길에 카페 들르기",
+  "topic": "퇴근길에 카페 들르기", "tone": "warm",
   "style": "clean", "accent": "#76d6a8", "filter": "bright",
   "voice": {"engine": "supertonic", "name": "F3", "speed": 1.08},
   "music": {"engine": "procedural", "mood": "cozy", "bpm": 92, "seed": 11},

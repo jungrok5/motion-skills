@@ -1,0 +1,351 @@
+{
+ "_": "Presets the skill offers when the user has not said. presets.py lists / previews them; render.py reads voices, check.py reads tones. Voices are our own designs (tone and pace targets from listening to a VLLO-style edit; nobody's voice is cloned).",
+ "voices": {
+  "buddy": {
+   "label": "친구 내레이터 (남)",
+   "desc": "20대 후반 남성, 따뜻하고 살짝 허스키한 중저음, 빠르고 경쾌한 브이로그 내레이션 — 기본 내레이터 (오너 선택)",
+   "tones": [
+    "mz",
+    "warm"
+   ],
+   "engine": "qwen3",
+   "name": "buddy",
+   "design": "A Korean man in his late twenties with a low-pitched, warm, slightly husky and slightly nasal baritone voice. He narrates his daily vlog fast and lively, playful, with bouncy intonation on his reactions, casual and friendly like talking to a close friend.",
+   "ref_text": "와, 드디어 왔다! 웨이팅 장난 아니었는데, 이거 하나 먹으려고 버틴 거잖아. 근데 진짜 맛있어.",
+   "design_seed": 4,
+   "ref_f0": 151,
+   "speed": 1.22,
+   "pitch": -2,
+   "default": true
+  },
+  "bestie": {
+   "label": "텐션 여사친 (여)",
+   "desc": "20대 중반 여성, 생기 있는 알토, 빠르고 표정 많은 말투 — 여성 내레이터 기본 (오너 선택)",
+   "tones": [
+    "mz"
+   ],
+   "engine": "qwen3",
+   "name": "bestie",
+   "design": "A Korean woman in her mid twenties with a medium-low, warm and lively alto voice, energetic and expressive, fast casual pace, like a vlogger excitedly talking to her friends. Not high-pitched.",
+   "ref_text": "대박, 여기 분위기 미쳤다! 나 이런 데 완전 좋아하잖아. 일단 사진부터 찍고 시작할게.",
+   "design_seed": 5,
+   "ref_f0": 328,
+   "speed": 1.22,
+   "pitch": 0
+  },
+  "chirp": {
+   "label": "리액션 캐릭터",
+   "desc": "아주 높고 귀여운 캐릭터 목소리 — 펀치라인 한두 번용 (say_voice)",
+   "tones": [
+    "mz",
+    "sitcom"
+   ],
+   "engine": "qwen3",
+   "name": "chirp",
+   "design": "A very cute, high-pitched, bright and slightly nasal cartoon character voice of a young Korean girl, bouncy and playful, sweet short exclamations, like a mascot reacting in a variety show.",
+   "ref_text": "우와, 바삭바삭! 쫄깃쫄깃! 이거 완전 맛있잖아요! 하나 더 주세요!",
+   "design_seed": 1,
+   "ref_f0": 488,
+   "speed": 1.1,
+   "pitch": 3
+  },
+  "cozy": {
+   "label": "다정한 일상 (여)",
+   "desc": "20대 후반 여성, 차분하고 따뜻한, 미소 섞인 대화 톤",
+   "tones": [
+    "warm",
+    "mono"
+   ],
+   "engine": "qwen3",
+   "name": "cozy",
+   "design": "A calm, soft-spoken Korean woman in her late twenties, warm and relaxed, a gentle smile in the voice, natural unhurried conversational pace, cozy and kind.",
+   "ref_text": "오늘은 좀 천천히 걸어 보기로 했어. 햇빛이 좋아서 괜히 기분이 좋더라. 커피도 맛있고.",
+   "design_seed": 1,
+   "ref_f0": 211,
+   "speed": 1.08,
+   "pitch": 0
+  },
+  "critic": {
+   "label": "솔직 리뷰어 (여)",
+   "desc": "30대 초반 여성, 또렷하고 자신감 있는 존댓말 리뷰 톤",
+   "tones": [
+    "review"
+   ],
+   "engine": "qwen3",
+   "name": "critic",
+   "design": "A Korean woman in her early thirties with a calm medium-low alto voice, clear crisp articulate delivery, confident and witty like a popular food reviewer, brisk pace, polite speech.",
+   "ref_text": "결론부터 말씀드릴게요. 가격은 좀 세요. 대신 양이 반칙이에요. 재방문 의사, 있습니다.",
+   "design_seed": 3,
+   "ref_f0": 215,
+   "speed": 1.1,
+   "pitch": 0
+  },
+  "dryman": {
+   "label": "시트콤 해설 (남)",
+   "desc": "40대 남성, 낮고 건조한 다큐 해설 톤, 무표정 개그 타이밍",
+   "tones": [
+    "sitcom"
+   ],
+   "engine": "qwen3",
+   "name": "dryman",
+   "design": "A deep, dry, deadpan Korean male narrator in his forties, documentary style, serious and calm with subtle comic timing, measured pace, low resonant voice.",
+   "ref_text": "계획은 완벽했다. 적어도 그때까지는. 그리고 정확히 삼십 분 뒤, 그는 같은 자리에 서 있었다.",
+   "design_seed": 2,
+   "ref_f0": 131,
+   "speed": 1.0,
+   "pitch": 0
+  },
+  "diary": {
+   "label": "감성 독백 (여)",
+   "desc": "부드럽고 숨결 섞인 조용한 목소리, 느리고 차분한 밤 일기 톤",
+   "tones": [
+    "mono",
+    "warm"
+   ],
+   "engine": "qwen3",
+   "name": "diary",
+   "design": "A soft, slightly breathy young Korean woman speaking quietly and slowly, reflective and intimate like a diary voice-over at night, gentle and tender.",
+   "ref_text": "바람이 조금 차가워졌다. 이런 날은 오래 기억하고 싶어. 다음 계절에도, 여기 다시 올래.",
+   "design_seed": 1,
+   "ref_f0": 216,
+   "speed": 0.92,
+   "pitch": 0
+  },
+  "adam": {
+   "label": "애덤 느낌",
+   "desc": "중저음 남성, 빠르고 경쾌한 브이로그 내레이션 — Supertonic, 빠름(설치 없이 바로)",
+   "engine": "supertonic",
+   "name": "M1",
+   "speed": 1.2,
+   "pitch": -3,
+   "tones": [
+    "mz"
+   ]
+  }
+ },
+ "music": {
+  "folk": {
+   "label": "어쿠스틱 포크",
+   "desc": "핑거피킹 기타, 셰이커 — 따뜻한 일상, 나들이, 카페",
+   "bpm": 90,
+   "prompt": "acoustic guitar fingerpicking, warm cozy folk pop, light percussion, shaker",
+   "fallback": {
+    "mood": "cozy",
+    "bpm": 90
+   }
+  },
+  "lofi": {
+   "label": "로파이",
+   "desc": "먼지 낀 드럼, 일렉 피아노 — 집콕, 작업, 밤 산책, 요리",
+   "bpm": 80,
+   "prompt": "lo-fi hip hop, dusty laid back drums, mellow electric piano chords, warm bass, vinyl crackle",
+   "fallback": {
+    "mood": "cozy",
+    "bpm": 80
+   }
+  },
+  "bossa": {
+   "label": "보사노바 카페",
+   "desc": "나일론 기타, 브러시 드럼 — 브런치, 디저트, 카페 투어",
+   "bpm": 100,
+   "prompt": "bossa nova, nylon string guitar, soft brushed drums, upright bass, relaxed cafe jazz",
+   "fallback": {
+    "mood": "dreamy",
+    "bpm": 100
+   }
+  },
+  "pop": {
+   "label": "업비트 팝",
+   "desc": "박수, 펀치 있는 드럼 — 팝업, 쇼핑, 언박싱, 챌린지",
+   "bpm": 118,
+   "prompt": "upbeat bright pop, handclaps, punchy drums, catchy synth plucks, bouncy bass",
+   "fallback": {
+    "mood": "bright",
+    "bpm": 118
+   }
+  },
+  "citypop": {
+   "label": "시티팝",
+   "desc": "펑키 베이스, 일렉 피아노 — 야경, 드라이브, 여행, 쇼핑몰",
+   "bpm": 108,
+   "prompt": "80s city pop, funky slap bass, electric piano, groovy drums, glossy synth pads",
+   "fallback": {
+    "mood": "hype",
+    "bpm": 108
+   }
+  },
+  "piano": {
+   "label": "잔잔한 피아노",
+   "desc": "솔로 피아노, 부드러운 패드 — 감성, 여행 마무리, 회고",
+   "bpm": 72,
+   "prompt": "calm gentle solo piano, warm soft ambient pad, slow and tender",
+   "fallback": {
+    "mood": "dreamy",
+    "bpm": 72
+   }
+  }
+ },
+ "tones": {
+  "mz": {
+   "label": "MZ 텐션",
+   "default": true,
+   "slang": [
+    2,
+    4
+   ],
+   "polite": false,
+   "desc": "반말, 리액션·속마음·반전·과장. 유행어 2–4개. 말끝이 살아 있다",
+   "examples": [
+    "웨이팅 40분? 오히려 좋아",
+    "한 입 먹자마자 텐션 폭발",
+    "이 조합 누가 만들었냐 진짜"
+   ]
+  },
+  "warm": {
+   "label": "다정한 일상",
+   "slang": [
+    0,
+    1
+   ],
+   "polite": false,
+   "desc": "다정한 반말, 작은 감정과 디테일. 과장 없이 포근하게",
+   "examples": [
+    "오늘은 좀 천천히 가기로 했어",
+    "이 빛이 좋아서 한참 서 있었어",
+    "별거 아닌데 괜히 기분 좋더라"
+   ]
+  },
+  "review": {
+   "label": "솔직 리뷰어",
+   "slang": [
+    0,
+    2
+   ],
+   "polite": true,
+   "desc": "존댓말, 판정 → 이유. 가격·양·맛을 숫자로, 아쉬운 점도 한 줄",
+   "examples": [
+    "결론부터, 재방문 의사 있어요",
+    "가격은 좀 세요. 대신 양이 반칙이에요",
+    "단점은 하나, 웨이팅이 길어요"
+   ]
+  },
+  "sitcom": {
+   "label": "시트콤 내레이션",
+   "slang": [
+    0,
+    2
+   ],
+   "polite": false,
+   "desc": "3인칭 해설자처럼 담담하게, 아이러니와 복선. 화면과 말이 살짝 어긋나야 웃기다",
+   "examples": [
+    "그때까지만 해도 그는 몰랐다",
+    "계획은 완벽했다. 계획만",
+    "그리고 세 시간 뒤, 같은 자리"
+   ]
+  },
+  "mono": {
+   "label": "감성 독백",
+   "slang": [
+    0,
+    0
+   ],
+   "polite": false,
+   "desc": "짧고 느리게, 여백. 감각(빛·소리·온도)과 마음 한 줄. 유행어 없음",
+   "examples": [
+    "바람이 조금 차가워졌다",
+    "이런 날은 오래 기억하고 싶어",
+    "다음 계절에도 여기 올래"
+   ]
+  }
+ },
+ "slang": {
+  "_": "Counted by check.py (tone). fresh = in use now; stale = sounds dated, warn; banned = demeaning, fail. Refresh 'fresh' when the owner calls one dated.",
+  "fresh": [
+   "미쳤다",
+   "미쳤어",
+   "미쳤네",
+   "미친",
+   "레전드",
+   "찐",
+   "킹받",
+   "킹정",
+   "갓생",
+   "오히려 좋아",
+   "럭키비키",
+   "맛도리",
+   "느좋",
+   "추구미",
+   "도파민",
+   "텐션",
+   "가보자고",
+   "폼 미쳤",
+   "그 잡채",
+   "저세상",
+   "존맛",
+   "개맛있",
+   "꿀조합",
+   "득템",
+   "오픈런",
+   "인생샷",
+   "국룰",
+   "아보하",
+   "스불재",
+   "극락",
+   "알잘딱깔센",
+   "이거지",
+   "반칙",
+   "치트키",
+   "플렉스",
+   "실화",
+   "ㄹㅇ",
+   "레게노",
+   "완내스",
+   "킹갓"
+  ],
+  "stale": [
+   "존맛탱",
+   "JMT",
+   "꿀잼",
+   "핵인싸",
+   "인싸",
+   "갑분싸",
+   "띵작",
+   "실화냐",
+   "레알",
+   "짱짱맨",
+   "안습",
+   "지못미",
+   "뭥미",
+   "오지다",
+   "오지고",
+   "지린다",
+   "지리고",
+   "쩐다",
+   "쩔어",
+   "중꺾마",
+   "갬성",
+   "소확행",
+   "열일",
+   "넘사벽",
+   "버카충"
+  ],
+  "banned": [
+   "급식충",
+   "맘충",
+   "틀딱",
+   "한남",
+   "김치녀",
+   "된장녀",
+   "잼민이",
+   "설명충",
+   "진지충",
+   "개저씨",
+   "병신",
+   "애자",
+   "장애인 같",
+   "벙어리",
+   "절름발이"
+  ]
+ },
+ "_ref_f0": "ref_f0: median pitch (pYIN, Hz) of the designed reference take as made here — tts.py warns when a fresh take on another machine is more than 8% off (voice_design.py writes it)."
+}

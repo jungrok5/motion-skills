@@ -16,18 +16,35 @@
   #tm { font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; font-size: 12px; }
   #note { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #aaa; background: rgba(0,0,0,.5);
           padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  /* ?edit=1 — the numbered script beside the preview: change words, hear them, copy the changes back as lines.py commands */
+  body.edit { overflow: auto; }
+  body.edit #wrap { height: auto; min-height: 100%; grid-template-columns: auto minmax(280px, 440px); gap: 16px; align-items: start; padding: 12px; box-sizing: border-box; }
+  body.edit canvas { height: min(calc(100vh - 24px), 900px); position: sticky; top: 12px; }
+  body.edit #ui { position: fixed; left: 12px; transform: none; bottom: 12px; }
+  #ed { display: none; }
+  body.edit #ed { display: block; font-size: 13px; padding-bottom: 64px; }
+  #ed h2 { font-size: 15px; margin: 0 0 4px; } #ed p { margin: 0 0 10px; color: #aaa; font-size: 12px; }
+  .row { border: 1px solid #2a2a30; border-radius: 8px; padding: 8px; margin-bottom: 8px; cursor: pointer; }
+  .row.on { border-color: #ffd640; } .row.changed { background: #1d1a0c; }
+  .row b { color: #ffd640; margin-right: 6px; } .row small { color: #888; }
+  .row input { width: 100%; box-sizing: border-box; margin-top: 4px; background: #15151a; color: #eee; border: 1px solid #333; border-radius: 6px; padding: 5px 6px; font: inherit; }
+  #out { width: 100%; box-sizing: border-box; min-height: 90px; background: #15151a; color: #cfe; border: 1px solid #333; border-radius: 6px; font: 12px/1.4 ui-monospace, monospace; }
+  @media (max-width: 760px) { body.edit #wrap { grid-template-columns: 1fr; } body.edit canvas { position: static; height: 70vh; } body.edit #ui { position: sticky; } }
 </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="c" width="540" height="960"></canvas>
   <div id="note">미리보기: 스틸 + 브라우저 음성 · 실제 MP4는 render.py</div>
+  <div id="ed"><h2>멘트 편집</h2><p>번호는 스토리보드·lines.py와 같아요. 고치고 ▶로 들어본 뒤 “변경 복사” → 채팅에 붙여넣기.</p>
+    <div id="rows"></div><button id="copy" type="button">변경 복사</button> <small id="cnt"></small><textarea id="out" readonly aria-label="변경 명령"></textarea></div>
   <div id="ui"><button id="play" type="button">▶ 재생</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="위치"><span id="tm">0.0 / 0.0</span></div>
 </div>
 <script>
 // Plays a plan exported with `render.py plan.json out/web --web`: the shot stills with their Ken Burns push, the same
 // caption / title / sticker images the MP4 uses, the transitions, narration through the browser's own voice
 // (speechSynthesis) and a small WebAudio version of the procedural music. A preview of the edit, not the film.
+// ?edit=1 adds the numbered script: edit a line or caption, play it, "변경 복사" gives lines.py commands to paste back.
 const q = new URLSearchParams(location.search);
 const SRC = q.get('src') || 'short.json';
 const base = SRC.includes('/') ? SRC.slice(0, SRC.lastIndexOf('/') + 1) : '';
@@ -70,15 +87,56 @@ function frame(T) {
   if (doc.title && T < doc.title.until) overlay(doc.title.img, W / 2, doc.title.y * H, pop(T - .1), T < doc.title.until - .2 ? 1 : (doc.title.until - T) / .2);
   for (const st of s.stickers) { const lt = tt - st.at; if (lt > 0 && lt < st.dur)
     overlay(st.img, st.x * W, st.y * H + 2 * Math.sin(lt * 3.1), pop(lt) * (1 + .03 * Math.sin(lt * 7)), Math.min(1, (st.dur - lt) / .15), st.wobble * Math.sin(lt * 5.5)); }
-  if (s.cap) overlay(s.cap.img, W / 2, s.cap.y * H, pop(tt - doc.lead + .05), Math.min(1, (s.d - tt) / .08));
+  if (s.capEdit != null) capText(s.capEdit, W / 2, (s.cap ? s.cap.y : .69) * H, pop(tt - doc.lead + .05));
+  else if (s.cap) overlay(s.cap.img, W / 2, s.cap.y * H, pop(tt - doc.lead + .05), Math.min(1, (s.d - tt) / .08));
+  if (EDIT && i !== curRow) markRow(i);
   if (doc.outro && i === doc.shots.length - 1 && tt > s.d - doc.outro.dur) overlay(doc.outro.img, W / 2, doc.outro.y * H, pop(tt - (s.d - doc.outro.dur)));
   // narration: the browser's own voice, at each line's cut + lead
-  if (playing && s.say && !said.has(i) && tt >= doc.lead && tt < s.d - .3 && 'speechSynthesis' in window) {
-    said.add(i); const u = new SpeechSynthesisUtterance(s.say); u.lang = doc.lang === 'ko' ? 'ko-KR' : doc.lang;
+  const say = s.sayEdit ?? s.say;
+  if (playing && say && !said.has(i) && tt >= doc.lead && tt < s.d - .3 && 'speechSynthesis' in window) {
+    said.add(i); const u = new SpeechSynthesisUtterance(say); u.lang = doc.lang === 'ko' ? 'ko-KR' : doc.lang;
     u.rate = Math.min(1.6, doc.speed * 1.05); u.onstart = () => audio && audio.duck(true); u.onend = () => audio && audio.duck(false);
     speechSynthesis.speak(u);
   }
   seekEl.value = Math.round(T / doc.total * 1000); tmEl.textContent = `${T.toFixed(1)} / ${doc.total.toFixed(1)}`;
+}
+
+// edit mode: a caption that was changed is drawn as text (the real look comes from render.py)
+function capText(txt, x, y, sc) {
+  if (!txt || sc <= .01) return; const W = cv.width, lines = txt.split('\\n'), fs = Math.round(W * .062);
+  cx.save(); cx.translate(x, y); cx.scale(sc, sc); cx.font = `900 ${fs}px system-ui, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.lineJoin = 'round'; cx.lineWidth = fs * .22; lines.forEach((l, k) => { const yy = (k - (lines.length - 1) / 2) * fs * 1.2;
+    const plain = l.replace(/[\[\]]/g, ''); cx.strokeStyle = '#111'; cx.strokeText(plain, 0, yy); cx.fillStyle = '#fff'; cx.fillText(plain, 0, yy); });
+  cx.restore();
+}
+const EDIT = q.get('edit') === '1'; let curRow = -1;
+function markRow(i) { curRow = i; document.querySelectorAll('.row').forEach((r, k) => r.classList.toggle('on', +r.dataset.i === i)); }
+const qs = s => "'" + s.replace(/'/g, "'\\''") + "'";
+function changes() {
+  const cmds = [];
+  doc.shots.forEach((s, i) => {
+    const say = s.sayEdit != null && s.sayEdit !== (s.say || '') ? s.sayEdit : null, cap = s.capEdit != null && s.capEdit !== (s.cap ? s.cap.text.replace(/\n/g, '\\n') : '') ? s.capEdit : null;
+    if (say != null) cmds.push(`lines.py plan.json set ${i + 1} ${qs(say)}` + (cap != null ? ` --cap ${qs(cap)}` : ''));
+    else if (cap != null) cmds.push(`lines.py plan.json cap ${i + 1} ${qs(cap)}`);
+  });
+  return cmds;
+}
+function editor() {
+  document.body.classList.add('edit'); const box = document.getElementById('rows');
+  doc.shots.forEach((s, i) => {
+    const r = document.createElement('div'); r.className = 'row'; r.dataset.i = i;
+    const capTxt = s.cap ? s.cap.text.replace(/\n/g, '\\n') : '';
+    r.innerHTML = `<b>${i + 1}</b><small>${s.t0.toFixed(1)}s · ${s.d.toFixed(1)}s${s.speech ? ' · 실제 음성' : ''}</small>`;
+    const a = document.createElement('input'); a.value = s.say || ''; a.placeholder = s.speech ? '(원본 소리)' : '멘트'; a.disabled = !!s.speech; a.setAttribute('aria-label', `${i + 1}번 멘트`);
+    const c = document.createElement('input'); c.value = capTxt; c.placeholder = '캡션 (줄바꿈 \\n, 강조 [단어])'; c.setAttribute('aria-label', `${i + 1}번 캡션`);
+    const upd = () => { s.sayEdit = a.value; s.capEdit = c.value !== capTxt ? c.value : null; if (a.value === (s.say || '')) s.sayEdit = null;
+      r.classList.toggle('changed', s.sayEdit != null || s.capEdit != null); const n = changes().length; document.getElementById('cnt').textContent = n ? `${n}개 변경` : ''; };
+    a.oninput = c.oninput = upd;
+    r.onclick = e => { if (e.target.tagName === 'INPUT') return; stop(); t = s.t0 + Math.min(.9, s.d * .5); cover = false; markRow(i); };
+    r.append(a, c); box.append(r);
+  });
+  document.getElementById('copy').onclick = async () => { const txt = changes().join('\n') || '(변경 없음)'; const o = document.getElementById('out'); o.value = txt;
+    try { await navigator.clipboard.writeText(txt); } catch (e) { o.select(); } };
 }
 
 // a small WebAudio cousin of scripts/bgm.py: chord stabs, bass, plucks, light drums, by mood
@@ -125,6 +183,7 @@ seekEl.oninput = () => { cover = false; t = seekEl.value / 1000 * doc.total; if 
   const names = [doc.title?.img, doc.outro?.img, ...doc.shots.flatMap(s => [s.img, s.cap?.img, ...s.stickers.map(x => x.img)])].filter(Boolean);
   await Promise.all(names.map(async n => { imgs[n] = await load(n); }));
   if (cover && doc.title) t = Math.min(1, doc.title.until * .5);  // the still shows the title card; play starts at 0
+  if (EDIT) editor();
   window.__ready = true; requestAnimationFrame(n => { last = n; tick(n); });
 })();
 </script>

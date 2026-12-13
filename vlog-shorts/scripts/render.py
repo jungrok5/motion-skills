@@ -7,6 +7,7 @@ Usage (from the project folder):
   python3 <skill>/scripts/render.py plan.json out/preview.mp4 --preview # half size, fast
   python3 <skill>/scripts/render.py plan.json out/board.jpg --storyboard # one captioned frame per shot
   python3 <skill>/scripts/render.py plan.json out/web --web             # stills + overlays for player/index.html
+  python3 <skill>/scripts/render.py plan.json out/line03.mp4 --preview --shots 2-4  # just around line 3 (lines.py preview)
 
 Writes out/short.mp4, out/short.srt (captions) and out/short.timing.json (read by check.py).
 The plan format is references/PLAN.md.
@@ -18,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import FONT_DIR, HERE, SR, probe, resolve, detect_faces  # noqa: E402
 import bgm as bgmlib  # noqa: E402
+import tts  # noqa: E402
 
 W0, H0 = 1080, 1920
 
@@ -30,34 +32,11 @@ def load_plan(path):
     d.setdefault("size", [W0, H0]); d.setdefault("fps", 30)
     d.setdefault("style", "pop"); d.setdefault("accent", "#ffd640")
     d.setdefault("filter", "none"); d.setdefault("blur_faces", False)
-    d.setdefault("voice", {})
-    for k, val in VOICE_PRESETS.get(d["voice"].get("name"), {}).items():  # "adam" → M1 + speed + pitch
-        if k == "name" or k not in d["voice"]: d["voice"][k] = val
-    d["voice"].setdefault("engine", "supertonic"); d["voice"].setdefault("name", "F2")
-    d["voice"].setdefault("speed", 1.12); d["voice"].setdefault("lead", 0.12); d["voice"].setdefault("pitch", 0)
-    d.setdefault("music", {"engine": "procedural"}); d.setdefault("music_db", -15)
+    d["voice"] = tts.resolve(d.get("voice") or {})  # a preset id in name ("adam") → its engine / name / speed / pitch
+    d["voice"].setdefault("lead", 0.12)
+    d.setdefault("music", {"engine": "procedural"}); d.setdefault("music_db", -12)
     d.setdefault("beat_sync", False); d.setdefault("cap_y", 0.69)
     return plan, base
-
-
-# Local stand-ins for VLLO's AI voices, matched by ear-free numbers (pitch range, timbre, pace) against a VLLO render.
-VOICE_PRESETS = {
-    "adam": {"name": "M1", "speed": 1.2, "pitch": -3},   # VLLO "애덤": mid male, ~150 Hz, quick (6–7 syllables/s)
-}
-
-
-def pitch_shift(x, semitones):
-    """Shift pitch, keep length and formants (ffmpeg rubberband; asetrate fallback keeps length too)."""
-    if not semitones: return x
-    r = 2 ** (semitones / 12)
-    af = f"rubberband=pitch={r:.5f}:formant=preserved"
-    run = lambda f: subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f,
-                                    "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True)
-    p = run(af)
-    if p.returncode or not p.stdout:
-        p = run(f"asetrate={SR * r:.0f},aresample={SR},atempo={1 / r:.5f}")
-    y = np.frombuffer(p.stdout, np.float32)
-    return y if len(y) else x
 
 
 def hexrgb(h):
@@ -72,33 +51,21 @@ def load_audio(path, mono=True):
     return a if mono else a.reshape(-1, 2)
 
 
-def trim(x, thr=0.02):
-    a = np.abs(x)
-    if a.max() <= 0: return x
-    idx = np.where(a > thr * a.max())[0]
-    return x[max(0, idx[0] - 400): idx[-1] + 2000]
-
-
 def narration(plan, base):
-    """One trimmed mono clip per shot (None where the shot has no line)."""
-    v = plan["voice"]; tts = style = None; out = []
-    for s in plan["shots"]:
+    """One trimmed mono clip per shot (None where the shot has no line). Lines are cached per voice + words + seed in
+    <project>/cache/voice/, so changing one line re-speaks only that line."""
+    v = plan["voice"]; out = [None] * len(plan["shots"]); items = []
+    for i, s in enumerate(plan["shots"]):
         if s.get("say_file"):
-            out.append(trim(load_audio(resolve(base, s["say_file"])))); continue
-        if not s.get("say"):
-            out.append(None); continue
-        if v["engine"] != "supertonic":
-            raise SystemExit(f"voice engine {v['engine']!r}: give each line a say_file (see references/AUDIO.md)")
-        if tts is None:
-            from supertonic import TTS
-            tts = TTS(model=v.get("model", "supertonic-3"))
-            style = tts.get_voice_style(v["name"])
-        np.random.seed(zlib.crc32(f"{v['name']}|{s['say']}|{s.get('say_seed', 0)}".encode()))  # same line → same take
-        wav, _ = tts.synthesize(s["say"], voice_style=style, lang=v.get("lang", "ko"), speed=s.get("say_speed", v["speed"]))
-        x = wav.squeeze().astype(np.float32)
-        if tts.sample_rate != SR:
-            x = np.interp(np.arange(int(len(x) * SR / tts.sample_rate)) * tts.sample_rate / SR, np.arange(len(x)), x).astype(np.float32)
-        out.append(trim(pitch_shift(x, s.get("say_pitch", v["pitch"]))))
+            out[i] = tts.trim(load_audio(resolve(base, s["say_file"]))); continue
+        if not s.get("say"): continue
+        sv = tts.resolve(s["say_voice"], v) if s.get("say_voice") else dict(v)  # a second voice for a punchline
+        if "say_speed" in s: sv["speed"] = s["say_speed"]
+        if "say_pitch" in s: sv["pitch"] = s["say_pitch"]
+        sv.pop("lead", None)
+        items.append((i, (sv, s["say"], s.get("say_seed", 0))))
+    for (i, _), x in zip(items, tts.lines([it for _, it in items], os.path.join(base, "cache", "voice"))):
+        out[i] = x
     return out
 
 
@@ -167,12 +134,13 @@ def mrt2_music(plan, base, m, total):
     """Local AI music (Magenta RealTime 2) from m['prompt'], cached per prompt / seed / length.
     Give m['seconds'] (a little over the film) so re-timing the cut does not regenerate the track."""
     secs = float(m.get("seconds") or math.ceil(total + 1))
-    key = zlib.crc32(f"{m['prompt']}|{m.get('seed', 7)}|{secs}|{m.get('loop_from', 0)}".encode())
+    temp, cfg = float(m.get("temperature", 1.1)), float(m.get("cfg", 2.2))
+    key = zlib.crc32(f"{m['prompt']}|{m.get('seed', 7)}|{secs}|{m.get('loop_from', 0)}|{temp}|{cfg}".encode())
     path = os.path.join(base, "music", f"mrt2_{key:08x}.wav")
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         cmd = [sys.executable, os.path.join(HERE, "music_gen.py"), "--prompt", m["prompt"], "--seconds", str(secs),
-               "--seed", str(m.get("seed", 7)), "--out", path]
+               "--seed", str(m.get("seed", 7)), "--temperature", str(temp), "--cfg", str(cfg), "--out", path]
         if m.get("loop_from"): cmd += ["--loop-from", str(m["loop_from"])]
         print("music: Magenta RT 2 —", m["prompt"], flush=True)
         subprocess.run(cmd, check=True)
@@ -230,7 +198,7 @@ def mix_audio(plan, base, shots, tl, voices, work):
     talk = np.abs(voice) + np.abs(live)
     k = int(0.08 * SR); env = np.convolve(talk, np.ones(k) / k, mode="same"); env = np.minimum(1, env / 0.05)
     k = int(0.3 * SR); env = np.convolve(env, np.ones(k) / k, mode="same")
-    duck = 1 - plan.get("duck", 0.65) * np.clip(env, 0, 1)
+    duck = 1 - plan.get("duck", 0.55) * np.clip(env, 0, 1)
     gm = 10 ** (plan["music_db"] / 20)
     mix = music * (gm * duck)[:, None] + (voice + live + sfx)[:, None]
     mix /= max(1.0, np.abs(mix).max() / 0.97)
@@ -565,7 +533,8 @@ def paste(frame, im, cx, cy, scale=1.0, alpha=1.0, rot=0.0):
 
 
 # ============================== build ==============================
-def build(plan_path, out, preview=False, storyboard=False, web=None):
+def build(plan_path, out, preview=False, storyboard=False, web=None, only=None):
+    """only=(a, b): render shots a..b (1-based) — a short clip around a changed line, same mix, same transitions."""
     plan, base = load_plan(plan_path)
     W, H = plan["size"]; fps = plan["fps"]
     if preview or storyboard or web: W, H = W // 2, H // 2
@@ -647,6 +616,16 @@ def build(plan_path, out, preview=False, storyboard=False, web=None):
             fr = Image.fromarray(cur.base(tt)).convert("RGBA"); overlay(fr, si, tt)
             dr = ImageDraw.Draw(fr); dr.rectangle((0, 0, W, int(34 * S * 2)), fill=(0, 0, 0, 170))
             dr.text((10, 6), f"{si + 1}. {t0:.1f}s +{d:.1f}  {s.get('transition', '')}", font=font("Bold", int(26 * S * 2)), fill=(255, 220, 80))
+            line = "(원본 소리)" if s.get("speech") else (s.get("say") or "")
+            if s.get("say_voice"): line = f"[{s['say_voice'] if isinstance(s['say_voice'], str) else 'voice'}] {line}"
+            if line:  # the narration line too: the sheet is the numbered script (lines.py uses the same numbers)
+                f = font("Bold", int(22 * S * 2)); words = line.split(); rows = [""]
+                for w_ in words:
+                    if dr.textlength((rows[-1] + " " + w_).strip(), font=f) > W - 20: rows.append(w_)
+                    else: rows[-1] = (rows[-1] + " " + w_).strip()
+                y0 = H - len(rows) * int(30 * S * 2) - 12
+                dr.rectangle((0, y0 - 8, W, H), fill=(0, 0, 0, 185))
+                for k, r in enumerate(rows): dr.text((10, y0 + k * int(30 * S * 2)), r, font=f, fill=(255, 255, 255))
             tiles.append(fr.convert("RGB").resize((W // 2, H // 2)))
         cols = min(6, len(tiles)); rows = math.ceil(len(tiles) / cols)
         sheet = Image.new("RGB", (cols * (W // 2), rows * (H // 2)), (10, 10, 10))
@@ -655,13 +634,20 @@ def build(plan_path, out, preview=False, storyboard=False, web=None):
         sheet.save(out, quality=85); print("wrote", out); return
 
     wav, total = mix_audio(plan, base, shots, tl, voices, work)
+    lo, hi = (max(1, only[0]) - 1, min(len(shots), only[1]) - 1) if only else (0, len(shots) - 1)
+    if only:
+        x, sr = sf.read(wav, dtype="float32"); a0, a1 = tl[lo][0], tl[hi][0] + tl[hi][1]
+        wav = os.path.join(work, "range.wav"); sf.write(wav, x[int(a0 * sr): int(a1 * sr)], sr)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
                             "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "veryfast" if preview else "medium", "-crf", "19",
-                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000", "-ar", "48000",  # loudnorm runs at 192 kHz: say 48k or the AAC is 96 kHz, which messengers (KakaoTalk) play at half speed
                             "-movflags", "+faststart", "-shortest", out], stdin=subprocess.PIPE)
     prev = None; cut_frames = []
     for si, (s, (t0, d)) in enumerate(zip(shots, tl)):
+        if si < lo - 1 or si > hi: continue
         cur = Shot(s, base, plan, W, H, d, fps).load()
+        if si < lo:  # the shot before the range: only what the first transition blends from
+            prev = cur; continue
         tr = s.get("transition", "cut") if si else "none"
         f0, f1 = int(round(t0 * fps)), int(round((t0 + d) * fps)); cut_frames.append(f0)
         for k in range(f1 - f0):
@@ -674,6 +660,8 @@ def build(plan_path, out, preview=False, storyboard=False, web=None):
         if prev is not None: prev.frames = None
         prev = cur
     enc.stdin.close(); enc.wait()
+    if only:
+        print(f"wrote {out} — shots {lo + 1}–{hi + 1}, {tl[lo][0]:.2f}–{tl[hi][0] + tl[hi][1]:.2f}s of the film"); return
     srt = []
     for i, (s, (t0, d)) in enumerate(zip(shots, tl)):
         if not s.get("cap"): continue
@@ -694,5 +682,9 @@ if __name__ == "__main__":
     ap.add_argument("plan"); ap.add_argument("out")
     ap.add_argument("--preview", action="store_true"); ap.add_argument("--storyboard", action="store_true")
     ap.add_argument("--web", action="store_true", help="export stills + caption images + short.json to <out>/ for player/index.html")
+    ap.add_argument("--shots", metavar="A-B", help="render only shots A..B (1-based), e.g. a preview around a changed line")
     a = ap.parse_args()
-    build(a.plan, a.out, a.preview, a.storyboard, a.out if a.web else None)
+    only = None
+    if a.shots:
+        p = [int(x) for x in a.shots.split("-")]; only = (p[0], p[-1])
+    build(a.plan, a.out, a.preview, a.storyboard, a.out if a.web else None, only)

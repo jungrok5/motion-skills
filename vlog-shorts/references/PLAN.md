@@ -12,11 +12,12 @@ Paths are relative to the plan file. `render.py` turns it into the Short; `check
 | `style` | `pop` | caption look: `pop` (heavy white + dark outline, accent words), `box` (white rounded bar, dark text, accent underline), `clean` (thin outline, soft shadow, accent underline). A shot may override with its own `style` |
 | `accent` | `#ffd640` | colour of `[marked]` words, title highlight, stickers' default |
 | `cap_y`, `cap_size` | `0.69`, by style | caption centre as a fraction of height; font px at 1080 wide. A shot may override both (move a caption off text that is already in the picture, or switch that shot to `box`) |
+| `tone` | `mz` | how the lines talk: `mz` (MZ 텐션), `warm` (다정한 일상), `review` (솔직 리뷰어), `sitcom` (시트콤 내레이션), `mono` (감성 독백) — `references/TONE.md`; `check.py` checks the lines against it |
 | `filter` | `none` | colour look for every shot: `none`, `food`, `bright`, `film`, `cool`, `mono` |
 | `blur_faces` | `false` | mosaic every face (YuNet) in every shot; per shot too |
-| `voice` | `{engine: supertonic, name: F2, speed: 1.12, pitch: 0, lead: 0.12}` | narration. `name` F1–F5 / M1–M5, or a preset: `adam` (VLLO's "애덤" — M1, speed 1.2, pitch −3); `pitch` in semitones (formants kept); `lead` = seconds from cut to first word. Other engines: give each line a `say_file` (references/AUDIO.md) |
+| `voice` | `{engine: supertonic, name: F2, speed: 1.12, pitch: 0, lead: 0.12}` | narration. `name` a voice preset (`presets.py voices`: engine, voice, speed, pitch) or an engine's own voice (Supertonic F1–F5 / M1–M5); keys given here override the preset's; `pitch` in semitones (formants kept); `lead` = seconds from cut to first word. Lines are cached in `cache/voice/` per voice + words + seed. A ready file per line: `say_file` |
 | `music` | `{engine: procedural}` | `{file: "music/bgm.wav", offset: 0}` for a generated or library track (looped with a 1 s equal-power crossfade if short); `{engine: mrt2, prompt: "cozy acoustic guitar vlog, soft shaker", seed, seconds, bpm, loop_from}` for local AI music (Magenta RT 2 — runs `music_gen.py` once, caches `music/mrt2_<hash>.wav`; set `seconds` a little over the film so re-timing does not regenerate; `bpm` is only for `beat_sync` and `mood` only for the web player's stand-in — write the tempo you asked for in the prompt; credit Google in the post); or `{engine: procedural, mood: bright\|cozy\|dreamy\|hype, bpm, seed}` |
-| `music_db`, `duck` | `-15`, `0.65` | music level under nothing; how far it dips under a voice (0–1) |
+| `music_db`, `duck` | `-12`, `0.55` | music level under nothing; how far it dips under a voice (0–1). Keep the music audible — ~14 dB under the voice |
 | `beat_sync`, `beat_div` | `false`, `1` | snap every cut to the music's beat grid (`60/bpm*beat_div` s) |
 | `title` | — | `{kicker, text, until, y, size, kicker_color}`: the hook card over the first shot(s). `text` takes `\n` and `[marked]` words |
 | `outro` | — | `{text, sub, dur, y, color}`: a card that pops over the last shot's final `dur` seconds |
@@ -35,7 +36,8 @@ Paths are relative to the plan file. `render.py` turns it into the Short; `check
 | `focus`, `focus_end` | `[0.5,0.5]` | point (fractions of the frame) the zoom centres on, start → end — put it on the subject |
 | `say` | — | narration line (TTS). One short spoken sentence, 1.5–3 s |
 | `say_file` | — | a ready voice file instead of TTS (VARCO, ElevenLabs with permission, a recording) |
-| `say_speed`, `say_pitch`, `say_seed` | voice's, `0` | per line; change `say_seed` for another take of the same words |
+| `say_speed`, `say_pitch`, `say_seed` | voice's, `0` | per line; change `say_seed` for another take of the same words (`lines.py take N`) |
+| `say_voice` | — | this line in another voice: a preset id or a voice dict — e.g. a short punchline in the character voice, once or twice a film (`lines.py voice N <id>`) |
 | `cap` | — | on-screen caption. ≤ 2 lines, ≤ 16 characters a line, `[word]` in accent colour |
 | `speech` | `false` | keep the clip's own voices (between `in` and `out`) at full level, music ducks; caption it with what was said (from OVERVIEW.md) |
 | `orig` | `0` (1 for speech) | level of the clip's own sound (0.15–0.3 for ambience under narration) |
