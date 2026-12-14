@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>live2d-novel · cast sheet</title>
+<style>
+  html, body { margin: 0; background: #1d1f26; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// Cast sheet: one rig in a grid of poses (both ways on every axis, every lid, mouth and face),
+// and an optional motion row (frames of one action over time). Driven by scripts/sheet.mjs.
+import { Rig, target } from '../lib/rig.js';
+const q = new URLSearchParams(location.search);
+const rigUrl = q.get('rig');
+const cellW = +(q.get('w') || 360), cellH = +(q.get('h') || 420), cols = +(q.get('cols') || 6);
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: true });
+const rig = await Rig.load(gl, rigUrl);
+const L = rig.data.landmarks;
+// frame the head-and-shoulders: face box -> cell
+window.sheet = (cells, { zoom = 1 } = {}) => {
+  const rows = Math.ceil(cells.length / cols);
+  cv.width = cols * cellW; cv.height = rows * cellH;
+  const mask = target(gl, cv.width, cv.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0.11, 0.12, 0.15, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  const f = L.face, s = cellW / (f.w * 2.3) * zoom;
+  cells.forEach((c, i) => {
+    const cx = (i % cols) * cellW + cellW / 2, cy = Math.floor(i / cols) * cellH;
+    rig.pose(c.p || {});
+    const ox = cx - (f.x + f.w / 2) * s, oy = cy + cellH * 0.1 - (f.y - f.h * 0.25) * s;
+    // light panel behind each cell so edges show
+    gl.enable(gl.SCISSOR_TEST); gl.scissor((i % cols) * cellW + 2, cv.height - (Math.floor(i / cols) + 1) * cellH + 2, cellW - 4, cellH - 4);
+    gl.clearColor(0.78, 0.8, 0.84, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    rig.draw(c.v || {}, [s, ox, oy], null, mask);
+    gl.disable(gl.SCISSOR_TEST);
+  });
+  return { w: cv.width, h: cv.height };
+};
+window.__ready = true;
+</script>
+</body>
+</html>

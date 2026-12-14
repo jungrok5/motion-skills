@@ -1,0 +1,379 @@
+{
+ "version": 1,
+ "canvas": {
+  "w": 1152,
+  "h": 1536
+ },
+ "parts": [
+  {
+   "name": "back_hair",
+   "file": "parts/back_hair.webp",
+   "role": "back_hair",
+   "group": "head",
+   "z": 0,
+   "x": 379.0,
+   "y": 0.0,
+   "w": 394,
+   "h": 415
+  },
+  {
+   "name": "body",
+   "file": "parts/body.webp",
+   "role": "body",
+   "group": "body",
+   "z": 1,
+   "x": 133.0,
+   "y": 259.0,
+   "w": 892,
+   "h": 1277
+  },
+  {
+   "name": "acc_scarf",
+   "file": "parts/acc_scarf.webp",
+   "role": "accessory",
+   "group": "body",
+   "z": 2,
+   "x": 400.0,
+   "y": 347.0,
+   "w": 405,
+   "h": 696
+  },
+  {
+   "name": "body_fix",
+   "file": "parts/body_fix.webp",
+   "role": "fix",
+   "group": "body",
+   "z": 3,
+   "x": 133.0,
+   "y": 401.0,
+   "w": 892,
+   "h": 1135
+  },
+  {
+   "name": "face",
+   "file": "parts/face.webp",
+   "role": "face",
+   "group": "head",
+   "z": 4,
+   "x": 442.0,
+   "y": 82.0,
+   "w": 270,
+   "h": 328
+  },
+  {
+   "name": "face_fix",
+   "file": "parts/face_fix.webp",
+   "role": "fix",
+   "group": "head",
+   "z": 5,
+   "x": 396.0,
+   "y": 170.0,
+   "w": 360,
+   "h": 245
+  },
+  {
+   "name": "eyes_white",
+   "file": "parts/eyes_white.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 6,
+   "x": 492.0,
+   "y": 237.0,
+   "w": 170,
+   "h": 33,
+   "state": "iris_base"
+  },
+  {
+   "name": "iris",
+   "file": "parts/iris.webp",
+   "role": "iris",
+   "group": "head",
+   "z": 7,
+   "x": 495.0,
+   "y": 240.0,
+   "w": 163,
+   "h": 27
+  },
+  {
+   "name": "eye_clip",
+   "file": "parts/eye_clip.webp",
+   "role": "clip",
+   "group": "head",
+   "z": 8,
+   "x": 492.0,
+   "y": 238.0,
+   "w": 170,
+   "h": 31
+  },
+  {
+   "name": "eyes_half",
+   "file": "parts/eyes_half.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 9,
+   "x": 480.0,
+   "y": 210.0,
+   "w": 201,
+   "h": 75,
+   "state": "eyes:half"
+  },
+  {
+   "name": "eyes_closed",
+   "file": "parts/eyes_closed.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 10,
+   "x": 480.0,
+   "y": 210.0,
+   "w": 192,
+   "h": 74,
+   "state": "eyes:closed"
+  },
+  {
+   "name": "mouth_a",
+   "file": "parts/mouth_a.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 11,
+   "x": 513.0,
+   "y": 319.0,
+   "w": 112,
+   "h": 73,
+   "state": "mouth:a"
+  },
+  {
+   "name": "mouth_i",
+   "file": "parts/mouth_i.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 12,
+   "x": 512.0,
+   "y": 320.0,
+   "w": 108,
+   "h": 68,
+   "state": "mouth:i"
+  },
+  {
+   "name": "mouth_o",
+   "file": "parts/mouth_o.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 13,
+   "x": 512.0,
+   "y": 313.0,
+   "w": 108,
+   "h": 68,
+   "state": "mouth:o"
+  },
+  {
+   "name": "expr_happy",
+   "file": "parts/expr_happy.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 14,
+   "x": 443.0,
+   "y": 198.0,
+   "w": 268,
+   "h": 135,
+   "state": "expr:happy"
+  },
+  {
+   "name": "expr_happy_mouth",
+   "file": "parts/expr_happy_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 15,
+   "x": 530.0,
+   "y": 305.0,
+   "w": 94,
+   "h": 63,
+   "state": "exprm:happy"
+  },
+  {
+   "name": "expr_pout",
+   "file": "parts/expr_pout.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 16,
+   "x": 443.0,
+   "y": 198.0,
+   "w": 268,
+   "h": 136,
+   "state": "expr:pout"
+  },
+  {
+   "name": "expr_pout_mouth",
+   "file": "parts/expr_pout_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 17,
+   "x": 476.0,
+   "y": 286.0,
+   "w": 154,
+   "h": 110,
+   "state": "exprm:pout"
+  },
+  {
+   "name": "expr_sad",
+   "file": "parts/expr_sad.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 18,
+   "x": 443.0,
+   "y": 195.0,
+   "w": 268,
+   "h": 122,
+   "state": "expr:sad"
+  },
+  {
+   "name": "expr_sad_mouth",
+   "file": "parts/expr_sad_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 19,
+   "x": 473.0,
+   "y": 286.0,
+   "w": 152,
+   "h": 107,
+   "state": "exprm:sad"
+  },
+  {
+   "name": "expr_shy",
+   "file": "parts/expr_shy.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 20,
+   "x": 443.0,
+   "y": 199.0,
+   "w": 267,
+   "h": 135,
+   "state": "expr:shy"
+  },
+  {
+   "name": "expr_shy_mouth",
+   "file": "parts/expr_shy_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 21,
+   "x": 473.0,
+   "y": 285.0,
+   "w": 194,
+   "h": 111,
+   "state": "exprm:shy"
+  },
+  {
+   "name": "expr_surprised",
+   "file": "parts/expr_surprised.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 22,
+   "x": 443.0,
+   "y": 193.0,
+   "w": 268,
+   "h": 124,
+   "state": "expr:surprised"
+  },
+  {
+   "name": "expr_surprised_mouth",
+   "file": "parts/expr_surprised_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 23,
+   "x": 476.0,
+   "y": 286.0,
+   "w": 146,
+   "h": 83,
+   "state": "exprm:surprised"
+  },
+  {
+   "name": "front_hair",
+   "file": "parts/front_hair.webp",
+   "role": "front_hair",
+   "group": "head",
+   "z": 24,
+   "x": 379.0,
+   "y": 0.0,
+   "w": 394,
+   "h": 415
+  }
+ ],
+ "landmarks": {
+  "face": {
+   "x": 444.0,
+   "y": 84.0,
+   "w": 266.0,
+   "h": 324.0
+  },
+  "chin": {
+   "x": 576.98,
+   "y": 407.0
+  },
+  "eyes": [
+   {
+    "cx": 521.9,
+    "cy": 252.01,
+    "w": 48.0,
+    "h": 21.0
+   },
+   {
+    "cx": 630.76,
+    "cy": 252.5,
+    "w": 47.0,
+    "h": 21.0
+   }
+  ],
+  "mouth": {
+   "cx": 575.81,
+   "cy": 343.25,
+   "w": 66.0,
+   "h": 37.0
+  },
+  "neck": {
+   "x": 576.5,
+   "y": 423.2
+  },
+  "hair": {
+   "x": 382.0,
+   "y": 3.0,
+   "w": 387.0,
+   "h": 409.0
+  },
+  "brow_y": 233.11,
+  "body": {
+   "top": 303.0,
+   "bottom": 1535.0,
+   "left": 136.0,
+   "right": 1021.0
+  },
+  "figure": {
+   "x": 136.0,
+   "y": 3.0,
+   "w": 886.0,
+   "h": 1533.0
+  }
+ },
+ "expressions": [
+  "happy",
+  "pout",
+  "sad",
+  "shy",
+  "surprised"
+ ],
+ "expr_mouth": {
+  "happy": "open",
+  "pout": "closed",
+  "sad": "closed",
+  "shy": "closed",
+  "surprised": "open"
+ },
+ "mouths": [
+  "a",
+  "i",
+  "o"
+ ],
+ "blink": [
+  "open",
+  "half",
+  "closed"
+ ]
+}

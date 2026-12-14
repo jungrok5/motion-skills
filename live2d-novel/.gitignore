@@ -1,0 +1,7 @@
+# Varco3D takes, cut layers, pages and renders are built, never committed
+# (the samples page carries its own processed copy in docs/live2d-novel/, by the owner's yes)
+examples/*/raw/
+examples/*/build/
+out/
+ref/
+scripts/__pycache__/

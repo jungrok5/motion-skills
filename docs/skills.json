@@ -4267,6 +4267,50 @@
      "url": "https://github.com/jungrok5/motion-skills/tree/main/construction-chronicle/examples/solomons-temple"
     }
    ]
+  },
+  {
+   "id": "live2d-novel",
+   "name": "live2d-novel",
+   "tagline": "주제 한 줄을 주면 Varco3D 이미지 모델로 그린 캐릭터를 Live2D처럼 레이어로 잘라 숨 쉬고 깜빡이고 말하게 하고, 선택지가 있는 애니 비주얼 노벨을 라이브 페이지와 MP4로 만듭니다. 그림은 하드 셀 음영과 색 선화의 깔끔한 애니 게임풍이고 인물은 매번 새로 디자인합니다.",
+   "poster": "live2d-novel/poster.jpg",
+   "posterAlt": "live2d-novel 예제 「The Last Ferry of Lanternfall」의 네 장면: 황혼의 하늘 항구에서 대사하는 금발 등불지기 세렌, 놀란 세렌과 배달부 카엘 사이의 선택지, 밤으로 바뀐 항구의 두 인물, 보름달 아래 연락선 갑판에서 웃는 세렌",
+   "tags": [
+    "비주얼 노벨",
+    "Live2D식 리그",
+    "Varco3D 그림",
+    "선택지 · 분기",
+    "라이브 페이지 + MP4"
+   ],
+   "stats": [
+    "인물마다 레이어 24–25장 · 표정 5개",
+    "움직임 · 컷 검사(관절 · 립싱크 · 머리카락 지연)"
+   ],
+   "page": "live2d-novel/",
+   "source": "live2d-novel/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "live2d-novel/examples/lanternfall/"
+   },
+   "workedExample": [
+    {
+     "title": "「The Last Ferry of Lanternfall」 · 125초 · 선택지 1 · 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/live2d-novel/demo/"
+    }
+   ],
+   "sources": [
+    {
+     "title": "live2d-forge (pengx17)",
+     "url": "https://github.com/pengx17/live2d-forge"
+    },
+    {
+     "title": "koma-rig (haskaomni)",
+     "url": "https://github.com/haskaomni/koma-rig"
+    },
+    {
+     "title": "langcore-live2d-studio (Misakago)",
+     "url": "https://github.com/Misakago/langcore-live2d-studio"
+    }
+   ]
   }
  ]
 }

@@ -1,0 +1,368 @@
+{
+ "version": 1,
+ "canvas": {
+  "w": 1152,
+  "h": 1536
+ },
+ "parts": [
+  {
+   "name": "back_hair",
+   "file": "parts/back_hair.webp",
+   "role": "back_hair",
+   "group": "head",
+   "z": 0,
+   "x": 99.0,
+   "y": 13.0,
+   "w": 957,
+   "h": 1229
+  },
+  {
+   "name": "body",
+   "file": "parts/body.webp",
+   "role": "body",
+   "group": "body",
+   "z": 1,
+   "x": 94.0,
+   "y": 201.0,
+   "w": 964,
+   "h": 1335
+  },
+  {
+   "name": "body_fix",
+   "file": "parts/body_fix.webp",
+   "role": "fix",
+   "group": "body",
+   "z": 2,
+   "x": 95.0,
+   "y": 416.0,
+   "w": 962,
+   "h": 1120
+  },
+  {
+   "name": "face",
+   "file": "parts/face.webp",
+   "role": "face",
+   "group": "head",
+   "z": 3,
+   "x": 436.0,
+   "y": 112.0,
+   "w": 283,
+   "h": 314
+  },
+  {
+   "name": "face_fix",
+   "file": "parts/face_fix.webp",
+   "role": "fix",
+   "group": "head",
+   "z": 4,
+   "x": 425.0,
+   "y": 161.0,
+   "w": 341,
+   "h": 268
+  },
+  {
+   "name": "eyes_white",
+   "file": "parts/eyes_white.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 5,
+   "x": 486.0,
+   "y": 262.0,
+   "w": 183,
+   "h": 44,
+   "state": "iris_base"
+  },
+  {
+   "name": "iris",
+   "file": "parts/iris.webp",
+   "role": "iris",
+   "group": "head",
+   "z": 6,
+   "x": 492.0,
+   "y": 265.0,
+   "w": 171,
+   "h": 38
+  },
+  {
+   "name": "eye_clip",
+   "file": "parts/eye_clip.webp",
+   "role": "clip",
+   "group": "head",
+   "z": 7,
+   "x": 479.0,
+   "y": 263.0,
+   "w": 197,
+   "h": 42
+  },
+  {
+   "name": "eyes_half",
+   "file": "parts/eyes_half.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 8,
+   "x": 465.0,
+   "y": 233.0,
+   "w": 222,
+   "h": 88,
+   "state": "eyes:half"
+  },
+  {
+   "name": "eyes_closed",
+   "file": "parts/eyes_closed.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 9,
+   "x": 465.0,
+   "y": 233.0,
+   "w": 222,
+   "h": 90,
+   "state": "eyes:closed"
+  },
+  {
+   "name": "mouth_a",
+   "file": "parts/mouth_a.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 10,
+   "x": 479.0,
+   "y": 325.0,
+   "w": 134,
+   "h": 79,
+   "state": "mouth:a"
+  },
+  {
+   "name": "mouth_i",
+   "file": "parts/mouth_i.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 11,
+   "x": 479.0,
+   "y": 325.0,
+   "w": 134,
+   "h": 70,
+   "state": "mouth:i"
+  },
+  {
+   "name": "mouth_o",
+   "file": "parts/mouth_o.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 12,
+   "x": 479.0,
+   "y": 325.0,
+   "w": 133,
+   "h": 70,
+   "state": "mouth:o"
+  },
+  {
+   "name": "expr_happy",
+   "file": "parts/expr_happy.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 13,
+   "x": 465.0,
+   "y": 194.0,
+   "w": 222,
+   "h": 169,
+   "state": "expr:happy"
+  },
+  {
+   "name": "expr_happy_mouth",
+   "file": "parts/expr_happy_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 14,
+   "x": 472.0,
+   "y": 319.0,
+   "w": 147,
+   "h": 78,
+   "state": "exprm:happy"
+  },
+  {
+   "name": "expr_pout",
+   "file": "parts/expr_pout.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 15,
+   "x": 465.0,
+   "y": 200.0,
+   "w": 222,
+   "h": 122,
+   "state": "expr:pout"
+  },
+  {
+   "name": "expr_pout_mouth",
+   "file": "parts/expr_pout_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 16,
+   "x": 472.0,
+   "y": 319.0,
+   "w": 142,
+   "h": 65,
+   "state": "exprm:pout"
+  },
+  {
+   "name": "expr_sad",
+   "file": "parts/expr_sad.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 17,
+   "x": 465.0,
+   "y": 209.0,
+   "w": 222,
+   "h": 155,
+   "state": "expr:sad"
+  },
+  {
+   "name": "expr_sad_mouth",
+   "file": "parts/expr_sad_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 18,
+   "x": 472.0,
+   "y": 322.0,
+   "w": 142,
+   "h": 59,
+   "state": "exprm:sad"
+  },
+  {
+   "name": "expr_shy",
+   "file": "parts/expr_shy.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 19,
+   "x": 465.0,
+   "y": 202.0,
+   "w": 222,
+   "h": 168,
+   "state": "expr:shy"
+  },
+  {
+   "name": "expr_shy_mouth",
+   "file": "parts/expr_shy_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 20,
+   "x": 469.0,
+   "y": 288.0,
+   "w": 197,
+   "h": 79,
+   "state": "exprm:shy"
+  },
+  {
+   "name": "expr_surprised",
+   "file": "parts/expr_surprised.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 21,
+   "x": 465.0,
+   "y": 207.0,
+   "w": 222,
+   "h": 155,
+   "state": "expr:surprised"
+  },
+  {
+   "name": "expr_surprised_mouth",
+   "file": "parts/expr_surprised_mouth.webp",
+   "role": "patch",
+   "group": "head",
+   "z": 22,
+   "x": 489.0,
+   "y": 288.0,
+   "w": 175,
+   "h": 109,
+   "state": "exprm:surprised"
+  },
+  {
+   "name": "front_hair",
+   "file": "parts/front_hair.webp",
+   "role": "front_hair",
+   "group": "head",
+   "z": 23,
+   "x": 329.0,
+   "y": 13.0,
+   "w": 445,
+   "h": 668
+  }
+ ],
+ "landmarks": {
+  "face": {
+   "x": 438.0,
+   "y": 114.0,
+   "w": 279.0,
+   "h": 309.0
+  },
+  "chin": {
+   "x": 577.49,
+   "y": 422.0
+  },
+  "eyes": [
+   {
+    "cx": 513.97,
+    "cy": 283.59,
+    "w": 38.0,
+    "h": 32.0
+   },
+   {
+    "cx": 640.3,
+    "cy": 283.23,
+    "w": 39.0,
+    "h": 32.0
+   }
+  ],
+  "mouth": {
+   "cx": 575.75,
+   "cy": 374.46,
+   "w": 53.0,
+   "h": 36.0
+  },
+  "neck": {
+   "x": 576.5,
+   "y": 437.45
+  },
+  "hair": {
+   "x": 102.0,
+   "y": 16.0,
+   "w": 951.0,
+   "h": 1223.0
+  },
+  "brow_y": 254.43,
+  "body": {
+   "top": 204.0,
+   "bottom": 1535.0,
+   "left": 98.0,
+   "right": 1053.0
+  },
+  "figure": {
+   "x": 97.0,
+   "y": 16.0,
+   "w": 958.0,
+   "h": 1520.0
+  }
+ },
+ "expressions": [
+  "happy",
+  "pout",
+  "sad",
+  "shy",
+  "surprised"
+ ],
+ "expr_mouth": {
+  "happy": "open",
+  "pout": "closed",
+  "sad": "closed",
+  "shy": "closed",
+  "surprised": "open"
+ },
+ "mouths": [
+  "a",
+  "i",
+  "o"
+ ],
+ "blink": [
+  "open",
+  "half",
+  "closed"
+ ]
+}

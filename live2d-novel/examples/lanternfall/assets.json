@@ -1,0 +1,180 @@
+{
+ "cdn": "https://3d.varco.ai",
+ "note": "Varco3D takes picked for this example. build.mjs fetches them into a git-ignored raw/ and cuts them; never commit the takes themselves.",
+ "cast": {
+  "seren": {
+   "master": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/700e50e9e3a2f11fb72080d02b19dce0.png"
+   },
+   "back_hair": {
+    "model": "nano-banana-3",
+    "url": "/api/objects/d6049a3f89b0c7f11b4b7e7e96ec21bf.png"
+   },
+   "body": {
+    "model": "nano-banana-3",
+    "url": "/api/objects/f641285e8c217799788e6022f8dfe9ab.png"
+   },
+   "face": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/0afc82d100154945c326b682e21190f0.png"
+   },
+   "front_hair": {
+    "model": "nano-banana-3",
+    "url": "/api/objects/f6225e7e14ca63282605c5822bf0904b.png"
+   },
+   "eyes_half": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/be319f17bade1fd7cdef9c87ccf83a70.png"
+   },
+   "eyes_closed": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/3f28d6cc42f1cee5463ea626ebfd36c9.png"
+   },
+   "eyes_white": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/d473e57befa1ec911ac7bac8929da121.png"
+   },
+   "mouth_a": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/437c140bac3306d4f48381e32683d18e.png"
+   },
+   "mouth_i": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/1dbbf1751696f59caebc1fb9c0421f96.png"
+   },
+   "mouth_o": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/60ac33ba65d3b83fcac41ff557a2a434.png"
+   },
+   "expr_happy": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/059cc324eb9dd213f92616d2c53e78f2.png"
+   },
+   "expr_sad": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/98429b82ca4410511b24a08db6c0fa2e.png"
+   },
+   "expr_surprised": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/aae7e0e49db53ea7e1c724d407c0ea66.png"
+   },
+   "expr_pout": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/96af86f6d72d3f9ba842bd4015f6c81f.png"
+   },
+   "expr_shy": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/adb990d547f81f5a8bf9fef8e7c40cc6.png"
+   }
+  },
+  "kael": {
+   "master": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/f7d46c868f75d65ae65d08cb0b2e4bc8.png"
+   },
+   "back_hair": {
+    "model": "nano-banana-3",
+    "url": "/api/objects/a63a98d4c75292089d8eedbc04ea926c.png"
+   },
+   "body": {
+    "model": "nano-banana-3",
+    "url": "/api/objects/3eadd9b39b5d8cbc63aaa0f75a6f2c60.png"
+   },
+   "acc_scarf": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/5e063a3cc35ec9a5b670b4d978fee0c0.png"
+   },
+   "face": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/f0ca6931de660d708fcf82515a0a32bc.png"
+   },
+   "front_hair": {
+    "model": "nano-banana-3",
+    "url": "/api/objects/cb87451545d26ced02facb3f7970f605.png"
+   },
+   "eyes_half": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/68c37cd956797e40975868231f48514f.png"
+   },
+   "eyes_closed": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/79efc850b7fd8319acf491e3b8848718.png"
+   },
+   "eyes_white": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/6f83731d1276719b8da52754413e1dcf.png"
+   },
+   "mouth_a": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/2145df2aa9e713b200ae0369fe4b5f37.png"
+   },
+   "mouth_i": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/999587583dba2932d579d64298cfd91d.png"
+   },
+   "mouth_o": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/b1bcc15eb52e64509d2d7f6dd48a5988.png"
+   },
+   "expr_happy": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/1844857285b01d713ebe0d71c65a21d7.png"
+   },
+   "expr_sad": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/666ad9558a2e44620a907b8fa9e8a3be.png"
+   },
+   "expr_surprised": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/fcdef547dd23e3f87d24a122eb09763f.png"
+   },
+   "expr_pout": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/bcb1944ac0d002ff018d919b17026bd8.png"
+   },
+   "expr_shy": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/5ab184c115d4819ce7ffc2eed78c43c6.png"
+   }
+  }
+ },
+ "backgrounds": {
+  "harbor": {
+   "base": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/0de06b2dfc857ba2e400fd9d945e52bd.png"
+   },
+   "near": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/dd1ba213d43d637ed5c6b61e2b91dbbd.png"
+   },
+   "far": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/02da10de79e30326b90debae376d0bd8.png"
+   },
+   "night": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/c9dab12c0bce9cf27e3fd5a62c790150.png"
+   },
+   "night_far": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/b8c3ea7d94d7ea065a184086b7fbc545.png"
+   }
+  },
+  "deck": {
+   "base": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/908994d8da7a121ec5e209eb2dfc811d.png"
+   },
+   "near": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/76bbdd029286b1c438f7717ed43c43bf.png"
+   },
+   "far": {
+    "model": "gpt-image-2.6-flare",
+    "url": "/api/objects/7e6b12c0f52f59caa397c1b09ae2f057.png"
+   }
+  }
+ }
+}
