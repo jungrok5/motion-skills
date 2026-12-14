@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坂の上のバス停 · anime-scenery-render</title>
+<script type="importmap">{ "imports": { "three": "../lib/vendor/three.module.min.js", "asr/": "../lib/" } }</script>
+</head>
+<body>
+<script type="module">
+import { Film } from 'asr/film.js';
+import { scenes, ground, cx } from './scenes.js';
+// the eye on the left edge of the road at the foot of the slope, low, looking up the road to the stop on the crest;
+// a slow push of 40 cm over the shot (BRIEF.md)
+const eye = (z, up) => [cx(z) - 1.6, ground(cx(z) - 1.6, z) + up, z];
+new Film({
+  scenes,
+  shots: [
+    { scene: 'busstop', dur: 10, ease: 'inOut',
+      cam: [{ pos: eye(14, 1.35), look: [6, 11.5, -40], fov: 40 }, { pos: eye(13.6, 1.37), look: [6, 11.6, -40], fov: 39.7 }] },
+  ],
+}).start();
+</script>
+</body>
+</html>
