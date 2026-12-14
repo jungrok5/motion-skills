@@ -53,6 +53,7 @@ the example except the kit.
 | `scripts/render.py` | stills (`--still s07:0.5`) or frames (`--shots`, `--all`), one process per shot, resumable |
 | `scripts/finish.py` | EXR -> frames: haze, tone, grade, bloom, grain, upscale, captions, credit, title card |
 | `scripts/encode.py` | frames -> `out/film.mp4` and a 720p preview |
+| `scripts/build_strip.py` | the whole build from one camera: n frames from bare ground to the finished work at a fixed hour, for the samples page and a schedule check -> `out/strip/` |
 | `scripts/contact.py` | a contact sheet of every shot (from stills or from finished frames) |
 | `scripts/check.py` | structure, research, bodies, builds, pictures, determinism, deliverables |
 | `starter/` | a placeholder tower on procedural ground, two shots: runs offline, the base of a new project |
@@ -114,7 +115,9 @@ Run from the project folder. `SKILL` = this folder.
 5. **The cut.** Write the shots in `chronicle.py` and `shots/` by `references/SHOTS.md` (2:00-2:20; one eased move a
    shot; caption = year + stage + record; title card on the last shot only). Render stills:
    `python3 $SKILL/scripts/render.py --still s01:0.08,s01:0.5,s01:0.92,… --q preview`, then
-   `python3 $SKILL/scripts/contact.py` and look at every frame. Score them with the still review
+   `python3 $SKILL/scripts/contact.py` and look at every frame. Then the whole build from one camera:
+   `python3 $SKILL/scripts/build_strip.py --shot <wide shot> --t0 <before the first stone> --t1 <done> --n 48`, and
+   flip through it: nothing floats, appears before its support or jumps. Score them with the still review
    (`references/BRIEF.md`); fix anything under 2 and render again. Write the scores in `BRIEF.md`.
 6. **Checks.** `python3 $SKILL/scripts/check.py` (structure, research, bodies, every shot builds, first and last
    frames are pictures and differ, determinism). All pass.
@@ -126,6 +129,10 @@ Run from the project folder. `SKILL` = this folder.
 
 ## Rules
 
+- **Show the building being built (the owner, 2026-12-14).** The reference shows the whole construction; a page of
+  one still per shot does not. Every construction shot shows the work rising inside it, and the samples page plays
+  the whole build from one camera (`build_strip.py`, cross-faded in the demo, a scrubber for the day) before any
+  storyboard of stills.
 - **Design each building anew from its topic.** Its own sources, numbers, site, schedule, parts, sets and cut. The
   temple's model, parts and shots are not a template for another building; the starter's tower is a placeholder.
 - **Keep the one style** (Fixed, above): a chronicle in story time with the year caption, real aerials over the real

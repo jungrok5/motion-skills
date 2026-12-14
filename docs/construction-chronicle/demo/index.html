@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>THE FIRST TEMPLE · storyboard</title>
+<title>THE FIRST TEMPLE · the build</title>
 <style>
 @font-face{font-family:"JetBrains Mono";src:url(../../assets/fonts/JetBrainsMono.woff2) format("woff2");font-weight:100 800}
 html,body{margin:0;height:100%;background:#07080c;color:#eee;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow:hidden}
@@ -19,19 +19,32 @@ html,body{margin:0;height:100%;background:#07080c;color:#eee;font:13px/1.5 "JetB
 .ticks button{flex:1 1 0;min-width:0;padding:0;border:0;border-radius:2px;background:#2f3640;height:auto}
 .ticks button.on{background:#ff6b3d}
 .ticks button:focus-visible,.bar>button:focus-visible{outline:2px solid #ff6b3d;outline-offset:2px}
+canvas.build{position:absolute;inset:0;width:100%;height:100%;display:none}
+body.b canvas.build{display:block}
+body.b .frame img{display:none}
+input.scrub{flex:1;min-width:0;accent-color:#ff6b3d;height:34px;margin:0;display:none}
+body.b input.scrub{display:block}
+body.b .ticks{display:none}
+.tag{position:absolute;left:3%;top:4.5%;font:600 clamp(13px,2.4vw,26px)/1.15 "JetBrains Mono",ui-monospace,monospace;color:#f3efe6;text-shadow:0 1px 4px #000a;display:none;pointer-events:none}
+.tag small{display:block;font-weight:400;font-size:.5em;letter-spacing:.12em;color:#d8d2c6;margin-top:.3em}
+body.b .tag{display:block}
 .info{flex:0 1 auto;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#97a1ac}
 @media (max-width:600px){.info{display:none}}
 </style>
 </head>
 <body>
-<div class="stage"><div class="frame" id="frame" aria-live="polite"></div></div>
+<div class="stage"><div class="frame" id="frame"><canvas class="build" id="cv" width="640" height="360" aria-label="The temple built from bare rock to the finished House, one camera"></canvas><div class="tag" id="tag"></div></div></div>
 <div class="bar">
   <button id="play" type="button" aria-label="Pause">❚❚</button>
+  <button id="mode" type="button">Shots</button>
+  <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Story day">
   <div class="ticks" id="ticks" role="group" aria-label="Shots"></div>
   <span class="info" id="info"></span>
 </div>
 <script>
-// A storyboard of the worked example: one finished still per shot, in film order, each held for the shot's own
+// Two views of the worked example. "Build" (the default): the whole build from one camera, from bare rock on story
+// day -5 to the finished House on day 2740, 48 frames rendered by scripts/build_strip.py and cross-faded here.
+// "Shots": a storyboard: one finished still per shot, in film order, each held for the shot's own
 // length scaled down. The film itself is an MP4 that is not published here (no MP4s on the site).
 var SHOTS = [
   ['s01', 'c. 975 BCE · the threshing floor of Araunah', 8.0],
@@ -64,14 +77,49 @@ function show(k) {
   [].forEach.call(ticks.children, function (b, n) { b.classList.toggle('on', n === i); });
   info.textContent = SHOTS[i][0] + ' · ' + SHOTS[i][1];
   clearTimeout(timer);
-  if (playing) timer = setTimeout(function () { show(i + 1); }, SHOTS[i][2] * 380);
+  if (playing && !build) timer = setTimeout(function () { show(i + 1); }, SHOTS[i][2] * 380);
 }
+// --- the build
+var N = 48, DUR = 9.0, HOLD = 2.0, bimgs = [], days = null, build = true, pos = 0, last = 0;
+var cv = document.getElementById('cv'), cx = cv.getContext('2d'), tag = document.getElementById('tag');
+var scrub = document.getElementById('scrub'), mode = document.getElementById('mode');
+for (var k = 1; k <= N; k++) { var im = new Image(); im.src = '../build/' + String(k).padStart(3, '0') + '.jpg'; bimgs.push(im); }
+fetch('../build/strip.json').then(function (r) { return r.json(); }).then(function (j) { days = j.days; }).catch(function () {});
+function year(T) {            // story day 0 = 2 Ziv, Solomon's 4th year, 966 BCE (the dossier's chronology)
+  var y = 966 - Math.floor((T + 118) / 365.25);
+  return 'c. ' + y + ' BCE';
+}
+function drawBuild(p) {
+  var x = p * (N - 1), a = Math.floor(x), f = x - a, b = Math.min(a + 1, N - 1);
+  if (!bimgs[a].complete || !bimgs[b].complete) return;
+  cx.globalAlpha = 1; cx.drawImage(bimgs[a], 0, 0, 640, 360);
+  if (f > 0) { cx.globalAlpha = f; cx.drawImage(bimgs[b], 0, 0, 640, 360); }
+  if (days) {
+    var T = days[a] + (days[b] - days[a]) * f;
+    tag.innerHTML = year(T) + '<small>STORY DAY ' + Math.round(T) + '</small>';
+  }
+  scrub.value = Math.round(p * 1000);
+}
+function tick(t) {
+  var dt = Math.min(0.1, (t - last) / 1000); last = t;
+  if (build && playing) { pos += dt / DUR; if (pos > 1 + HOLD / DUR) pos = 0; }
+  if (build) drawBuild(Math.min(1, pos));
+  requestAnimationFrame(tick);
+}
+scrub.oninput = function () { pos = scrub.value / 1000; if (playing) play.onclick(); drawBuild(pos); };
+function setMode(b) {
+  build = b; document.body.classList.toggle('b', b); mode.textContent = b ? 'Shots' : 'Build';
+  info.textContent = b ? 'the whole build · one camera · bare rock to the finished House' : SHOTS[i][0] + ' · ' + SHOTS[i][1];
+  if (!b) show(i); else clearTimeout(timer);
+}
+mode.onclick = function () { setMode(!build); };
 play.onclick = function () {
   playing = !playing; play.textContent = playing ? '❚❚' : '▶'; play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-  show(i);
+  if (!build) show(i);
 };
 var q = new URLSearchParams(location.search).get('shot');
-show(q ? Math.max(0, parseInt(q, 10) - 1) : 0);
+if (q) { i = Math.max(0, parseInt(q, 10) - 1); setMode(false); } else setMode(true);
+requestAnimationFrame(function (t) { last = t; requestAnimationFrame(tick); });
 </script>
 </body>
 </html>
