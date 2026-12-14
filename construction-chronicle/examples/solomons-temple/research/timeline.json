@@ -1,0 +1,27 @@
+{
+  "calendar": "Story day 0 = 2 Ziv in Solomon's 4th year (2 Chr 3:2; 1 Kgs 6:1). Absolute years follow the conventional chronology (reign c. 970-931 BCE; start c. 966 BCE). Ziv is the second month, about April-May: day 0 is taken as day 118 of the year for the sun.",
+  "day0_doy": 118,
+  "events": [
+    {"T": -3300, "year": "c. 975 BCE", "what": "David buys the threshing floor of Araunah and builds an altar", "src": "S2", "ref": "2 Sam 24:18-25", "grade": "text (date: estimate)"},
+    {"T": -2900, "year": "c. 974 BCE", "what": "David has stone dressed and lays aside iron, bronze and cedar", "src": "C1", "ref": "1 Chr 22:2-5", "grade": "text (date: estimate)"},
+    {"T": -1700, "year": "c. 971 BCE", "what": "David gives Solomon the plan of the House in writing", "src": "C1", "ref": "1 Chr 28:11-19", "grade": "text (date: estimate)"},
+    {"T": -400,  "year": "c. 967 BCE", "what": "Cedar and cypress from Lebanon by sea in floats; quarrying in the hills", "src": "K1-5", "ref": "1 Kgs 5:23, 5:29", "grade": "text (date: estimate)"},
+    {"T": 0,     "year": "966 BCE", "what": "Foundations laid: month Ziv, Solomon's 4th year", "src": "K1", "ref": "1 Kgs 6:1, 6:37", "grade": "text"},
+    {"T": 2737,  "year": "959 BCE", "what": "The House completed: month Bul, 11th year, 'in seven years'", "src": "K1", "ref": "1 Kgs 6:38", "grade": "text"},
+    {"T": 3070,  "year": "959 BCE", "what": "Dedication in the month Ethanim; the cloud filled the House", "src": "K1-8", "ref": "1 Kgs 8:2, 8:10-11", "grade": "text (which year: interpretation)"}
+  ],
+  "phases": [
+    {"name": "site",        "T": [0, 40],      "grade": "estimate", "what": "summit cleared, the plan pegged out with cords"},
+    {"name": "foundations", "T": [40, 420],    "grade": "estimate", "what": "great stones of 8 and 10 cubits in trenches cut into bedrock, the stepped socle"},
+    {"name": "walls",       "T": [420, 1250],  "grade": "estimate", "what": "the House's walls, course by course, stepping in at each storey; earth ramps and scaffolds; no iron tool heard (6:7)"},
+    {"name": "porch",       "T": [700, 1300],  "grade": "estimate"},
+    {"name": "side",        "T": [800, 1500],  "grade": "estimate", "what": "side chambers: outer wall and cedar floors on the rebates"},
+    {"name": "roof",        "T": [1250, 1560], "grade": "estimate", "what": "cedar beams and planks (6:9)"},
+    {"name": "interior",    "T": [1560, 2450], "grade": "estimate", "what": "cedar panelling, cypress floor, carving, gold (6:15-22)"},
+    {"name": "court",       "T": [1600, 2500], "grade": "estimate", "what": "inner court wall: three courses of hewn stone and a course of cedar (6:36)"},
+    {"name": "casting",     "T": [1700, 2350], "grade": "estimate", "what": "pillars, sea and stands cast in clay in the Jordan plain (7:46)"},
+    {"name": "bronzes",     "T": [2300, 2500], "grade": "estimate", "what": "pillars raised at the porch, sea and stands set in the court"},
+    {"name": "altar",       "T": [2450, 2650], "grade": "estimate"},
+    {"name": "scaffold_strike", "T": [1560, 1700], "grade": "estimate"}
+  ]
+}

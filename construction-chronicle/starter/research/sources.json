@@ -1,0 +1,8 @@
+{
+  "subject": "THE TOWER",
+  "note": "Every measurement names one of these ids. Replace the placeholder with the real sources: texts, excavation reports, plans, surveys, photographs, the DEM and the satellite picture (references/RESEARCH.md). Copies go to cache/sources/ with scripts/fetch_sources.py.",
+  "sources": [
+    {"id": "BRIEF", "kind": "note", "title": "Placeholder sizes until the sources are found (replace)", "url": "BRIEF.md", "use": "every number in the starter"},
+    {"id": "DEM", "kind": "elevation", "title": "AWS Terrain Tiles (Terrarium)", "url": "https://registry.opendata.aws/terrain-tiles/", "use": "the landform (scripts/fetch_site.py)"}
+  ]
+}

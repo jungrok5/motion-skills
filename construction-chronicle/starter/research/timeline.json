@@ -1,0 +1,12 @@
+{
+  "calendar": "Story day 0 = the first day of the work (replace: the recorded start, and the year it falls in).",
+  "day0_doy": 100,
+  "events": [
+    {"T": 0, "year": "YEAR 1", "what": "work begins (replace)", "src": "BRIEF", "ref": "placeholder", "grade": "estimate"}
+  ],
+  "phases": [
+    {"name": "walls",  "T": [5, 110],   "grade": "estimate"},
+    {"name": "floors", "T": [20, 115],  "grade": "estimate"},
+    {"name": "strike", "T": [112, 125], "grade": "estimate"}
+  ]
+}

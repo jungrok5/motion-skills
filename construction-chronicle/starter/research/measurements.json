@@ -1,0 +1,11 @@
+{
+  "unit": {"cubit_m": 0.5, "chosen": "metres in the starter; name the source's unit and its value in metres here", "why": "replace"},
+  "grades": {"text": "stated in a primary text", "derived": "computed from stated numbers", "parallel": "taken from an excavated building of the period", "interpretation": "one reading where the sources disagree; the others are named", "estimate": "no evidence; chosen by building logic, marked so it can be replaced"},
+  "items": {
+    "tower.width":   {"value": 6.0, "unit": "m", "src": "BRIEF", "ref": "placeholder", "grade": "estimate", "note": "replace with the measured or recorded size"},
+    "tower.height":  {"value": 12.0, "unit": "m", "src": "BRIEF", "ref": "placeholder", "grade": "estimate", "note": "replace"},
+    "wall.thick":    {"value": 1.2, "unit": "m", "src": "BRIEF", "ref": "placeholder", "grade": "estimate", "note": "replace"},
+    "course.height": {"value": 0.5, "unit": "m", "src": "BRIEF", "ref": "placeholder", "grade": "estimate", "note": "replace"},
+    "floors.count":  {"value": 2, "unit": "count", "src": "BRIEF", "ref": "placeholder", "grade": "estimate", "note": "replace"}
+  }
+}
