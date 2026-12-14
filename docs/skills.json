@@ -4188,6 +4188,45 @@
      "url": "https://github.com/jungrok5/motion-skills/tree/main/vlog-shorts/examples/danji-popup"
     }
    ]
+  },
+  {
+   "id": "anime-scenery-render",
+   "name": "anime-scenery-render",
+   "tagline": "주제 하나를 주면 그 장소를 코드로 3D로 짓고, 손으로 칠한 애니메이션 배경처럼 렌더합니다. 모든 면은 해와 그림자로 나뉜 몇 단계의 평평한 색(붓으로 끊긴 경계, 닳은 얼룩, 가는 금)으로 칠하고, 땅은 비탈을 따라 눕는 수천 개의 풀 붓질로 덮어 바람이 지나갈 때마다 물결치게 하며, 하늘은 깊은 파랑에 셀로 칠한 뭉게구름을 세웁니다. 회색 모델은 보여 주지 않고, 바람만 움직이는 낮은 고정 컷을 1920×1080 MP4로 냅니다.",
+   "posterAlt": "anime-scenery-render의 두 장면: 풀 언덕을 곧게 올라 주홍 도리이에 닿는 돌계단과 그 뒤의 거대한 뭉게구름, 그리고 고갯마루의 버스 정류장으로 올라가는 시골 도로와 전봇대 · 가드레일 · 바람에 누운 풀",
+   "poster": "anime-scenery-render/poster.jpg",
+   "tags": [
+    "three.js · 코드로 지은 장소",
+    "평평한 색 · 붓질 풀",
+    "바람만 움직이는 고정 컷",
+    "셀 뭉게구름 · 16:9"
+   ],
+   "stats": [
+    "예제 2개 · 각 10초",
+    "장면마다 풀 붓질 1.1–1.4만 개"
+   ],
+   "page": "anime-scenery-render/",
+   "source": "anime-scenery-render/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "anime-scenery-render/examples/busstop/"
+   },
+   "sources": [
+    {
+     "title": "そとうみ(@sotoumisorato)의 X 게시물 (10.4초 영상 — 풀 언덕의 돌계단과 주홍 도리이, 거대한 뭉게구름. 왼쪽은 회색 3D 모델, 오른쪽은 「手描きアニメ風レンダリング」 손그림 애니메이션풍 렌더, 바람에 흔들리는 풀)",
+     "url": "https://x.com/sotoumisorato/status/2132025146982772840?a=W7DvDlVAmIjINuARnOU&s=19"
+    }
+   ],
+   "workedExample": [
+    {
+     "title": "「坂の上のバス停」 · 10초 · 고갯마루의 버스 정류장 · 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/anime-scenery-render/demo/busstop/"
+    },
+    {
+     "title": "「石段の夏」 · 10초 · 신사로 오르는 돌계단 · 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/anime-scenery-render/demo/starter/"
+    }
+   ]
   }
  ]
 }
