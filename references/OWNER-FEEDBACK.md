@@ -28,6 +28,10 @@ follows is the part of it that is not about that one game.
 - A file too big to send (a film) goes to a GitHub release of its repository, never into a commit; give the owner the
   link (2026-11-28).
 
+- Nothing a page needs may hang on someone else's CDN link ("cdn얼마나 유지될줄 알고", 2026-12-14): a live demo built from
+  generated art keeps its processed art where the site is. Raw takes still stay out of the repo, and art goes into
+  `docs/` only with the owner's yes for that skill (live2d-novel's WebP layers, 2026-12-14: "docs/에 커밋").
+
 - A skill made from someone's look ("이 느낌 그대로") is the same form with the topic changed: put a frame of yours beside
   the source at the same size and compare — composition and camera, value and hue (measure them), the hand (how rough,
   how crisp), how light lands — before showing it; taking the source's nouns in another form is not the look

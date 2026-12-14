@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  @font-face { font-family: 'Cinzel'; font-weight: 600; src: url('fonts/cinzel-latin-600-normal.woff2') format('woff2'); font-display: block; }
+  @font-face { font-family: 'Cinzel'; font-weight: 700; src: url('fonts/cinzel-latin-700-normal.woff2') format('woff2'); font-display: block; }
+  @font-face { font-family: 'Nunito'; font-weight: 400; src: url('fonts/nunito-latin-400-normal.woff2') format('woff2'); font-display: block; }
+  @font-face { font-family: 'Nunito'; font-weight: 600; src: url('fonts/nunito-latin-600-normal.woff2') format('woff2'); font-display: block; }
+  @font-face { font-family: 'Nunito'; font-weight: 700; src: url('fonts/nunito-latin-700-normal.woff2') format('woff2'); font-display: block; }
+  :root { --ink: #f4efe6; --gold: #e3c48a; --who: #e3c48a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #07080c; overflow: hidden; }
+  [hidden] { display: none !important; }
+  /* the 1920 × 1080 film plate, scaled to fit the window */
+  #plate { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #000; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #ui { position: absolute; inset: 0; font-family: 'Nunito', system-ui, sans-serif; color: var(--ink); user-select: none; cursor: pointer; }
+  /* dialogue */
+  .nv-box { position: absolute; left: 50%; bottom: 46px; width: 1240px; margin-left: -620px; min-height: 196px; padding: 50px 74px 40px;
+    background: linear-gradient(180deg, rgba(14, 18, 32, .62), rgba(10, 12, 22, .84));
+    border-radius: 6px; box-shadow: 0 18px 60px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(227, 196, 138, .24);
+    backdrop-filter: blur(6px); }
+  .nv-box::before, .nv-box::after { content: ''; position: absolute; left: 22px; right: 22px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(227, 196, 138, .55) 18%, rgba(227, 196, 138, .55) 82%, transparent); }
+  .nv-box::before { top: 12px; } .nv-box::after { bottom: 12px; }
+  .nv-name { position: absolute; left: 64px; top: -24px; padding: 9px 30px 8px 26px; font: 700 26px/1 'Cinzel', serif; letter-spacing: .08em;
+    color: #1b1a22; background: linear-gradient(180deg, #f6ead2, #e2cfa8); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+  .nv-name::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 12px; transform: rotate(45deg) translateY(-3px);
+    background: var(--who); box-shadow: 0 0 10px var(--who); }
+  .nv-text { margin: 0; font-size: 33px; line-height: 1.5; font-weight: 600; letter-spacing: .005em; text-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
+  .nv-rest { opacity: 0; }
+  .nv-box[data-kind=narrate] .nv-text { font-style: italic; font-weight: 400; color: #e9e3d6; text-align: center; }
+  .nv-box[data-kind=think] .nv-text { color: #d6dcef; font-weight: 400; }
+  .nv-next { position: absolute; right: 54px; bottom: 30px; width: 16px; height: 16px; border-right: 3px solid var(--gold); border-bottom: 3px solid var(--gold);
+    transform: rotate(45deg); opacity: 0; filter: drop-shadow(0 0 6px rgba(227, 196, 138, .8)); }
+  .nv-next { rotate: 45deg; }
+  /* choices */
+  .nv-choice { position: absolute; left: 0; right: 0; top: 300px; display: flex; flex-direction: column; align-items: center; gap: 26px; isolation: isolate; }
+  .nv-choice::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -170px; bottom: -190px; pointer-events: none;
+    background: radial-gradient(ellipse 42% 50% at 50% 50%, rgba(8, 10, 22, .62), rgba(8, 10, 22, .3) 55%, rgba(8, 10, 22, 0) 100%); }
+  .nv-prompt { display: flex; align-items: center; gap: 22px; margin: 0 0 6px; font: 700 34px/1.2 'Cinzel', serif; letter-spacing: .16em; color: #f8e9c6;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, .7), 0 0 22px rgba(0, 0, 0, .55); }
+  .nv-prompt::before, .nv-prompt::after { content: ''; width: 90px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .nv-prompt::after { transform: scaleX(-1); }
+  .nv-prompt:empty { display: none; }
+  .nv-opts { display: flex; flex-direction: column; gap: 22px; align-items: center; }
+  .nv-opt { position: relative; width: 760px; padding: 24px 40px; border: 0; border-radius: 4px; cursor: pointer; font: 600 32px/1.2 'Nunito', sans-serif; color: var(--ink);
+    background: linear-gradient(90deg, rgba(12, 16, 30, 0), rgba(12, 16, 30, .82) 16%, rgba(12, 16, 30, .82) 84%, rgba(12, 16, 30, 0));
+    transition: background .25s, color .25s, opacity .3s; }
+  .nv-opt::before, .nv-opt::after { content: ''; position: absolute; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, rgba(227, 196, 138, .6), transparent); }
+  .nv-opt::before { top: 0; } .nv-opt::after { bottom: 0; }
+  .nv-opt span::before { content: '◆'; display: inline-block; margin-right: 16px; font-size: 18px; color: var(--gold); vertical-align: 4px; opacity: .55; transition: opacity .25s, transform .25s; }
+  .nv-opt.hover, .nv-opt:hover { background: linear-gradient(90deg, rgba(227, 196, 138, 0), rgba(227, 196, 138, .22) 16%, rgba(227, 196, 138, .22) 84%, rgba(227, 196, 138, 0)); color: #fff8e8; }
+  .nv-opt.hover span::before, .nv-opt:hover span::before { opacity: 1; transform: scale(1.25); }
+  .nv-opt.picked { background: linear-gradient(90deg, rgba(227, 196, 138, 0), rgba(227, 196, 138, .42) 16%, rgba(227, 196, 138, .42) 84%, rgba(227, 196, 138, 0)); color: #fff; }
+  .nv-opt.gone { opacity: 0 !important; }
+  /* title + end cards */
+  .nv-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0) 62%); }
+  .nv-title h1 { margin: 0; font: 700 92px/1.05 'Cinzel', serif; color: #fbf3e2; text-shadow: 0 4px 30px rgba(0, 0, 0, .55), 0 0 40px rgba(255, 210, 150, .25); text-align: center; }
+  .nv-title p { margin: 26px 0 0; font: 600 26px/1.3 'Nunito', sans-serif; letter-spacing: .42em; color: var(--gold); text-transform: uppercase; }
+  .nv-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .nv-end p { font: 600 40px/1.3 'Cinzel', serif; letter-spacing: .3em; color: #efe4cc; }
+  /* live controls (hidden when rendering) */
+  .nv-ctl { position: absolute; right: 28px; top: 24px; display: flex; gap: 10px; }
+  .nv-ctl button { font: 700 18px/1 'Nunito', sans-serif; letter-spacing: .08em; color: #efe4cc; padding: 10px 16px; border-radius: 4px; cursor: pointer;
+    background: rgba(10, 12, 22, .55); border: 1px solid rgba(227, 196, 138, .35); }
+  .nv-ctl button[aria-pressed=true] { background: rgba(227, 196, 138, .3); }
+  body.render .nv-ctl, body.render #hint { display: none; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 600 16px 'Nunito', sans-serif; color: rgba(239, 228, 204, .55); letter-spacing: .12em; pointer-events: none; }
+  #load { position: absolute; inset: 0; display: grid; place-items: center; color: #e3c48a; font: 600 22px 'Nunito', sans-serif; letter-spacing: .2em; background: #07080c; }
+</style>
+</head>
+<body>
+<div id="plate">
+  <canvas id="gl"></canvas>
+  <div id="ui"></div>
+  <div class="nv-ctl"><button id="auto" aria-pressed="false">AUTO</button><button id="again">RESTART</button></div>
+  <div id="hint">click or press space to continue</div>
+  <div id="load">LOADING</div>
+</div>
+<script type="module">
+import { Stage } from './lib/stage.js';
+import { Novel } from './lib/novel.js';
+import story from './story.js';
+
+const q = new URLSearchParams(location.search);
+const render = q.has('render'), scale = +(q.get('scale') || (render ? 1 : Math.min(1, devicePixelRatio * Math.min(innerWidth / 1920, innerHeight / 1080) * 1.0) || 1));
+if (render) document.body.classList.add('render');
+const plate = document.getElementById('plate');
+const fit = () => { const s = render ? 1 : Math.min(innerWidth / 1920, innerHeight / 1080); plate.style.transform = `scale(${s}) translate(-50%, -50%)`; };
+fit(); addEventListener('resize', fit);
+if (render) { plate.style.left = '0'; plate.style.top = '0'; plate.style.transform = 'none'; }
+const base = window.L2N_BASE || './';
+const stage = new Stage(document.getElementById('gl'), { scale: Math.max(0.5, Math.min(1, scale)) });
+for (const k in story.path || {}) if (q.has(k)) story.path[k] = q.get(k);
+const novel = new Novel({ stage, story, base, ui: document.getElementById('ui'), mode: render ? 'render' : 'live' });
+await document.fonts.load('700 26px Cinzel'); await document.fonts.load('600 33px Nunito'); await document.fonts.load('400 33px Nunito');
+await novel.load();
+document.getElementById('load').remove();
+window.DURATION = novel.duration; window.FPS = story.fps || 30;
+window.seek = t => { novel.frame(t, t); return true; };
+window.novel = novel;
+if (!render) {
+  const auto = document.getElementById('auto');
+  auto.onclick = e => { e.stopPropagation(); novel.auto = !novel.auto; auto.setAttribute('aria-pressed', novel.auto); };
+  document.getElementById('again').onclick = e => { e.stopPropagation(); location.reload(); };
+  novel.play({ auto: q.has('auto') });
+  auto.setAttribute('aria-pressed', q.has('auto'));
+} else {
+  novel.frame(0, 0);
+}
+window.__ready = true;
+</script>
+</body>
+</html>

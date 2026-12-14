@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>live2d-novel · motion-skills</title>
+<meta name="description" content="주제 한 줄을 주면 Varco3D 이미지 모델로 그린 캐릭터를 Live2D처럼 레이어로 잘라 숨 쉬고 깜빡이고 말하게 하고, 선택지가 있는 애니 비주얼 노벨을 라이브 페이지와 MP4로 만듭니다.">
+<meta property="og:title" content="live2d-novel · motion-skills">
+<meta property="og:description" content="주제 한 줄을 주면 Varco3D 이미지 모델로 그린 캐릭터를 Live2D처럼 레이어로 잘라 숨 쉬고 깜빡이고 말하게 하고, 선택지가 있는 애니 비주얼 노벨을 라이브 페이지와 MP4로 만듭니다.">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/live2d-novel/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/live2d-novel">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / live2d-novel</nav>
+  <h1>live2d-novel</h1>
+  <p>주제 한 줄을 주면 Varco3D 이미지 모델로 그린 캐릭터를 Live2D처럼 레이어로 잘라 숨 쉬고 깜빡이고 말하게 하고, 선택지가 있는 애니 비주얼 노벨을 라이브 페이지와 MP4로 만듭니다.
+  원본: <a href="https://github.com/pengx17/live2d-forge">live2d-forge</a> · <a href="https://github.com/haskaomni/koma-rig">koma-rig</a> · <a href="https://github.com/Misakago/langcore-live2d-studio">langcore-live2d-studio</a>를 보고 만들었습니다.</p>
+  <ul class="tags"><li>비주얼 노벨</li><li>Live2D식 리그</li><li>Varco3D 그림</li><li>선택지 · 분기</li><li>라이브 페이지 + MP4</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>주제 한 줄(예: 하늘 항구의 마지막 연락선, 노점 하나를 나눠 쓰는 두 약방)</dd>
+      <dt>브리프</dt><dd>한 줄 줄거리와 전환점, 인물 2–4명(외형 · 색 · 원하는 것 · 몸짓 · 표정), 장소와 변형(황혼 · 밤), 선택지와 분기, 비트별 시간표</dd>
+      <dt>그림</dt><dd>Varco3D로 마스터 스프라이트 → 뒷머리 · 몸 · 얼굴 · 앞머리 · 장신구 분리 → 눈꺼풀 · 입 a i o · 표정 제자리 편집, 장소는 근경 · 원경 · 밤 판</dd>
+      <dt>리그 · 연기</dt><dd>키잉 · 정합 · 색 번짐 제거 · 눈 클립 · 턱 밑 채우기로 레이어 분리, 머리를 공처럼 돌리는 메시, 숨 · 깜빡임 · 시선 · 몸짓 · 립싱크 · 머리카락 스프링</dd>
+      <dt>출력</dt><dd>클릭으로 넘기고 고르는 라이브 페이지, 1920×1080 MP4(30 fps), 캐스트 시트, 움직임 · 컷 검사 보고</dd>
+    </dl>
+    <pre><code>node live2d-novel/scripts/build.mjs examples/my-topic
+node live2d-novel/scripts/sheet.mjs examples/my-topic/build/cast/hero out/hero-sheet.png
+node live2d-novel/scripts/check.mjs examples/my-topic/build/page --qa examples/my-topic/build/cast
+node live2d-novel/scripts/render.mjs examples/my-topic/build/page --cut
+node live2d-novel/scripts/render.mjs examples/my-topic/build/page</code></pre>
+    <p class="mute">요구 사항: Node 18+와 Playwright Chromium, ffmpeg, Python 3(numpy · opencv-python · Pillow), 그림을 만들 Varco3D. 125초 예제의 빌드가 약 2분, 소프트웨어 GL 렌더가 9–19분입니다. 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/SKILL.md">SKILL.md</a>에 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:16/10.2;--h-phone:240px;--demo-bg:#0b0e1a">
+    <iframe data-src="demo/" title="live2d-novel 예제 비주얼 노벨이 재생되는 라이브 페이지" allow="fullscreen" allowfullscreen></iframe>
+    <noscript><a href="demo/">데모 열기 (examples/lanternfall)</a></noscript>
+    <div class="bar"><span data-cap-target>예제 <code>examples/lanternfall</code> · 125초 · 클릭으로 다음 대사, 선택지는 직접 고름</span>
+      <span class="btns" role="group" aria-label="데모 재생 방식">
+        <button class="btn" type="button" data-src="demo/" data-cap="예제 &lt;code&gt;examples/lanternfall&lt;/code&gt; · 125초 · 클릭으로 다음 대사, 선택지는 직접 고름" aria-pressed="true">직접 넘기기</button>
+        <button class="btn" type="button" data-src="demo/?auto" data-cap="자동 재생 · 대사는 저절로 넘어가고 선택지에서 멈춤" aria-pressed="false">자동 재생</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">예제 「The Last Ferry of Lanternfall」의 장면과 두 인물의 캐스트 시트입니다. 장면 카드를 누르면 라이브 페이지가, 캐스트 시트를 누르면 전체 시트가 열립니다.</p>
+  <div class="chips" data-for="gallery" data-labels='{"scene":"장면","branch":"분기","cast":"캐스트 시트"}' aria-label="샘플 종류로 나눠 보기"></div>
+  <div id="gallery">
+    <div class="group">
+      <h3>The Last Ferry of Lanternfall <small>125초 · 인물 2 · 장소 2 · 선택지 1</small></h3>
+      <p>마지막 연락선이 떠나는 밤, 하늘 항구의 등불지기 세렌에게 늦게 도착한 바람 배달부 카엘이 어머니의 봉인이 찍힌 편지를 건넵니다.</p>
+      <div class="grid">
+        <a class="tile" data-tags="scene" href="demo/" target="_blank" rel="noopener">
+          <img src="samples/dusk.jpg" alt="황혼의 하늘 항구 부두에 선 금발 등불지기 세렌, 대사 Forty-two lamps. Forty-one lit." loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 14초</span><b>황혼의 부두</b>
+          <span class="how">한숨과 함께 등불을 세는 첫 대사, 카메라가 천천히 다가감</span></div></a>
+        <a class="tile" data-tags="scene" href="demo/" target="_blank" rel="noopener">
+          <img src="samples/letter.jpg" alt="고글을 올려 쓴 배달부 카엘이 눈웃음 지으며 편지를 건네는 대사, 옆에서 듣는 세렌" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 38초</span><b>편지</b>
+          <span class="how">말하는 사람과 듣는 사람이 다르게 반응, 스카프가 스프링으로 흔들림</span></div></a>
+        <a class="tile" data-tags="scene branch" href="demo/" target="_blank" rel="noopener">
+          <img src="samples/choice.jpg" alt="놀란 세렌과 걱정스러운 카엘 사이에 뜬 선택지 Open it now · Keep it for the crossing" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">선택지 · 59초</span><b>The letter</b>
+          <span class="how">지금 열기 · 건너가면서 열기, 고른 쪽으로 대사와 마지막 장면이 바뀜</span></div></a>
+        <a class="tile" data-tags="branch" href="demo/" target="_blank" rel="noopener">
+          <img src="samples/read.jpg" alt="얼굴을 붉히며 She's coming home. On this ferry.라고 말하는 세렌" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">분기 · 72초</span><b>지금 열기</b>
+          <span class="how">선택지에서 Open it now를 고르면 부두에서 편지를 읽고 부끄러운 표정으로 말함</span></div></a>
+        <a class="tile" data-tags="scene" href="demo/?auto" target="_blank" rel="noopener">
+          <img src="samples/night.jpg" alt="밤으로 바뀐 하늘 항구, 초승달과 별 아래 파란 빛을 받은 두 인물" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 81초</span><b>항구가 파래짐</b>
+          <span class="how">8초 동안 황혼 → 밤 판 · 빛 · 색 · 효과가 함께 넘어감</span></div></a>
+        <a class="tile" data-tags="scene" href="demo/?auto" target="_blank" rel="noopener">
+          <img src="samples/deck.jpg" alt="보름달과 오로라 아래 연락선 갑판에서 편지를 읽는 세렌과 듣는 카엘" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 100초</span><b>갑판에서</b>
+          <span class="how">밤의 차가운 림 라이트, 얼굴은 블룸에 씻기지 않음</span></div></a>
+        <a class="tile" data-tags="scene" href="demo/?auto" target="_blank" rel="noopener">
+          <img src="samples/lanterns.jpg" alt="눈웃음 지으며 Everyone. Look.이라고 말하는 세렌과 눈을 감은 카엘, 뒤로 떠오르는 등불" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">장면 · 110초</span><b>떠오르는 등불</b>
+          <span class="how">턱을 들어 올려다보고, 카메라가 등불 쪽으로 기울어짐</span></div></a>
+        <a class="tile" data-tags="cast" href="samples/seren-sheet-full.jpg" target="_blank" rel="noopener">
+          <img src="samples/seren-sheet.jpg" alt="세렌의 캐스트 시트 일부: 정면, 좌우 회전, 위아래 고개, 좌우 기울임, 시선" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">캐스트 시트 · 49칸</span><b>Seren</b>
+          <span class="how">회전 · 고개 · 시선 양쪽, 눈꺼풀, 입, 표정 5개와 말하는 표정, 끄덕임 · 놀람</span></div></a>
+        <a class="tile" data-tags="cast" href="samples/kael-sheet-full.jpg" target="_blank" rel="noopener">
+          <img src="samples/kael-sheet.jpg" alt="카엘의 캐스트 시트 일부: 정면, 좌우 회전, 위아래 고개, 좌우 기울임, 시선" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">캐스트 시트 · 49칸</span><b>Kael</b>
+          <span class="how">스카프를 따로 자른 레이어, 머리카락과 스카프의 흔들림 칸 포함</span></div></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">이 레포에서 만든 예제와, 스킬을 만들 때 읽은 세 프로젝트입니다.</p>
+  <div class="works">
+    <a class="work" href="https://jungrok5.github.io/motion-skills/live2d-novel/demo/" target="_blank" rel="noopener"><b>The Last Ferry of Lanternfall</b><span>125초 · 인물 2 · 장소 2(황혼 → 밤) · 선택지 1 · 레이어 49장</span><span class="url">live2d-novel/demo/</span></a>
+    <a class="work" href="https://github.com/jungrok5/motion-skills/tree/main/live2d-novel/examples/lanternfall"><b>예제 폴더 · examples/lanternfall</b><span>브리프, 고른 Varco3D 테이크 목록(assets.json), story.js</span><span class="url">live2d-novel/examples/lanternfall</span></a>
+    <a class="work" href="https://github.com/pengx17/live2d-forge"><b>원본 레포 · live2d-forge</b><span>연기 감독: 숨의 모양, 프레임 깜빡임, 미세 시선 (MIT)</span><span class="url">github.com/pengx17/live2d-forge</span></a>
+    <a class="work" href="https://github.com/haskaomni/koma-rig"><b>원본 레포 · koma-rig</b><span>이미지 모델로 부위 분리, 정합, 진자 머리카락 (MIT)</span><span class="url">github.com/haskaomni/koma-rig</span></a>
+    <a class="work" href="https://github.com/Misakago/langcore-live2d-studio"><b>원본 레포 · langcore-live2d-studio</b><span>방법만 참고: 역할 있는 부위, 부위 상태로서의 표정 (AGPL-3.0)</span><span class="url">github.com/Misakago/langcore-live2d-studio</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/SKILL.md">SKILL.md</a> <span>워크플로</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/live2d-novel">폴더</a> <span>scripts · lib · references · examples</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/BRIEF.md">references/BRIEF.md</a> <span>브리프 틀과 스틸 채점</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/PROMPTS.md">references/PROMPTS.md</a> <span>Varco3D 작업과 프롬프트</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/RIG.md">references/RIG.md</a> <span>레이어 분리와 변형</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/ACTING.md">references/ACTING.md</a> <span>연기 어휘와 숫자</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/SCRIPT.md">references/SCRIPT.md</a> <span>story.js 형식</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/FILM-QA.md">references/FILM-QA.md</a> <span>검사 목록</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/live2d-novel/references/SOURCE.md">references/SOURCE.md</a> <span>출처별로 가져온 것</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 인물과 장소는 Varco3D 이미지 모델로 그렸고, 움직임은 모두 코드입니다 · 글꼴 Cinzel · Nunito (OFL)
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
