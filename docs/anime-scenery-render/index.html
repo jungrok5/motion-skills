@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anime-scenery-render · motion-skills</title>
+<meta name="description" content="주제 하나를 주면 그 장소를 코드로 3D로 짓고, 손으로 칠한 애니메이션 배경처럼 렌더합니다. 해와 그림자로 나뉜 몇 단계의 평평한 색, 바람에 물결치는 수천 개의 풀 붓질, 깊은 파란 하늘과 셀로 칠한 뭉게구름이 담긴, 바람만 움직이는 낮은 고정 컷 MP4를 냅니다.">
+<meta property="og:title" content="anime-scenery-render · motion-skills">
+<meta property="og:description" content="주제 하나를 주면 그 장소를 코드로 3D로 짓고, 손으로 칠한 애니메이션 배경처럼 렌더합니다. 바람만 움직이는 낮은 고정 컷 MP4를 냅니다.">
+<meta property="og:image" content="https://jungrok5.github.io/motion-skills/anime-scenery-render/poster.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="../">motion-skills</a>
+  <nav><a href="../">스킬 목록</a><a href="https://github.com/jungrok5/motion-skills/tree/main/anime-scenery-render">GitHub</a></nav>
+</div></header>
+
+<header class="hero"><div class="wrap">
+  <nav class="crumb" aria-label="위치"><a href="../">motion-skills</a> / anime-scenery-render</nav>
+  <h1>anime-scenery-render</h1>
+  <p>주제 하나를 주면 그 장소를 코드로 3D로 짓고, 손으로 칠한 애니메이션 배경처럼 렌더합니다. 모든 면은 해와 그림자로 나뉜 몇 단계의 평평한 색으로 칠하고, 땅은 비탈을 따라 눕는 수천 개의 풀 붓질로 덮어 바람이 지나갈 때마다 물결치게 하며, 하늘은 깊은 파랑에 셀로 칠한 뭉게구름을 세웁니다. 회색 모델은 보여 주지 않고, 바람만 움직이는 낮은 고정 컷을 1920×1080 MP4로 냅니다.</p>
+  <ul class="tags"><li>three.js · 코드로 지은 장소</li><li>평평한 색 · 붓질 풀</li><li>바람만 움직이는 고정 컷</li><li>셀 뭉게구름 · 16:9</li></ul>
+</div></header>
+
+<main>
+<section id="how"><div class="wrap split">
+  <div class="how">
+    <h2>작업 흐름</h2>
+    <dl>
+      <dt>입력</dt><dd>주제 하나(어떤 장소인지, 어느 계절 · 시간인지)</dd>
+      <dt>브리프</dt><dd>그 장소로 읽히게 하는 물건 4–8개와 실제 치수, 땅의 모양, 해의 방향, 하늘색과 구름 덩어리, 바람, 카메라 자리 · 렌즈 · 밀기를 적은 <code>BRIEF.md</code></dd>
+      <dt>장소</dt><dd><code>scenes.js</code>의 3D 장소: 주제에 맞게 쓴 높이 함수의 땅, 돌계단 · 도로 · 전봇대 · 정류장 같은 소품, 풀과 덤불의 붓질, 뭉게구름</dd>
+      <dt>확인</dt><dd>영화 크기 스틸을 검토 기준으로 채점, 카메라 속도, 결정성, 바람의 움직임, 깜빡임 · 지글거림, 평평한 색 비율, 하늘색, 연속 프레임 점검</dd>
+      <dt>출력</dt><dd>24fps 1920×1080 무음 MP4, 스틸, 라이브 페이지</dd>
+    </dl>
+    <pre><code>cd anime-scenery-render/examples/busstop
+node ../../scripts/render.mjs index.html --stills 5 --scale .5 --ss 1
+node ../../scripts/render.mjs index.html --stills 2,5,8
+node ../../scripts/check.mjs index.html
+node ../../scripts/render.mjs index.html
+node ../../scripts/new-piece.mjs ../../../my-place</code></pre>
+    <p class="mute">요구 사항: Node + Playwright Chromium, ffmpeg. 네트워크와 GPU가 필요 없습니다(10초 영상을 CPU 4코어로 약 4분). 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/SKILL.md">SKILL.md</a>에 있습니다.</p>
+  </div>
+  <div class="demo" style="--ar:16/9;--h-phone:220px;--demo-bg:#111">
+    <iframe data-src="demo/busstop/" title="anime-scenery-render 예제 실시간 재생" allow="fullscreen" allowfullscreen></iframe>
+    <noscript><a href="demo/busstop/">데모 열기 (examples/busstop)</a></noscript>
+    <div class="bar"><span data-cap-target>예제 <code>examples/busstop</code> · 10초 · 누르면 멈춤, ← → 로 이동</span>
+      <span class="btns" role="group" aria-label="데모 예제">
+        <button class="btn" type="button" data-src="demo/busstop/" data-cap="예제 &lt;code&gt;examples/busstop&lt;/code&gt; · 10초 · 누르면 멈춤, ← → 로 이동" aria-pressed="true">坂の上のバス停</button>
+        <button class="btn" type="button" data-src="demo/starter/" data-cap="시작 작품 &lt;code&gt;templates/&lt;/code&gt; · 10초 · 새 장소의 출발점" aria-pressed="false">石段の夏</button>
+      </span></div>
+  </div>
+</div></section>
+
+<section id="samples"><div class="wrap">
+  <h2>샘플</h2>
+  <p class="lead">두 작품의 영화 크기 프레임과, 붓질이 보이도록 원본 크기로 잘라 낸 부분입니다. 카드를 누르면 라이브 페이지가 그 순간에서 열립니다.</p>
+  <div class="chips" data-for="gallery" data-labels='{"bs":"坂の上のバス停","st":"石段の夏"}' aria-label="샘플 종류로 나눠 보기" hidden></div>
+  <div id="gallery">
+    <div class="group">
+      <h3>坂の上のバス停 <small>1920×1080 · 10초 · 예제</small></h3>
+      <p>해안 언덕을 넘어가는 시골 2차선 도로와, 고갯마루에 홀로 선 버스 정류장입니다. 위로 갈수록 가팔라지는 언덕이라 정류장이 하늘선 위에 서고, 왼쪽엔 나무 전봇대와 처진 전선, 오른쪽엔 땅이 꺼지는 쪽의 가드레일과 여름 잡초 띠, 뒤로는 뭉게구름 탑이 섭니다.</p>
+      <div class="grid">
+        <a class="tile" data-tags="bs" href="demo/busstop/?t=5" target="_blank" rel="noopener">
+          <img src="samples/bs-frame.jpg" alt="언덕을 올라가는 회색 아스팔트 도로, 흰 가장자리 선과 가운데 점선. 고갯마루 오른쪽에 붉은 지붕의 정류장과 둥근 파란 표지판, 왼쪽에 나무 전봇대 두 개와 전선, 오른쪽에 흰 가드레일과 바람에 누운 풀, 오른쪽 절반을 채운 뭉게구름" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">전체 프레임 · 5초</span><b>고갯마루의 정류장</b><span class="how">오목한 언덕이라 꼭대기가 하늘선에</span></div></a>
+        <a class="tile" data-tags="bs" href="demo/busstop/?t=5" target="_blank" rel="noopener">
+          <img src="samples/bs-stop.jpg" alt="원본 크기로 자른 고갯마루: 붉은 양철 지붕의 나무 대합실, 흰 기둥의 둥근 파란 표지판, 콘크리트 바닥, 그 옆으로 내려오는 가드레일과 잡초" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">부분 · 원본 크기</span><b>정류장</b><span class="how">대합실 · 표지판 · 자판기 · 콘크리트 바닥</span></div></a>
+        <a class="tile" data-tags="bs" href="demo/busstop/?t=5" target="_blank" rel="noopener">
+          <img src="samples/bs-weeds.jpg" alt="원본 크기로 자른 가드레일 아래: 해를 받은 흰 레일과 기둥, 그 그림자가 떨어진 잡초 띠, 연두와 짙은 초록의 평평한 붓질이 비탈 아래로 눕는 모습" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">부분 · 원본 크기</span><b>레일과 잡초</b><span class="how">붓질마다 한 가지 색, 그림자가 풀 위로</span></div></a>
+        <a class="tile" data-tags="bs" href="demo/busstop/?t=5" target="_blank" rel="noopener">
+          <img src="samples/bs-poles.jpg" alt="원본 크기로 자른 왼쪽 위: 깊은 파란 하늘을 가로지르는 검은 전선 세 가닥, 완목이 달린 나무 전봇대, 그 뒤로 낮게 깔린 흰 뭉게구름" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">부분 · 원본 크기</span><b>전봇대와 전선</b><span class="how">멀어도 끊기지 않는 최소 두께</span></div></a>
+      </div>
+    </div>
+    <div class="group">
+      <h3>石段の夏 <small>1920×1080 · 10초 · 시작 작품</small></h3>
+      <p>마을 뒷산의 신사로 올라가는 돌계단입니다. 낮은 돌담 사이로 곧게 오르는 계단 끝에 주홍 도리이가 서고, 풀 언덕의 넓은 비탈과 거대한 뭉게구름이 화면을 나눠 가집니다. 원본 게시물의 구성을 따라 만든 출발점입니다.</p>
+      <div class="grid">
+        <a class="tile" data-tags="st" href="demo/starter/?t=5" target="_blank" rel="noopener">
+          <img src="samples/st-frame.jpg" alt="풀 언덕을 곧게 오르는 돌계단과 양쪽 낮은 돌담, 꼭대기에 주홍 도리이, 오른쪽 아래를 채운 풀 비탈, 뒤로 하늘 절반을 채운 크림색 뭉게구름과 오른쪽 위의 깊은 파란 하늘" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">전체 프레임 · 5초</span><b>신사로 오르는 돌계단</b><span class="how">해가 왼쪽 위: 디딤판은 밝고 챌판은 그늘</span></div></a>
+        <a class="tile" data-tags="st" href="demo/starter/?t=5" target="_blank" rel="noopener">
+          <img src="samples/st-torii.jpg" alt="원본 크기로 자른 꼭대기: 주홍 기둥과 검은 발, 짙은 회색 가사기의 도리이, 그 뒤의 뭉게구름 아래쪽에 연한 푸른 회색 초승달 그늘이 겹겹이" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">부분 · 원본 크기</span><b>도리이와 구름</b><span class="how">혹마다 아래쪽에 옅은 초승달 그늘</span></div></a>
+        <a class="tile" data-tags="st" href="demo/starter/?t=5" target="_blank" rel="noopener">
+          <img src="samples/st-steps.jpg" alt="원본 크기로 자른 계단 중간: 밝은 회색 디딤판과 어두운 챌판이 번갈아, 돌마다 조금씩 다른 색과 가는 금, 왼쪽 돌담의 그림자" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">부분 · 원본 크기</span><b>돌계단</b><span class="how">닳은 얼룩 · 가는 금 · 돌마다 다른 톤</span></div></a>
+        <a class="tile" data-tags="st" href="demo/starter/?t=5" target="_blank" rel="noopener">
+          <img src="samples/st-grass.jpg" alt="원본 크기로 자른 풀 비탈: 짙은 초록 그늘 덩어리와 연두색 해 받은 덩어리가 나뉘고, 잎 모양 붓질이 모두 비탈 아래로 누워 있음" loading="lazy" width="640" height="360">
+          <div class="cap"><span class="no">부분 · 원본 크기</span><b>풀 붓질</b><span class="how">화면 기준으로 고르게 뿌린 잎 붓질</span></div></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="works"><div class="wrap">
+  <h2>실제 작품</h2>
+  <p class="lead">이 스킬은 そとうみ(@sotoumisorato)의 X 게시물 「手描きアニメ風レンダリング」(손그림 애니메이션풍 렌더링)을 보고 이 레포에서 만들었습니다. 원본의 장면 · 모델과 회색 클레이 절반은 쓰지 않았고, 장소와 코드는 모두 이 레포의 것입니다.</p>
+  <div class="works">
+    <a class="work" href="demo/busstop/" target="_blank" rel="noopener"><b>「坂の上のバス停」</b><span>10초 · 고갯마루의 버스 정류장 · 라이브 페이지</span><span class="url">demo/busstop/</span></a>
+    <a class="work" href="demo/starter/" target="_blank" rel="noopener"><b>「石段の夏」</b><span>10초 · 신사로 오르는 돌계단 · 라이브 페이지</span><span class="url">demo/starter/</span></a>
+    <a class="work" href="https://x.com/sotoumisorato/status/2132025146982772840?a=W7DvDlVAmIjINuARnOU&amp;s=19" target="_blank" rel="noopener"><b>출처 · そとうみ(@sotoumisorato)의 X 게시물</b><span>10.4초 · 돌계단과 도리이, 왼쪽 회색 모델 · 오른쪽 손그림 애니메이션풍 렌더</span><span class="url">x.com/sotoumisorato/status/2132025146982772840</span></a>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <h2>링크</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/SKILL.md">SKILL.md</a> <span>워크플로</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/tree/main/anime-scenery-render">폴더</a> <span>lib · scripts · references · templates · examples</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/README.md">README.md</a> <span>빠른 시작</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/references/SOURCE.md">references/SOURCE.md</a> <span>원본 게시물과 측정한 색</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/references/BRIEF.md">references/BRIEF.md</a> <span>브리프 양식 · 스틸 검토 기준</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/references/LOOK.md">references/LOOK.md</a> <span>렌더 단계 · 키트 · 맞추는 순서</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/references/FILM-QA.md">references/FILM-QA.md</a> <span>영상 프레임 점검</span></li>
+    <li><a href="https://github.com/jungrok5/motion-skills/blob/main/anime-scenery-render/references/LESSONS.md">references/LESSONS.md</a> <span>겪은 문제와 해결</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="../">← 스킬 목록</a> · 모든 이미지는 이 스킬이 코드로 렌더한 것입니다 · three.js (MIT)
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
