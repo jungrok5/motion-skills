@@ -4,8 +4,8 @@ samples page or a quick look at the schedule (does anything float, appear before
     python3 <skill>/scripts/build_strip.py --shot s14 --t0 -5 --t1 2740 --n 48 --hour 8.0     # -> out/strip/NNN.jpg
 
 It borrows a shot's set and camera path (`--shot`, best a wide one that tracks the whole model) and replaces its
-story days with t0 -> t1 spread evenly over n frames, at a fixed hour so the light holds still and only the work
-moves. No captions or title (the page labels the frames from strip.json: frame -> story day). The camera keeps its
+story days with t0 -> t1 spread evenly over n frames, at a fixed hour and one season (`--sun-day`) so the light
+holds still and only the work moves. No captions or title (the page labels the frames from strip.json: frame -> story day). The camera keeps its
 path unless `--hold` fixes it at that fraction of the path.
 """
 import json
@@ -23,6 +23,8 @@ def main():
     p.add_argument('--t1', type=float, required=True)
     p.add_argument('--n', type=int, default=48)
     p.add_argument('--hour', type=float, default=9.0)
+    p.add_argument('--sun-day', type=float, help='story day whose season lights every frame (default t1: no '
+                   'winter flicker as the years pass)')
     p.add_argument('--hold', type=float, help='fix the camera at this fraction of the shot path (0..1)')
     p.add_argument('--q', default='preview')
     p.add_argument('--spp', type=int)
@@ -37,7 +39,8 @@ def main():
     cfg = chron.shot(a.shot)
     sid = cfg['id']
     cfg.update(frames=a.n, T=(a.t0, a.t1), hour=(a.hour, a.hour), time_ease=None,
-               caption=None, title=None, fade_in=0, fade_out=0)
+               caption=None, title=None, fade_in=0, fade_out=0,
+               sun_day=a.t1 if a.sun_day is None else a.sun_day)
     s = load_shot(chron, sid, a.q, a.spp, a.scale)
     od = os.path.abspath(a.out or chron.out('strip'))
     os.makedirs(od, exist_ok=True)

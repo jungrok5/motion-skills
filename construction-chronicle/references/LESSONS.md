@@ -41,6 +41,13 @@ Problems met while making the skill and its worked example, and how they were fi
 - `hour` is local mean solar time: on a late-October day in Jerusalem the sun is down by ~17.0. Check the sun
   elevation the render prints (`sun=(elev, az)`) before blaming the exposure for a black shot.
 
+## Showing the build
+
+- A samples page of one still per shot looked like a slideshow; the owner asked where the building goes up. The page
+  now plays the whole build from one camera (`build_strip.py`), cross-faded, with a scrubber for the day.
+- The first strip flickered: 48 frames over seven and a half years at one hour land in every season, and the winter
+  frames are dark. `sun_day` holds one season while the years run.
+
 ## Smoke and cloud
 
 - A volume for altar smoke read as a lamp-shade cone, and a volume cloud as a speckled ball at film samples: both are

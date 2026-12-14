@@ -125,7 +125,8 @@ class Shot:
 
     def daylight(self, strength=0.3, sun=4.5, dust=2.0, fixed=None, **kw):
         """Physical sky and a sun lamp placed by the site's latitude, the story day and the shot's hour.
-        fixed=(elevation, azimuth) pins the sun (night shots, studio-like inserts)."""
+        fixed=(elevation, azimuth) pins the sun (night shots, studio-like inserts). A shot's `sun_day` (a story day)
+        holds the season while T runs, so years pass without the light flickering through winters."""
         self.sky = S.Sky(self.scene, strength=strength, sun_w=sun, dust=dust, **kw)
         site = self.c.cfg.get('site', dict(lat=0, lon=0))
         doy0 = self.c.cfg.get('day0_doy', 172)
@@ -134,7 +135,8 @@ class Shot:
             if fixed:
                 el, az = fixed
             else:
-                el, az = S.sun_position(site['lat'], site['lon'], (doy0 + T) % 365.25, s.hour(f))
+                day = s.cfg.get('sun_day', T)
+                el, az = S.sun_position(site['lat'], site['lon'], (doy0 + day) % 365.25, s.hour(f))
             s.sky.set(el, az)
             s.meta['sun'] = (el, az)
         self.updates.insert(0, sun_update)
