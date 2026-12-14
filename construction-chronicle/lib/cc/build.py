@@ -24,7 +24,7 @@ from .util import rng, ease_out, clamp
 # frame, so a stone lowered over two days would land between two frames and simply appear: arrivals last at least
 # ARRIVE_S seconds of film, sledges and walkers move in seconds of film. film.Shot.apply sets the clock each frame.
 CLOCK = dict(rate=0.0, sec=0.0, fps=24)
-ARRIVE_S = 0.6
+ARRIVE_S = 0.5
 
 
 def set_clock(rate, sec, fps=24):
@@ -98,7 +98,7 @@ class Batch:
         k0 = np.clip((c['birth'] - T) / np.maximum(arr, 1e-9), 0, 1)          # 1 at the start of the arrival, 0 set
         k = np.where(arr > 0, 1 - ease_out_arr(1 - k0), 0.0)
         off = c['off']
-        hump = 0.35 * np.hypot(off[:, 0], off[:, 1]) * np.sin(np.pi * np.where(arr > 0, k0, 0.0))  # lifted over, not through
+        hump = 0.25 * np.hypot(off[:, 0], off[:, 1]) * np.sin(np.pi * np.where(arr > 0, k0, 0.0))  # lifted over, not through
         d = off * k[:, None]
         d[:, 2] += hump
         lv = c['leave']
@@ -133,15 +133,16 @@ def schedule(n, t0, t1, jitter=0.0, seed=None):
 
 
 def ashlar_wall(batch, p0, p1, thick, z0, z1, t0, t1, course=0.55, length=(0.9, 1.8), seed='wall', bevel=0.015,
-                boss=None, arr=2.0, lift=0.5, both_faces=True, gap=0.004, skip=None, tint=(0.25, 0.75), openings=None,
-                slide=1.8):
+                boss=None, arr=2.0, lift=0.0, both_faces=True, gap=0.004, skip=None, tint=(0.25, 0.75), openings=None,
+                slide=1.3):
     """Dressed stones in running bond along p0 -> p1 (plan points, metres), base z0 to top z1, laid course by course
     between days t0 and t1. `boss=(margin, depth)` gives the outer face a drafted margin and boss. The wall is two
     leaves of stones through its thickness when thicker than 1.2 m (headers every few stones), as real thick walls
     are. `openings=[(s0, s1, za, zb), ...]` are doors and windows: stones are cut at their jambs (s0, s1: distances
     along the wall) in the courses whose middle lies between za and zb, as a mason cuts them, so an opening has
-    straight sides. `skip(s, z)` -> True drops a whole stone (rough gaps; prefer openings). Each stone arrives from
-    `slide` metres out from the outer face and `lift` up (levered over from the scaffold), eased, in screen time.
+    straight sides. `skip(s, z)` -> True drops a whole stone (rough gaps; prefer openings). Each stone is levered in
+    from `slide` metres out from the outer face on a low arc, at its course (`lift` 0: a time-lapse sets dozens of
+    stones a frame, and a lift leaves a cloud of stones in the air), eased, in screen time.
     Returns the number of stones."""
     R = rng(seed)
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
