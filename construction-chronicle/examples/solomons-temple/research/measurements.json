@@ -1,0 +1,410 @@
+{
+ "unit": {
+  "cubit_m": 0.525,
+  "chosen": "the long (royal) cubit of 7 palms, 52.5 cm",
+  "why": "2 Chr 3:3 gives the House 'by the former measure', read as the older long cubit; Egyptian royal cubit rods measure 523.5-529.2 mm (W-CU)",
+  "alternatives": [
+   {
+    "cubit_m": 0.445,
+    "why": "common cubit of 6 palms; the Siloam tunnel's 1,200 cubits (W-SI) gives about 44.4 cm"
+   },
+   {
+    "cubit_m": 0.48,
+    "why": "Naeh's rabbinic cubit (W-CU)"
+   }
+  ]
+ },
+ "grades": {
+  "text": "stated in a primary text",
+  "derived": "computed from stated numbers",
+  "parallel": "taken from an excavated building of the period",
+  "interpretation": "one reading where the texts disagree or are unclear; the others are named",
+  "estimate": "no evidence; chosen by building logic, marked so it can be replaced"
+ },
+ "items": {
+  "house.length": {
+   "value": 60,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:2",
+   "grade": "text",
+   "note": "interior, porch excluded"
+  },
+  "house.width": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:2",
+   "grade": "text"
+  },
+  "house.height": {
+   "value": 30,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:2",
+   "grade": "text"
+  },
+  "hekhal.length": {
+   "value": 40,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:17",
+   "grade": "text",
+   "note": "the Great Hall"
+  },
+  "debir.length": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:20",
+   "grade": "text"
+  },
+  "debir.width": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:20",
+   "grade": "text"
+  },
+  "debir.height": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:20",
+   "grade": "text",
+   "note": "10 cubits lower than the House: read as a lower ceiling with an upper room above (the 'upper chambers' of 1 Chr 28:11, 2 Chr 3:9), not a raised floor",
+   "alt": "a raised floor 10 cubits up, as at Ain Dara's podium (W-AD)"
+  },
+  "ulam.width": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:3",
+   "grade": "text",
+   "note": "along the width of the House"
+  },
+  "ulam.depth": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:3",
+   "grade": "text"
+  },
+  "ulam.height": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "C2",
+   "ref": "2 Chr 3:4",
+   "grade": "interpretation",
+   "note": "the Hebrew text reads 120; some Greek and Syriac witnesses read 20, followed here",
+   "alt": "120 (a tower); 30 (the House's height)"
+  },
+  "side.width1": {
+   "value": 5,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:6",
+   "grade": "text",
+   "note": "lowest storey"
+  },
+  "side.width2": {
+   "value": 6,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:6",
+   "grade": "text"
+  },
+  "side.width3": {
+   "value": 7,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:6",
+   "grade": "text"
+  },
+  "side.storey": {
+   "value": 5,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:10",
+   "grade": "text",
+   "note": "each storey 5 cubits high"
+  },
+  "side.rebate": {
+   "value": 1,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:6",
+   "grade": "derived",
+   "note": "the wall steps in 1 cubit at each storey so the beams rest on ledges, not in the wall"
+  },
+  "wall.main": {
+   "value": 6,
+   "unit": "cubit",
+   "src": "EZ",
+   "ref": "Ezek 41:5",
+   "grade": "interpretation",
+   "note": "Kings gives no thickness; Ezekiel's 6 at the base, less 1 at each rebate (5, 4)"
+  },
+  "wall.side": {
+   "value": 5,
+   "unit": "cubit",
+   "src": "EZ",
+   "ref": "Ezek 41:9",
+   "grade": "interpretation",
+   "note": "outer wall of the side chambers"
+  },
+  "door.hekhal": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "EZ",
+   "ref": "Ezek 41:2",
+   "grade": "interpretation",
+   "note": "width of the entrance to the Great Hall"
+  },
+  "door.debir": {
+   "value": 6,
+   "unit": "cubit",
+   "src": "EZ",
+   "ref": "Ezek 41:3",
+   "grade": "interpretation",
+   "note": "Kings gives the doors (olive wood, five-sided posts: 6:31) but no width; Ezekiel's 6",
+   "alt": "a fifth of the wall (one reading of 6:31): 4 cubits"
+  },
+  "podium.height": {
+   "value": 3,
+   "unit": "cubit",
+   "src": "W-AD",
+   "ref": "Ain Dara podium and basalt steps; Ezek 40:49 steps to the porch",
+   "grade": "parallel",
+   "note": "a stepped socle of great stones; Ezekiel's 6-cubit platform (41:8) is the alternative",
+   "alt": "6 cubits (Ezek 41:8)"
+  },
+  "foundation.stone_long": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:10",
+   "grade": "text",
+   "note": "'stones of 10 cubits and stones of 8 cubits' (of Solomon's buildings)"
+  },
+  "foundation.stone_short": {
+   "value": 8,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:10",
+   "grade": "text"
+  },
+  "court.courses": {
+   "value": 3,
+   "unit": "count",
+   "src": "K1",
+   "ref": "1 Kgs 6:36",
+   "grade": "text",
+   "note": "three courses of hewn stone and one course of cedar beams"
+  },
+  "court.inner": {
+   "value": 100,
+   "unit": "cubit",
+   "src": "EZ",
+   "ref": "Ezek 40:47",
+   "grade": "interpretation",
+   "note": "Kings gives no size; Ezekiel's inner court is 100 x 100 cubits in front of the House"
+  },
+  "pillar.height": {
+   "value": 18,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:15; Jer 52:21",
+   "grade": "text",
+   "alt": "35 for both together (2 Chr 3:15)"
+  },
+  "pillar.circumference": {
+   "value": 12,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:15",
+   "grade": "text"
+  },
+  "pillar.diameter": {
+   "value": 3.8197,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "12 / pi",
+   "grade": "derived"
+  },
+  "pillar.metal": {
+   "value": 4,
+   "unit": "finger",
+   "src": "J52",
+   "ref": "Jer 52:21",
+   "grade": "text",
+   "note": "hollow"
+  },
+  "capital.height": {
+   "value": 5,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:16; Jer 52:22",
+   "grade": "text",
+   "alt": "3 (2 Kgs 25:17)"
+  },
+  "capital.lily": {
+   "value": 4,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:19",
+   "grade": "text"
+  },
+  "capital.pomegranates": {
+   "value": 200,
+   "unit": "count",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:20, 7:42",
+   "grade": "text",
+   "note": "two rows of 100 on each capital; 400 in all"
+  },
+  "capital.chains": {
+   "value": 7,
+   "unit": "count",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:17",
+   "grade": "text",
+   "note": "festoons of chainwork, seven for each capital"
+  },
+  "sea.diameter": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:23",
+   "grade": "text",
+   "note": "brim to brim"
+  },
+  "sea.height": {
+   "value": 5,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:23",
+   "grade": "text"
+  },
+  "sea.thickness": {
+   "value": 1,
+   "unit": "palm",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:26",
+   "grade": "text",
+   "note": "a handbreadth"
+  },
+  "sea.gourds_per_cubit": {
+   "value": 10,
+   "unit": "count",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:24",
+   "grade": "text",
+   "note": "two rows, cast with it"
+  },
+  "sea.oxen": {
+   "value": 12,
+   "unit": "count",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:25",
+   "grade": "text",
+   "note": "three facing each way, haunches inward"
+  },
+  "stand.length": {
+   "value": 4,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:27",
+   "grade": "text"
+  },
+  "stand.width": {
+   "value": 4,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:27",
+   "grade": "text"
+  },
+  "stand.height": {
+   "value": 3,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:27",
+   "grade": "text"
+  },
+  "stand.wheel": {
+   "value": 1.5,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:32",
+   "grade": "text"
+  },
+  "stand.count": {
+   "value": 10,
+   "unit": "count",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:27, 7:39",
+   "grade": "text",
+   "note": "five on the right (south) of the House, five on the left"
+  },
+  "laver.diameter": {
+   "value": 4,
+   "unit": "cubit",
+   "src": "K1-7",
+   "ref": "1 Kgs 7:38",
+   "grade": "text"
+  },
+  "altar.length": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "C2",
+   "ref": "2 Chr 4:1",
+   "grade": "text"
+  },
+  "altar.width": {
+   "value": 20,
+   "unit": "cubit",
+   "src": "C2",
+   "ref": "2 Chr 4:1",
+   "grade": "text"
+  },
+  "altar.height": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "C2",
+   "ref": "2 Chr 4:1",
+   "grade": "text"
+  },
+  "cherub.height": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:23",
+   "grade": "text"
+  },
+  "cherub.span": {
+   "value": 10,
+   "unit": "cubit",
+   "src": "K1",
+   "ref": "1 Kgs 6:24",
+   "grade": "text",
+   "note": "wing to wing; two cherubim span the 20-cubit Shrine wall to wall (6:27)"
+  },
+  "orientation": {
+   "value": 90,
+   "unit": "deg",
+   "src": "W-TM",
+   "ref": "east-facing entrance at Tel Motza; the sea at the south-east (2 Chr 4:10) implies the House faces east",
+   "grade": "interpretation",
+   "note": "entrance to the east, Shrine to the west over the summit rock",
+   "alt": "none argued for the First Temple"
+  },
+  "site.rock": {
+   "value": 744,
+   "unit": "m",
+   "src": "W-FS",
+   "ref": "the bedrock summit under the Dome of the Rock; the Shrine placed over it (Ritmeyer)",
+   "grade": "interpretation",
+   "note": "datum of the model: court level"
+  }
+ }
+}
