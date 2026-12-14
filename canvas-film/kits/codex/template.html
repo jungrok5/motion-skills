@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코덱스 도면 · 새 장면</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;600&display=swap">
+</head>
+<body>
+<script src="lib.js"></script>
+<script src="story.js"></script>
+<script src="script.js"></script>
+<script src="kit-codex.js"></script>
+<script>
+/* Template scene — house style "codex" (see kits/codex/STYLE.md). A placeholder 30 s shot with a different subject from the
+   worked example (the plan of the temple, its veil the red line): a dark sheet turns over like a page, and on old paper the
+   plan of a sheepfold draws itself in iron-gall ink — red-chalk construction, the stone walls outlined and hatched, a small
+   shelter, the well outside, the flock as small circles, the path to the gate — and last, alone, one red line across the
+   only gate (John 10:7, as a placeholder story); then the sheet pushes in on it.
+   To make your film: keep the order (pen → paper → burn in init; page turn → frame → words in draw) and replace plan():
+   your walls in world units, in the order the hand should draw them on the 0..1 clock, the one red line last. */
+const { clamp, lerp, ss, eio, canvas } = Pilot, X = Codex;
+const W = Pilot.W, H = Pilot.H, V = Pilot.ori === 'v', S = window.SCRIPT, B = S.beat, DUR = S.DUR;
+const TEX = { X0: -50, X1: 50, Z0: -70, Z1: 70, ppm: 16 };                  // the paper's world rectangle (m) and px per m
+const PL = V ? { s: 24, cx: W / 2, cy: H * .42, Zc: 0 } : { s: 20, cx: W / 2, cy: H * .44, Zc: 0 };
+const GATE = 10;                                                             // the gate is in the south wall, z = 10, x −1.5..1.5
+let pen, paper, burn, front;
+
+function plan() {
+  pen = X.pen(2024); const { mk } = pen, INK = X.INK, CH = X.CHALK;
+  // construction, faint red chalk: the axis, the line of the south wall, a compass circle round the gate, a diagonal
+  mk([[0, -30], [0, 34]], .2, CH, .26, 0, .12, .05);
+  mk([[-28, GATE], [28, GATE]], .18, CH, .22, .03, .15, .05);
+  mk(X.ring(0, GATE, 21, 21, 64, -Math.PI / 2), .16, CH, .18, .02, .2, .2);
+  mk([[-17, -11], [17, 11]], .14, CH, .14, .08, .19, .05);
+  // the fold's stone walls (outer north and sides first, the south wall last, its two halves leaving the gate open)
+  const blk = (x0, x1, z0, z1, ord, o = {}) => pen.block(x0, x1, z0, z1, { w: .3, t0: .18 + ord * .5, d: .08, sp: .5, ...o });
+  blk(-17, 17, -11, -9.8, 0); blk(-17, -15.8, -9.8, 11.2, .1); blk(15.8, 17, -9.8, 11.2, .1);
+  blk(-15.8, -1.5, 9.8, 11.2, .25); blk(1.5, 15.8, 9.8, 11.2, .25);
+  // a small shelter in the north-west corner, its roof unhatched (open lean-to)
+  blk(-15.8, -9, -9.8, -8.8, .4, { w: .24 }); blk(-10, -9, -8.8, -4.5, .45, { w: .24 });
+  blk(-15.8, -9, -9.8, -4.5, .5, { w: .12, hatch: false });
+  // the well outside, east of the gate: two rings
+  mk(X.ring(9, 17, 1.6, 1.6, 24), .26, INK, .85, .62, .66, .06); mk(X.ring(9, 17, 1.05, 1.05, 18), .14, INK, .7, .65, .68, .04);
+  // the flock: small circles inside the walls (seeded places, every one a little apart)
+  const R = Pilot.rng(7), placed = [];
+  for (let n = 0; n < 400 && placed.length < 26; n++) { const x = -13 + R() * 27, z = -7 + R() * 15;
+    if (x < -8 && z < -3.5) continue; if (placed.some(([a, b]) => Math.hypot(a - x, b - z) < 2.2)) continue; placed.push([x, z]); }
+  placed.forEach(([x, z], i) => { const tt = .68 + i / placed.length * .12; mk(X.ring(x, z, .55, .4, 10, R() * 3), .12, INK, .75, tt, tt + .012, .03); });
+  // the path from the gate, in dashes
+  for (let k = 0; k < 9; k++) { const z0 = GATE + 2.2 + k * 2.4, tt = .8 + k * .006, x = Math.sin(k * .5) * .8; mk([[x - .1, z0], [x + .1, z0 + 1.3]], .14, INK, .6, tt, tt + .01, .05); }
+  // the gate: the one red line, last and heavier (the shepherd lying across the only way in)
+  mk([[-1.5, GATE + .5], [1.5, GATE + .5]], .44, X.RED, .95, .86, .97, .03);
+  mk([[-1.5, GATE + .85], [1.5, GATE + .8]], .16, X.RED, .6, .9, .99, .03);
+}
+function init() {
+  plan();
+  paper = X.paper(Math.round((TEX.X1 - TEX.X0) * TEX.ppm), Math.round((TEX.Z1 - TEX.Z0) * TEX.ppm), { ppm: TEX.ppm, seed: 77 });
+  burn = X.burn(W, H);
+  // the scene before the page turn: a dark charcoal sheet with a faint lighter middle (in a film: draw your previous scene here)
+  front = canvas(W, H); const g = front.getContext('2d'), gr = g.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, Math.max(W, H) * .7);
+  gr.addColorStop(0, '#3a332c'); gr.addColorStop(1, '#14110e'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+const back = () => { if (!back.c) back.c = canvas(W, H); return back.c; };
+function sheet(ctx, t) {
+  const k = 1 + .45 * eio((t - B.push) / 12);                                // the push-in on the gate
+  const p = clamp((t - B.draw) / (B.gate + 1.3 - B.draw));                   // the drawing clock: the red line lands on B.gate
+  X.frame(ctx, W, H, paper, TEX, X.view(PL, GATE, k), pen.strokes, p, burn);
+}
+function draw(ctx, t) {
+  if (t < B.turn) ctx.drawImage(front, 0, 0);
+  else if (t < B.turn + 1.2) { const b = back(); sheet(b.getContext('2d'), t); X.pageTurn(ctx, front, b, (t - B.turn) / 1.2, W, H); }
+  else sheet(ctx, t);
+  { const k = ss(B.end - .2, B.end + .9, t); if (k > 0) { ctx.fillStyle = `rgba(20,14,8,${.85 * k})`; ctx.fillRect(0, 0, W, H); } }
+  Story.captions(ctx, t, S.lines, { y: H * (V ? .8 : .86), size: V ? 52 : 46, color: '#3b2414' });
+  Story.endCard(ctx, t, S.endCard, B.end, { color: '#f3ece0', srcColor: '#e3d6bd', ctaColor: '#e9c77a' });
+  Story.fadeBlack(ctx, t, DUR);
+}
+Pilot.run({ W, H, dur: DUR, fonts: ["600 40px 'Noto Serif KR'", "700 40px 'Noto Serif KR'", "400 28px 'Noto Sans KR'", "600 30px 'Noto Sans KR'"],
+  init: async () => init(), draw });
+</script>
+</body>
+</html>
