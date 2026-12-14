@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THE FIRST TEMPLE · storyboard</title>
+<style>
+@font-face{font-family:"JetBrains Mono";src:url(../../assets/fonts/JetBrainsMono.woff2) format("woff2");font-weight:100 800}
+html,body{margin:0;height:100%;background:#07080c;color:#eee;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow:hidden}
+.stage{position:absolute;inset:0 0 46px 0;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;width:min(100%,calc((100vh - 46px)*16/9));aspect-ratio:16/9;background:#000;overflow:hidden}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;transform-origin:50% 50%}
+.frame img.on{opacity:1;animation:drift 7s linear forwards}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.045)}}
+.bar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;background:#0c0e11;border-top:1px solid #232830}
+.bar button{flex:none;min-width:44px;height:34px;border:1px solid #5f6975;background:#14171c;color:#e9edf1;border-radius:4px;font:inherit;cursor:pointer}
+.ticks{flex:1;display:flex;gap:3px;height:34px;align-items:stretch;min-width:0}
+.ticks button{flex:1 1 0;min-width:0;padding:0;border:0;border-radius:2px;background:#2f3640;height:auto}
+.ticks button.on{background:#ff6b3d}
+.ticks button:focus-visible,.bar>button:focus-visible{outline:2px solid #ff6b3d;outline-offset:2px}
+.info{flex:0 1 auto;max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#97a1ac}
+@media (max-width:600px){.info{display:none}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="frame" id="frame" aria-live="polite"></div></div>
+<div class="bar">
+  <button id="play" type="button" aria-label="Pause">❚❚</button>
+  <div class="ticks" id="ticks" role="group" aria-label="Shots"></div>
+  <span class="info" id="info"></span>
+</div>
+<script>
+// A storyboard of the worked example: one finished still per shot, in film order, each held for the shot's own
+// length scaled down. The film itself is an MP4 that is not published here (no MP4s on the site).
+var SHOTS = [
+  ['s01', 'c. 975 BCE · the threshing floor of Araunah', 8.0],
+  ['s02', 'c. 974 BCE · David lays aside stone, cedar and bronze', 7.0],
+  ['s03', 'c. 967 BCE · the quarry', 9.0],
+  ['s04', 'c. 967 BCE · cedar floated down the coast', 7.0],
+  ['s05', '966 BCE · the House laid out on the rock', 7.0],
+  ['s06', '966 BCE · great stones of the foundation', 9.0],
+  ['s07', '965 BCE · the walls rise', 10.0],
+  ['s08', '964 BCE · side chambers on the rebates', 7.0],
+  ['s09', '963 BCE · the cedar roof', 8.0],
+  ['s10', '962 BCE · casting in the Jordan plain', 9.0],
+  ['s11', '960 BCE · Jachin and Boaz', 8.0],
+  ['s12', '960 BCE · the Sea on twelve oxen', 7.0],
+  ['s13', '961 BCE · cedar, then gold', 9.0],
+  ['s14', '959 BCE · the House finished', 9.0],
+  ['s15', '959 BCE · the dedication', 9.0],
+  ['s16', 'THE FIRST TEMPLE · title', 8.0]
+];
+var frame = document.getElementById('frame'), ticks = document.getElementById('ticks'), info = document.getElementById('info');
+var play = document.getElementById('play'), imgs = [], i = 0, timer = null, playing = true;
+SHOTS.forEach(function (s, k) {
+  var im = new Image(); im.alt = s[1]; im.src = '../samples/' + s[0] + '.jpg'; frame.appendChild(im); imgs.push(im);
+  var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', s[0] + ' ' + s[1]);
+  b.onclick = function () { show(k); }; ticks.appendChild(b);
+});
+function show(k) {
+  i = (k + SHOTS.length) % SHOTS.length;
+  imgs.forEach(function (im, n) { im.classList.toggle('on', n === i); if (n === i) { im.style.animation = 'none'; im.offsetWidth; im.style.animation = ''; } });
+  [].forEach.call(ticks.children, function (b, n) { b.classList.toggle('on', n === i); });
+  info.textContent = SHOTS[i][0] + ' · ' + SHOTS[i][1];
+  clearTimeout(timer);
+  if (playing) timer = setTimeout(function () { show(i + 1); }, SHOTS[i][2] * 380);
+}
+play.onclick = function () {
+  playing = !playing; play.textContent = playing ? '❚❚' : '▶'; play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  show(i);
+};
+var q = new URLSearchParams(location.search).get('shot');
+show(q ? Math.max(0, parseInt(q, 10) - 1) : 0);
+</script>
+</body>
+</html>

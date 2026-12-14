@@ -4188,6 +4188,46 @@
      "url": "https://github.com/jungrok5/motion-skills/tree/main/vlog-shorts/examples/danji-popup"
     }
    ]
+  },
+  {
+   "id": "construction-chronicle",
+   "name": "construction-chronicle",
+   "tagline": "건물 하나를 주제로 주면 문헌 · 도면 · 발굴 보고서 · 고도 자료 · 위성 영상을 먼저 조사해 치수와 날짜마다 출처와 근거 등급을 단 자료집을 쓰고, Blender 파이썬 코드로 그 시대의 땅 위에 돌 한 덩이 · 들보 하나까지 실제 공정 순서대로 지어 가는 2분짜리 시네마틱 건축 타임랩스를 만듭니다. 연도 자막 · 항공 · 근접 · 밤 · 실내 샷과 끝 제목, 모델 치수 감사까지.",
+   "posterAlt": "construction-chronicle로 만든 「THE FIRST TEMPLE」의 네 장면: 산마루의 타작마당과 다윗의 제단, 비계 안에서 벽이 올라가는 성전 공사장, 밤의 요단 평지에서 빛나는 청동을 붓는 주조, 아침 해를 받은 완성된 성전과 뜰",
+   "poster": "construction-chronicle/poster.jpg",
+   "tags": [
+    "Blender · 파이썬(bpy)",
+    "자료 조사 · 근거 등급",
+    "고도 자료 · 위성 영상",
+    "공정 순서대로 짓기",
+    "2분 타임랩스"
+   ],
+   "stats": [
+    "예제 자료집: 출처 18 · 치수 50(원문 39)",
+    "16샷 · 3,144프레임 · 2분 11초"
+   ],
+   "page": "construction-chronicle/",
+   "source": "construction-chronicle/",
+   "absorbedFrom": {
+    "repo": "https://github.com/jungrok5/motion-skills",
+    "path": "construction-chronicle/examples/solomons-temple/"
+   },
+   "sources": [
+    {
+     "title": "Krish Nerkar(@krishnerkar)의 X 게시물 · 사그라다 파밀리아 144년 공사 타임랩스",
+     "url": "https://x.com/krishnerkar/status/2131877531280347304?a=ObIB2kFG-dqOdRyQdrE&s=19"
+    }
+   ],
+   "workedExample": [
+    {
+     "title": "「THE FIRST TEMPLE」 · 솔로몬 성전 스토리보드",
+     "url": "https://jungrok5.github.io/motion-skills/construction-chronicle/demo/"
+    },
+    {
+     "title": "예제 폴더 · 자료집 · 감사 · 모델 · 샷",
+     "url": "https://github.com/jungrok5/motion-skills/tree/main/construction-chronicle/examples/solomons-temple"
+    }
+   ]
   }
  ]
 }
