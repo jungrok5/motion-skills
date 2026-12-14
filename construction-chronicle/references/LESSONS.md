@@ -48,6 +48,12 @@ Problems met while making the skill and its worked example, and how they were fi
 - The first strip flickered: 48 frames over seven and a half years at one hour land in every season, and the winter
   frames are dark. `sun_day` holds one season while the years run.
 
+- Then: "that is not animation". Stones were set with a two-day arrival, so at three and a half days per frame
+  they simply appeared; the crew changed pose every frame; the sledges looped six times a frame. Arrivals now last
+  `ARRIVE_S` seconds of film whatever the days per frame (`build.CLOCK`, set by `Shot.apply`), stones slide in from
+  the scaffold side, sledges go up loaded and down empty with their gangs walking in screen time, carriers walk the
+  ramp, and work-spot poses hold for a second of film.
+
 ## Smoke and cloud
 
 - A volume for altar smoke read as a lamp-shade cone, and a volume cloud as a speckled ball at film samples: both are

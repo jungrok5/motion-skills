@@ -458,33 +458,97 @@ def build(s, what=('site', 'house', 'court', 'bronzes', 'works', 'city', 'crew')
                      rz=Rl.normal(0, 0.02), birth=-400 + k * 8, death=rt0 + k * 6 if 'house' in what else 1e9,
                      tint=Rl.uniform())
         M.add(logs)
-        # sledges with a stone each, hauled up the ramp in a loop while the walls rise
+        # sledges hauled up the ramp by gangs on ropes, a stone on each, and back down empty beside the up-lane.
+        # They move in screen time (seconds of film), so they read as work at any number of days per frame.
         sled_m = geo.Mesh()
         sled_m.add(geo.chamfer_box(c(3.2), c(1.6), 0.18, 0.03), at=(0, 0, 0.12), tint=0.3)
         for sx in (-1, 1):
             sled_m.add(geo.chamfer_box(c(3.4), 0.14, 0.22, 0.05), at=(0, sx * c(0.7), 0.05), tint=0.2)
         stone_m = geo.chamfer_box(c(3), c(1.4), c(1.05), 0.02)
+        N_SLED, SLED_V, GANG = 5, 2.6, 8            # sledges, metres per second of film (a time-lapse pace), haulers each
+        dv = np.array(p1, float) - np.array(p0, float)
+        LR = float(np.hypot(*dv))
+        ang_r = math.atan2(dv[1], dv[0])
+        nrm = np.array([-math.sin(ang_r), math.cos(ang_r)])
+
+        def ramp_h(T):
+            return max(0.3, wall_top(min(T, wall_t1)) - 1.0)
+
+        def on_ramp(T, d, lane):
+            """point d metres up the ramp (0..LR) in a lane (metres across), on its surface"""
+            u = min(max(d / LR, 0.0), 1.0)
+            xy = np.array(p0) + dv * u + nrm * lane
+            return np.array([xy[0], xy[1], ramp_h(T) * u])
+
+        def sled_states(T):
+            if not wall_t0 < T < t_strike:
+                return []
+            t = B.CLOCK['sec']
+            out = []
+            for k in range(N_SLED):
+                d = (t * SLED_V + k * 2 * LR / N_SLED) % (2 * LR)
+                up = d < LR
+                dd = d if up else 2 * LR - d
+                lane = -c(1.8) if up else c(1.8)
+                out.append((k, up, dd, lane))
+            return out
 
         def sledges(T, part='sled'):
             m = geo.Mesh()
-            if not wall_t0 < T < t_strike:
-                return m
-            h = max(0.3, wall_top(min(T, wall_t1)) - 1.0)
-            d = np.array(p1) - np.array(p0)
-            L = float(np.hypot(*d))
-            ang = math.atan2(d[1], d[0])
-            for k in range(4):
-                u = ((T * 1.7 + k * 0.25) % 1.0)
-                x, y = np.array(p0) + d * u
-                z = h * u
-                slope = math.atan2(h, L)
+            h = ramp_h(T)
+            slope = math.atan2(h, LR)
+            for k, up, dd, lane in sled_states(T):
+                at = on_ramp(T, dd, lane)
                 if part == 'sled':
-                    m.add(sled_m.piece(), at=(x, y, z + 0.05), rz=ang, ry=-slope)
-                else:
-                    m.add(stone_m, at=(x, y, z + 0.3 + c(0.53)), rz=ang, ry=-slope, tint=0.3 + 0.4 * k / 4)
+                    m.add(sled_m.piece(), at=at + [0, 0, 0.05], rz=ang_r, ry=-slope)
+                elif up:
+                    m.add(stone_m, at=at + [0, 0, 0.3 + c(0.53)], rz=ang_r, ry=-slope, tint=0.3 + 0.4 * k / N_SLED)
             return m
         M.add(B.Dynamic('sledges', sledges, m_timber))
         M.add(B.Dynamic('sledge_stones', lambda T: sledges(T, 'stone'), m_stone))
+
+        def gangs(T):
+            """the haulers: two files ahead of each loaded sledge leaning on the ropes; down the ramp they walk beside it"""
+            m = geo.Mesh()
+            t = B.CLOCK['sec']
+            for k, up, dd, lane in sled_states(T):
+                for g in range(GANG):
+                    R = rng('gang', k, g)
+                    row, side = divmod(g, 2)
+                    if up:
+                        d = dd + c(3.5) + row * 1.1
+                        kind, head = 'haul', ang_r
+                    else:
+                        d = dd - c(1) - row * 1.2
+                        kind, head = 'walk', ang_r + math.pi
+                    if not 0 <= d <= LR:
+                        continue
+                    at = on_ramp(T, d, lane + (side - 0.5) * 1.1)
+                    V, F, tint = crew.gait_figure(kind, t * SLED_V / crew.GAITS[kind][5] + R.uniform(0, 1),
+                                                  float(R.uniform(0.3, 1.0)), int(R.integers(1e6)))
+                    m.add((V, F, True), at=at, rz=head - math.pi / 2)
+                    m.T[-1] = tint
+            return m
+
+        def ropes(T):
+            m = geo.Mesh()
+            h = ramp_h(T)
+            for k, up, dd, lane in sled_states(T):
+                if not up:
+                    continue
+                for side in (-0.55, 0.55):
+                    a0 = on_ramp(T, dd + c(1.7), lane + side * 0.6) + [0, 0, 0.35]
+                    a1 = on_ramp(T, min(LR, dd + c(3.5) + (GANG // 2) * 1.1), lane + side * 1.1) + [0, 0, 0.95]
+                    L = float(np.linalg.norm(a1 - a0))
+                    if L < 0.2:
+                        continue
+                    dz = a1 - a0
+                    m.add(geo.cylinder(0.025, L, 5), at=a0, rz=math.atan2(dz[1], dz[0]),
+                          ry=math.pi / 2 - math.atan2(dz[2], math.hypot(dz[0], dz[1])))
+            return m
+        if 'crew' in what:
+            M.add(B.Dynamic('haulers', gangs, crew.crew_material('haulers'), alpha=True))
+            M.add(B.Dynamic('ropes', ropes, m_rope))
 
         cords = B.Batch('cords', m_rope)
         segs = [((c(-26), c(-26)), (c(XP), c(-26))), ((c(XP), c(-26)), (c(XP), c(26))), ((c(XP), c(26)), (c(-26), c(26))),
@@ -527,9 +591,20 @@ def build(s, what=('site', 'house', 'court', 'bronzes', 'works', 'city', 'crew')
         for k in range(12):                                   # laying the foundations
             spots.append(dict(at=(Rc.uniform(c(-28), c(XP)), Rc.choice([c(-28), c(28)]) + Rc.uniform(-2, 2), 0.0),
                               poses=('lever', 'lift', 'kneel', 'point', 'haul'), T=ph['foundations'], p=0.8))
-        cr = crew.Crew('crew', spots, m_crew, dwell=0.5, seed='crew')
+        cr = crew.Crew('crew', spots, m_crew, dwell=0.5, seed='crew', dwell_s=1.1)
         M.crew = cr
         M.add(cr)
+        if 'works' in what:
+            # people who walk, in screen time: basket carriers bringing earth up the ramp as it rises (and back down
+            # empty), and yard hands between the stone yards and the ramp foot
+            routes = [dict(path=lambda T: [on_ramp(T, 0, 0.0), on_ramp(T, LR, 0.0)], n=14, gait='carry',
+                           gait_back='walk', speed=1.7, T=(wt0, ph['scaffold_strike'][0])),
+                      dict(path=lambda T: [on_ramp(T, 0, -c(1.8)), on_ramp(T, 0, -c(1.8)) + [0, -6, 0],
+                                           (c(122), c(-30), 0.0)], n=6, gait='walk', speed=1.5, T=(wt0, wall_t1))]
+            for k, (px, py) in enumerate(((c(122), c(38)), (c(95), c(48)), (c(-34), c(48)))):
+                routes.append(dict(path=[(px, py - c(6), 0.0), (c(110), c(-20), 0.0), (c(126), c(-48), 0.0)], n=4,
+                                   gait='walk', speed=1.4, T=(wt0, wall_t1)))
+            M.add(crew.Walkers('walkers', routes, m_crew, seed='walk'))
 
     M.U = U
     return M

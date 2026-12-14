@@ -129,6 +129,12 @@ Run from the project folder. `SKILL` = this folder.
 
 ## Rules
 
+- **Everything moves; nothing pops (the owner, 2026-12-14: "that is not animation").** A time-lapse is sped-up
+  footage of real work, not a building changing state. Two clocks: story time (days) says what exists, screen time
+  (seconds of film) says how it moves. Every part arrives over at least `build.ARRIVE_S` seconds of film (a stone
+  slides in from the scaffold side and settles, a beam is slid along, a pole stood up); sledges, the gangs on their
+  ropes and the carriers walk in screen time with a walk cycle whose feet plant (`crew.Walkers`, `crew.gait_figure`);
+  people at work spots hold a pose for about a second of film (`Crew(dwell_s=...)`), never a new pose every frame.
 - **Show the building being built (the owner, 2026-12-14).** The reference shows the whole construction; a page of
   one still per shot does not. Every construction shot shows the work rising inside it, and the samples page plays
   the whole build from one camera (`build_strip.py`, cross-faded in the demo, a scrubber for the day) before any

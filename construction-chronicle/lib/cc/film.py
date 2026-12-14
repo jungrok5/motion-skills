@@ -192,6 +192,9 @@ class Shot:
         """Put the world in its state at local frame f."""
         T = self.T(f)
         self.meta = dict(f=f, T=T)
+        from . import build as _B
+        fps = self.c.cfg.get('fps', 24)
+        _B.set_clock(abs(self.T(f + 0.5) - self.T(f - 0.5)), (self.cfg['start'] + f - 1) / fps, fps)
         for t in self.tracked:
             t.update(T)
         for fn in self.updates:

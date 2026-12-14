@@ -201,9 +201,11 @@ class Crew:
     dwell: how long one exposure lasts, in days (the shot sets it so an exposure holds ~10-20 frames).
     """
 
-    def __init__(self, name, spots, material, dwell=0.1, fade=0.2, seed='crew', live=False, collection=None):
+    def __init__(self, name, spots, material, dwell=0.1, fade=0.2, seed='crew', live=False, collection=None,
+                 dwell_s=None):
         self.name, self.spots, self.material = name, spots, material
         self.dwell, self.fade, self.seed, self.live = dwell, fade, seed, live
+        self.dwell_s = dwell_s          # seconds of film per exposure (screen time): steady whatever the days per frame
         self.collection = collection
         self.ob = None
         self._cache = {}
@@ -236,9 +238,12 @@ class Crew:
                 a = 1.0
                 dz = 0.006 * math.sin(ph)
             else:
-                dw = self.dwell * sp.get('dwell', 1.0)
                 off = R0.uniform(0, 1)
-                x = T / dw + off
+                if self.dwell_s:
+                    from .build import CLOCK
+                    x = CLOCK['sec'] / (self.dwell_s * sp.get('dwell', 1.0)) + off
+                else:
+                    x = T / (self.dwell * sp.get('dwell', 1.0)) + off
                 slot = math.floor(x)
                 ph = x - slot
                 R = rng(self.seed, i, slot)
@@ -262,6 +267,125 @@ class Crew:
         if self.ob is None:
             self.ob = geo.Mesh().to_object(self.name, self.material, self.collection)
         geo.write(self.ob.data, *m.arrays(), extra={'alpha': alpha})
+        return self.ob
+
+
+# ---------------------------------------------------------------- people who move (screen time)
+GAIT_STEPS = 12
+STRIDE = 1.30          # metres per full cycle (two steps) of the walk; haul and carry take shorter steps
+GAITS = {
+    #        base pose       hip swing  hip bias  knee lift  arm swing  stride
+    'walk':  ('walk',        24,        0,        38,        22,        1.30),
+    'haul':  ('haul',        22,        22,       40,        0,         0.95),
+    'carry': ('carry_head',  20,        0,        34,        0,         1.10),
+    'push':  ('push',        20,        25,       42,        0,         0.90),
+}
+
+
+def gait_pose(kind, phase):
+    """A pose of a walk cycle at phase 0..1: the legs swing opposite (hip), the swinging leg's knee lifts, the arms
+    swing against the legs (walk) or hold the load (haul, carry, push). Inside LIMITS at every phase."""
+    base, A, bias, kl, arm, _ = GAITS[kind]
+    p = dict(POSES[base])
+    a = 2 * math.pi * phase
+    sL, sR = math.sin(a), -math.sin(a)
+    def leg(prev, sw, lift):
+        hip = bias + A * sw
+        knee = 6 + kl * max(0.0, lift)
+        return (round(max(-25, min(115, hip)), 1), round(max(2, min(140, knee)), 1), *prev[2:])
+    L, R = list(p['L']), list(p['R'])
+    L = leg(L, sL, math.cos(a))
+    R = leg(R, sR, -math.cos(a))
+    if arm:
+        L = (L[0], L[1], round(-arm * sL * 0.9, 1), L[3], L[4])
+        R = (R[0], R[1], round(-arm * sR * 0.9, 1), R[3], R[4])
+    p['L'], p['R'] = L, R
+    p['lean'] = p.get('lean', 0) + 1.5 * math.cos(2 * a)
+    return p
+
+
+_GAIT_CACHE = {}
+
+
+def gait_figure(kind, phase, cloth=0.6, seed=0):
+    """-> (V, F, tint) of a walker at a phase of its cycle, quantised to GAIT_STEPS (cached)."""
+    q = int(round((phase % 1.0) * GAIT_STEPS)) % GAIT_STEPS
+    k = (kind, q, round(cloth, 2), seed)
+    if k not in _GAIT_CACHE:
+        V, F, sm, tint, J, dz = figure(gait_pose(kind, q / GAIT_STEPS), cloth=cloth, seed=seed)
+        _GAIT_CACHE[k] = (V, F, tint)
+    return _GAIT_CACHE[k]
+
+
+def _along(P, s):
+    """Point and heading at distance s along a polyline P (N, 3)."""
+    seg = np.diff(P, axis=0)
+    L = np.hypot(seg[:, 0], seg[:, 1])
+    cum = np.r_[0, np.cumsum(L)]
+    s = min(max(s, 0.0), cum[-1] - 1e-6)
+    i = int(np.searchsorted(cum, s, side='right') - 1)
+    u = (s - cum[i]) / max(L[i], 1e-9)
+    return P[i] + seg[i] * u, math.atan2(seg[i][1], seg[i][0]), cum[-1]
+
+
+class Walkers:
+    """People who walk a path in screen time: carriers between the yard and the ramp, gangs hauling sledges.
+
+    routes: [dict(path=[(x, y, z), ...] or a function T -> that list, n=people, gait='walk'|'carry'|'haul'|'push',
+              speed=m/s of film, T=(t_from, t_to), loop='pingpong'|'loop', spacing=m between people, gait_back=...)]
+    A walker's legs turn over at speed / stride, so a planted foot holds still on the ground while the body passes
+    over it (feet do not slide). On a ping-pong route a carrier walks out loaded and back empty (`gait_back`)."""
+
+    def __init__(self, name, routes, material, seed='walkers', collection=None):
+        self.name, self.routes, self.material, self.seed, self.collection = name, routes, material, seed, collection
+        self.ob = None
+
+    def mesh_at(self, T):
+        from .build import CLOCK
+        t = CLOCK['sec']
+        m = geo.Mesh()
+        for ri, r in enumerate(self.routes):
+            t0, t1 = r.get('T', (-math.inf, math.inf))
+            if not t0 <= T < t1:
+                continue
+            P = np.asarray(r['path'](T) if callable(r['path']) else r['path'], float)
+            if len(P) < 2:
+                continue
+            _, _, L = _along(P, 0)
+            sp = r.get('speed', 1.4)
+            for k in range(r.get('n', 1)):
+                R = rng(self.seed, ri, k)
+                cloth = float(R.uniform(0.3, 1.0))
+                fs = int(R.integers(1e6))
+                gap = r.get('spacing')
+                start = (k * gap) if gap is not None else R.uniform(0, 2 * L)
+                d = t * sp + start + R.uniform(0, 0.3)
+                back = False
+                if r.get('loop', 'pingpong') == 'pingpong':
+                    d = d % (2 * L)
+                    if d > L:
+                        d, back = 2 * L - d, True
+                else:
+                    d = d % L
+                pos, head, _ = _along(P, d)
+                if back:
+                    head += math.pi
+                kind = r.get('gait_back', r.get('gait', 'walk')) if back else r.get('gait', 'walk')
+                stride = GAITS[kind][5]
+                phase = (t * sp) / stride + R.uniform(0, 1)
+                V, F, tint = gait_figure(kind, phase, cloth, fs)
+                side = r.get('side', 0.0) * (1 if k % 2 else -1)
+                off = np.array([-math.sin(head), math.cos(head), 0]) * side
+                m.add((V, F, True), at=pos + off, rz=head - math.pi / 2)
+                m.T[-1] = tint
+        return m
+
+    def update(self, T):
+        m = self.mesh_at(T)
+        if self.ob is None:
+            self.ob = geo.Mesh().to_object(self.name, self.material, self.collection)
+        V, loops, counts, smooth, tint = m.arrays()
+        geo.write(self.ob.data, V, loops, counts, smooth, tint, extra={'alpha': np.ones(len(V), np.float32)})
         return self.ob
 
 
