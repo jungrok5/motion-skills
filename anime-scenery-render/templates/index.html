@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>石段の夏 · anime-scenery-render</title>
+<script type="importmap">{ "imports": { "three": "../lib/vendor/three.module.min.js", "asr/": "../lib/" } }</script>
+</head>
+<body>
+<script type="module">
+import { Film } from 'asr/film.js';
+import { scenes } from './scenes.js';
+// one held shot, as in the source: a low eye at the foot of the stair, looking up it; the wind does the moving
+new Film({
+  scenes,
+  shots: [
+    { scene: 'shrine', dur: 10, ease: 'inOut',
+      cam: [{ pos: [-.6, 1.5, 9.5], look: [8, 12.5, -24], fov: 50 }, { pos: [-.6, 1.53, 9.2], look: [8, 12.6, -24], fov: 49.7 }] },
+  ],
+}).start();
+</script>
+</body>
+</html>
