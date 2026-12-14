@@ -47,7 +47,10 @@ Problems met while making the skill and its worked example, and how they were fi
   clusters of `mat.mist_blob` spheres (a grey transparent filter plus emission, faded by facing).
 - Overlapping blobs need `transparent_max_bounces` 32, and `emission_sampling` NONE (their light is seen, not cast).
 - White speckles stayed after both: the mist pass is per-sample, so through a half-clear blob some samples read sky
-  and get the full haze. `finish.nearest_depth` takes the nearest depth in a 3x3 window.
+  and get the full haze. A 3x3 minimum fixed them but grew the land into the sky by a pixel; a median alone let
+  them back. `finish.haze_depth` takes the distance from the 3x3 minimum and the share of sky from the 3x3 median.
+- A pale line along every skyline: an edge pixel's mist averages land and sky, reads as land far away and gets more
+  veil than the ridge. The same split veils an edge pixel only by its share of land.
 - A hard outline round the cloud and a white triangle of smoke against the sky: the mist pass mixes the near blob
   with the sky behind, haze reads that mix as far land. Blobs write their cover to a `veil` AOV and `exr.layers`
   returns the depth behind them.

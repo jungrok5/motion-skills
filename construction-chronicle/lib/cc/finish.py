@@ -60,26 +60,33 @@ def to_srgb(x):
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
 
 
-def nearest_depth(mist, r=1):
-    """The mist pass is not denoised and is per-sample: through smoke, cloud or a figure's edge some samples see the
-    far background, so single pixels read as sky and get the full veil (white speckles). Take the nearest depth in a
-    (2r+1)^2 window: isolated far pixels vanish; object edges move by r pixels, which haze never shows."""
-    m = mist.copy()
-    p = np.pad(mist, r, mode='edge')
-    H, W = mist.shape
-    for dy in range(2 * r + 1):
-        for dx in range(2 * r + 1):
-            np.minimum(m, p[dy:dy + H, dx:dx + W], out=m)
-    return m
+def _win3(a):
+    H, W = a.shape
+    p = np.pad(a, 1, mode='edge')
+    return np.stack([p[dy:dy + H, dx:dx + W] for dy in range(3) for dx in range(3)])
+
+
+def haze_depth(mist):
+    """-> (depth for the veil, how much of each pixel is sky). The mist pass is not denoised and is per-sample, and an
+    edge pixel averages land and sky. Read raw, a lone pixel where samples saw through to the sky gets the full veil
+    (white speckles in smoke and at figures' edges), and a ridge's edge pixels read as land halfway to the sky, so
+    they get more veil than the ridge (a bright line along every skyline). So the distance is the nearest in a 3x3
+    window (speckles go), and the share of sky in a pixel is read from the 3x3 median (which keeps edges where they
+    are): mist mixes linearly, so median = land * near + sky * 1. A sky pixel next to land stays unveiled; an edge
+    pixel is veiled as the land, by the share of it that is land."""
+    w = _win3(mist)
+    near = w.min(0)
+    med = np.median(w, 0)
+    land = np.where(near < 0.9999, np.clip((1 - med) / np.maximum(1 - near, 1e-6), 0, 1), 0.0)
+    return near, 1 - land
 
 
 def haze(rgb, mist, L, depth=20000.0):
-    if mist is not None:
-        mist = nearest_depth(mist)
     if mist is None or L['haze_amount'] <= 0:
         return rgb
+    raw = mist
+    mist, sky = haze_depth(raw)
     d = mist * depth
-    sky = np.clip((mist - 0.985) / 0.015, 0, 1)
     tr = np.exp(-np.maximum(d - L['haze_start'], 0) / L['haze_dist'])
     hc = np.array(L['haze_color'], np.float32)
     if L.get('haze_auto', True):
