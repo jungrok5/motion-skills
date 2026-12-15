@@ -216,10 +216,10 @@ class Crew:
     def _fig(self, key, pose, cloth, seed, override=None):
         k = (key, pose, round(cloth, 3), seed, tuple(sorted((override or {}).items())) if override else None)
         if k not in self._cache:
+            if len(self._cache) > 4000:          # bounded: a breathing crowd makes a new lean every frame
+                self._cache.clear()
             V, F, sm, tint, J, dz = figure(pose, cloth=cloth, seed=seed, override=override)
             self._cache[k] = (V, F, tint)
-            if len(self._cache) > 4000:
-                self._cache.clear()
         return self._cache[k]
 
     def mesh_at(self, T):
