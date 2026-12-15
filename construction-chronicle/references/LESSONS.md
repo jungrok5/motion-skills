@@ -41,6 +41,25 @@ Problems met while making the skill and its worked example, and how they were fi
 - `hour` is local mean solar time: on a late-October day in Jerusalem the sun is down by ~17.0. Check the sun
   elevation the render prints (`sun=(elev, az)`) before blaming the exposure for a black shot.
 
+## Showing the build
+
+- A samples page of one still per shot looked like a slideshow; the owner asked where the building goes up. The page
+  now plays the whole build from one camera (`build_strip.py`), cross-faded, with a scrubber for the day.
+- The first strip flickered: 48 frames over seven and a half years at one hour land in every season, and the winter
+  frames are dark. `sun_day` holds one season while the years run.
+
+- Then: "that is not animation". Stones were set with a two-day arrival, so at three and a half days per frame
+  they simply appeared; the crew changed pose every frame; the sledges looped six times a frame. Arrivals now last
+  `ARRIVE_S` seconds of film whatever the days per frame (`build.CLOCK`, set by `Shot.apply`), stones slide in from
+  the scaffold side, sledges go up loaded and down empty with their gangs walking in screen time, carriers walk the
+  ramp, and work-spot poses hold for a second of film.
+- Then: "make the skill do this from the start". The example had been fixed by hand; a new project would have
+  started still. Now `Batch.add` arrives and leaves by default, `Crew` holds poses a second of film by default,
+  `works.HaulLine` makes the hauling for any building, the starter hauls and walks, `motion_preview.py` plays
+  consecutive frames before the full render, and `check.py` has a motion check (it found 35 pops and vanishings in
+  the example the first time: scaffold struck in one frame, stores and quarry stones blinking in, crews changing pose
+  every 6 frames; all fixed in the kit's defaults and the sets).
+
 ## Smoke and cloud
 
 - A volume for altar smoke read as a lamp-shade cone, and a volume cloud as a speckled ball at film samples: both are

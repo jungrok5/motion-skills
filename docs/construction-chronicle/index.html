@@ -43,21 +43,22 @@ python3 ../construction-chronicle/scripts/fetch_site.py --lat … --lon … --si
 python3 ../construction-chronicle/scripts/audit.py
 python3 ../construction-chronicle/scripts/render.py --still s01:0.5,s07:0.5 --q preview
 python3 ../construction-chronicle/scripts/check.py
+python3 ../construction-chronicle/scripts/build_strip.py --shot s14 --t0 -5 --t1 2740 --n 48
 python3 ../construction-chronicle/scripts/render.py --all --q final --scale 0.75 --spp 12
 python3 ../construction-chronicle/scripts/finish.py
 python3 ../construction-chronicle/scripts/encode.py</code></pre>
     <p class="mute">요구 사항: Python 3.13과 bpy(Blender 5.x 파이썬 모듈), numpy, Pillow, ffmpeg. 조사와 땅 자료를 받을 때만 네트워크. 단계별 순서는 <a href="https://github.com/jungrok5/motion-skills/blob/main/construction-chronicle/SKILL.md">SKILL.md</a>에 있습니다.</p>
   </div>
   <div class="demo" style="--ar:16/9.8;--h-phone:calc((100vw - 34px)*.5625 + 46px);--demo-bg:#07080c">
-    <iframe data-src="demo/" title="construction-chronicle 예제 솔로몬 성전 스토리보드 재생" allow="fullscreen" allowfullscreen></iframe>
+    <iframe data-src="demo/" title="construction-chronicle 예제 솔로몬 성전이 맨 바위에서 완공까지 지어지는 과정" allow="fullscreen" allowfullscreen></iframe>
     <noscript><a href="demo/">데모 열기</a></noscript>
-    <div class="bar"><span data-cap-target>예제 <code>examples/solomons-temple</code> · 「THE FIRST TEMPLE」 16샷 2분 11초 · 샷마다 완성 스틸 한 장씩 넘기는 스토리보드</span></div>
+    <div class="bar"><span data-cap-target>예제 <code>examples/solomons-temple</code> · 한 카메라로 본 공사 전체(공사일 -5 → 2740, <code>build_strip.py</code> 48장 렌더를 이어 붙임) · 막대를 끌면 원하는 날로 · <b>Shots</b>를 누르면 본편 16샷</span></div>
   </div>
 </div></section>
 
 <section id="samples"><div class="wrap">
   <h2>샘플</h2>
-  <p class="lead">예제 「THE FIRST TEMPLE」의 열여섯 샷과, 영화 밖에서 쓰는 검사 그림입니다. 카드를 누르면 그 샷에서 시작하는 스토리보드가 열립니다.</p>
+  <p class="lead">예제 「THE FIRST TEMPLE」의 열여섯 샷과, 영화 밖에서 쓰는 검사 그림입니다. 카드를 누르면 그 샷의 스틸이 열립니다. 본편은 MP4라 이 사이트에는 올리지 않습니다.</p>
   <div class="chips" data-for="gallery" data-labels='{"david":"다윗 · 재료","house":"성전 짓기","bronze":"놋 기물 · 실내","end":"완성 · 봉헌"}' aria-label="샘플 종류로 나눠 보기" hidden></div>
   <div id="gallery">
     <div class="group">

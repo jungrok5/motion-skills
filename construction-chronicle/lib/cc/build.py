@@ -20,23 +20,54 @@ import numpy as np
 from . import geo
 from .util import rng, ease_out, clamp
 
+# Two clocks. Story time T (days) says what exists; screen time says how things move. A time-lapse runs days per
+# frame, so a stone lowered over two days would land between two frames and simply appear: arrivals last at least
+# ARRIVE_S seconds of film, sledges and walkers move in seconds of film. film.Shot.apply sets the clock each frame.
+CLOCK = dict(rate=0.0, sec=0.0, fps=24)
+ARRIVE_S = 0.5
+
+
+def set_clock(rate, sec, fps=24):
+    CLOCK.update(rate=float(rate), sec=float(sec), fps=fps)
+
+
+def arrival_days(arr):
+    """Story days an arrival lasts: its own `arr`, but never under ARRIVE_S seconds of film."""
+    arr = np.asarray(arr, float)
+    return np.where(arr > 0, np.maximum(arr, ARRIVE_S * CLOCK['fps'] * CLOCK['rate']), 0.0)
+
 
 class Batch:
     def __init__(self, name, material=None, collection=None):
         self.name, self.material, self.collection = name, material, collection
         self.mesh = geo.Mesh()
-        self.birth, self.death, self.arr, self.off = [], [], [], []
+        self.birth, self.death, self.arr, self.off, self.leave = [], [], [], [], []
         self.ob = None
         self._cache = None
         self.meta = []
+        self.pop_ok = False         # True only for what is made in a moment (marks on the ground): check.py fails
+                                    # parts that appear inside a shot without arriving
 
     def add(self, piece, at=(0, 0, 0), rz=0.0, rx=0.0, ry=0.0, s=1.0, tint=0.5, birth=0.0, death=math.inf,
-            arrive=(0, 0, 0), arr=0.0, smooth=None, tag=None):
+            arrive=None, arr=None, smooth=None, tag=None, leave=None):
+        """A part, set on day `birth`, taken away on `death`. Nothing pops by default: it arrives from `arrive`
+        (default: lowered 0.6 m) over `arr` days, never under ARRIVE_S seconds of film (arr=None: just that), and
+        leaves by `leave` (default: lifted 0.8 m) over ARRIVE_S before its death. arr=0 / leave=False make it
+        appear / vanish at once: only for marks made in a moment, in a batch marked pop_ok (check.py)."""
         i = self.mesh.add(piece, at, rz, rx, ry, s, tint, smooth)
+        if arrive is None:
+            arrive = (0, 0, 0.6)
+        if arr is None:
+            arr = 1e-6
+        if leave is None:
+            leave = (0, 0, 0.8)
+        elif leave is False:
+            leave = (0, 0, 0)
         self.birth.append(birth)
         self.death.append(death)
         self.arr.append(arr)
         self.off.append(arrive)
+        self.leave.append(leave)
         self.meta.append(tag)
         self._cache = None
         return i
@@ -52,12 +83,13 @@ class Batch:
             fpart = vpart[loops[np.r_[0, np.cumsum(counts)[:-1]]]] if len(counts) else np.zeros(0, int)
             self._cache = dict(V=V, loops=loops, counts=counts, smooth=smooth, tint=tint, vpart=vpart, fpart=fpart,
                                birth=np.array(self.birth, float), death=np.array(self.death, float),
-                               arr=np.array(self.arr, float), off=np.array(self.off, float).reshape(-1, 3))
+                               arr=np.array(self.arr, float), off=np.array(self.off, float).reshape(-1, 3),
+                               leave=np.array(self.leave, float).reshape(-1, 3))
         return self._cache
 
     def visible(self, T):
         c = self._arrays()
-        return (c['birth'] - c['arr'] <= T) & (T < c['death'])
+        return (c['birth'] - arrival_days(c['arr']) <= T) & (T < c['death'])
 
     def count(self, T):
         return int(self.visible(T).sum())
@@ -74,12 +106,23 @@ class Batch:
         if not len(c['birth']):
             return ob
         vis = self.visible(T)
-        k = np.clip((c['birth'] - T) / np.maximum(c['arr'], 1e-9), 0, 1)        # 1 at the start of the arrival, 0 set
-        k = np.where(c['arr'] > 0, 1 - ease_out_arr(1 - k), 0.0)
+        arr = arrival_days(c['arr'])
+        k0 = np.clip((c['birth'] - T) / np.maximum(arr, 1e-9), 0, 1)          # 1 at the start of the arrival, 0 set
+        k = np.where(arr > 0, 1 - ease_out_arr(1 - k0), 0.0)
+        off = c['off']
+        hump = 0.25 * np.hypot(off[:, 0], off[:, 1]) * np.sin(np.pi * np.where(arr > 0, k0, 0.0))  # lifted over, not through
+        d = off * k[:, None]
+        d[:, 2] += hump
+        lv = c['leave']
+        if lv.any():
+            dur = ARRIVE_S * CLOCK['fps'] * CLOCK['rate']
+            kl = np.clip((T - (c['death'] - dur)) / max(dur, 1e-9), 0, 1) if dur > 0 else np.zeros(len(lv))
+            kl = kl ** 2 * np.isfinite(c["death"])          # eased in: picked up, then carried off
+            d += lv * kl[:, None]
         vm = vis[c['vpart']]
         fm = vis[c['fpart']]
         newidx = np.cumsum(vm) - 1
-        V = c['V'][vm] + (c['off'][c['vpart']] * k[c['vpart']][:, None])[vm]
+        V = c['V'][vm] + d[c['vpart']][vm]
         lm = np.repeat(fm, c['counts'])
         loops = newidx[c['loops'][lm]]
         geo.write(ob.data, V, loops, c['counts'][fm], c['smooth'][fm], c['tint'][vm])
@@ -102,13 +145,17 @@ def schedule(n, t0, t1, jitter=0.0, seed=None):
 
 
 def ashlar_wall(batch, p0, p1, thick, z0, z1, t0, t1, course=0.55, length=(0.9, 1.8), seed='wall', bevel=0.015,
-                boss=None, arr=2.0, lift=1.2, both_faces=True, gap=0.004, skip=None, tint=(0.25, 0.75), openings=None):
+                boss=None, arr=2.0, lift=0.0, both_faces=True, gap=0.004, skip=None, tint=(0.25, 0.75), openings=None,
+                slide=1.3):
     """Dressed stones in running bond along p0 -> p1 (plan points, metres), base z0 to top z1, laid course by course
     between days t0 and t1. `boss=(margin, depth)` gives the outer face a drafted margin and boss. The wall is two
     leaves of stones through its thickness when thicker than 1.2 m (headers every few stones), as real thick walls
     are. `openings=[(s0, s1, za, zb), ...]` are doors and windows: stones are cut at their jambs (s0, s1: distances
     along the wall) in the courses whose middle lies between za and zb, as a mason cuts them, so an opening has
-    straight sides. `skip(s, z)` -> True drops a whole stone (rough gaps; prefer openings). Returns the number of stones."""
+    straight sides. `skip(s, z)` -> True drops a whole stone (rough gaps; prefer openings). Each stone is levered in
+    from `slide` metres out from the outer face on a low arc, at its course (`lift` 0: a time-lapse sets dozens of
+    stones a frame, and a lift leaves a cloud of stones in the air), eased, in screen time.
+    Returns the number of stones."""
     R = rng(seed)
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
     d = p1 - p0
@@ -163,7 +210,8 @@ def ashlar_wall(batch, p0, p1, thick, z0, z1, t0, t1, course=0.55, length=(0.9, 
             piece = geo.boss_stone(sx, sy, sz, boss[0], boss[1], bevel, face='+y')
         else:
             piece = geo.chamfer_box(sx, sy, sz, bevel)
-        batch.add(piece, at, rz=ang, tint=R.uniform(*tint), birth=float(times[k]), arrive=(0, 0, lift), arr=arr,
+        batch.add(piece, at, rz=ang, tint=R.uniform(*tint), birth=float(times[k]),
+                  arrive=(-sn * slide, c * slide, lift), arr=arr,
                   tag=('stone', ci))
         n += 1
     return n
@@ -193,8 +241,9 @@ def beam_row(batch, start, end, n, length, w, h, z, t0, t1, seed='beams', bevel=
 
 
 def scaffold(batch, p0, p1, z0, height_at, t0, t1, strike, out=0.9, bay=2.2, lift=1.6, pole=0.07, seed='scaf',
-             tint=(0.2, 0.6)):
+             tint=(0.2, 0.6), strike_days=12.0):
     """Timber scaffold along a wall face (p0 -> p1, offset `out` metres to the wall's left): standards every `bay`
+    (struck from the top down over `strike_days` from `strike`, each piece lifted off)
     metres and ledgers every `lift` metres. A lift appears when the wall reaches it (`height_at(T)` gives the wall's
     top on day T, searched between t0 and t1), and everything is struck on day `strike`. Poles are slightly
     irregular (hand-cut timber)."""
@@ -221,21 +270,22 @@ def scaffold(batch, p0, p1, z0, height_at, t0, t1, strike, out=0.9, bay=2.2, lif
                 z = z0 + k * lift
                 piece = geo.cylinder(pole * R.uniform(0.85, 1.15), lift + 0.3, 6, True)
                 batch.add(piece, (base[0] + R.normal(0, .02), base[1] + R.normal(0, .02), z), rx=R.normal(0, .01),
-                          ry=R.normal(0, .01), tint=R.uniform(*tint), birth=when(k * lift), death=strike,
-                          arrive=(0, 0, 0.6), arr=1.0)
+                          ry=R.normal(0, .01), tint=R.uniform(*tint), birth=when(k * lift),
+                          death=strike + strike_days * (1 - k * lift / top), arrive=(0, 0, 0.6), arr=1.0)
         for k in range(1, int(top / lift) + 1):
             z = z0 + k * lift
             a = p0 + nrm * o
             V, F, _ = geo.cylinder(pole * 0.8, L, 6, True)
             V = V[:, [2, 0, 1]]
             batch.add((V, F, True), (a[0], a[1], z), rz=math.atan2(u[1], u[0]), tint=R.uniform(*tint),
-                      birth=when(k * lift), death=strike, arrive=(0, 0, 0.5), arr=1.0)
+                      birth=when(k * lift), death=strike + strike_days * (1 - k * lift / top), arrive=(0, 0, 0.5),
+                      arr=1.0)
     for k in range(1, int(top / lift) + 1):             # planks across the two rows
         for x in xs[:-1]:
             m = p0 + u * (x + bay / 2) + nrm * (out + 0.55)
             batch.add(geo.chamfer_box(bay * 0.95, 1.3, 0.05, 0.01), (m[0], m[1], z0 + k * lift + 0.08),
-                      rz=math.atan2(u[1], u[0]), tint=R.uniform(*tint), birth=when(k * lift) + 0.5, death=strike,
-                      arrive=(0, 0, 0.4), arr=1.0)
+                      rz=math.atan2(u[1], u[0]), tint=R.uniform(*tint), birth=when(k * lift) + 0.5,
+                      death=strike + strike_days * (1 - k * lift / top) - 0.3, arrive=(0, 0, 0.4), arr=1.0)
 
 
 def ramp_mesh(p0, p1, width, h, spread=1.4):
@@ -256,15 +306,17 @@ class Dynamic:
     """An object whose whole mesh is a function of story time: `fn(T) -> geo.Mesh` (a ramp that grows, a crane
     that turns, a casting pit's glow, a crowd). Use for what is not a set of parts with birth days."""
 
-    def __init__(self, name, fn, material=None, collection=None):
+    def __init__(self, name, fn, material=None, collection=None, alpha=False):
         self.name, self.fn, self.material, self.collection = name, fn, material, collection
+        self.alpha = alpha          # write an `alpha` of 1 (the crew material reads it)
         self.ob = None
 
     def update(self, T):
         m = self.fn(T)
         if self.ob is None:
             self.ob = geo.Mesh().to_object(self.name, self.material, self.collection)
-        geo.write(self.ob.data, *m.arrays())
+        arr = m.arrays()
+        geo.write(self.ob.data, *arr, **({'extra': {'alpha': np.ones(len(arr[0]), np.float32)}} if self.alpha else {}))
         return self.ob
 
 
@@ -272,9 +324,11 @@ def cords(batch, segments, z, birth, death, r=0.006, peg=0.05, tint=0.5):
     """The plan pegged out with cords: each segment ((x0, y0), (x1, y1)) gets pegs at its ends and a taut cord."""
     for k, (a, b) in enumerate(segments):
         t = birth + k * 0.3
-        batch.add(geo.tube([(a[0], a[1], z + 0.25), (b[0], b[1], z + 0.25)], r, 4), tint=tint, birth=t, death=death)
+        batch.add(geo.tube([(a[0], a[1], z + 0.25), (b[0], b[1], z + 0.25)], r, 4), tint=tint, birth=t + 0.05,
+                  death=death, arrive=(0, 0, 0.5))
         for p in (a, b):
-            batch.add(geo.cylinder(peg / 2, 0.45, 6), (p[0], p[1], z - 0.15), tint=tint + 0.2, birth=t, death=death)
+            batch.add(geo.cylinder(peg / 2, 0.45, 6), (p[0], p[1], z - 0.15), tint=tint + 0.2, birth=t, death=death,
+                      arrive=(0, 0, 0.35), leave=(0, 0, 0.45))
 
 
 def stockpile(batch, center, size, n, stone=(1.4, 0.7, 0.6), birth=0.0, death=math.inf, seed='pile', rz=0.0,
@@ -305,4 +359,4 @@ def stockpile(batch, center, size, n, stone=(1.4, 0.7, 0.6), birth=0.0, death=ma
         piece = geo.boss_stone(*stone, boss[0], boss[1]) if boss else geo.chamfer_box(*stone, 0.02)
         dd = float(gone[rank]) if until else death
         batch.add(piece, (x, y, stone[2] * (lay + 0.5) + 0.01), rz=rz + R.normal(0, 0.02), tint=R.uniform(*tint),
-                  birth=birth, death=dd)
+                  birth=birth + lay * 1.5 + R.uniform(0, 1.0), death=dd, leave=(0, 0, 1.2), arrive=(0, 0, 0.8))

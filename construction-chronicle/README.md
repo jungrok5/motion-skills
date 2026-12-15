@@ -18,11 +18,13 @@ pip install bpy numpy pillow          # Blender 5.x as a Python module (Python 3
 cd construction-chronicle/starter     # a placeholder tower, offline
 python3 ../scripts/render.py --still s01:0.5,s02:0.9 --q draft      # -> out/stills/*.jpg
 python3 ../scripts/check.py --no-render
+python3 ../scripts/motion_preview.py --shots s01_rise --seconds 2   # consecutive frames -> out/motion/s01_rise.mp4
 
 cd ../examples/solomons-temple        # the worked example
 python3 ../../scripts/fetch_site.py --lat 31.7781 --lon 35.2354 --size 6000 --spacing 8   # DEM + satellite (network)
 python3 ../../scripts/audit.py        # the evidence audit -> research/AUDIT.md
 python3 ../../scripts/render.py --still s07:0.5,s11:0.5 --q preview
+python3 ../../scripts/build_strip.py --shot s14 --t0 -5 --t1 2740 --n 48 --hour 8.5 --hold 0.8   # the whole build, one camera -> out/strip/
 ```
 
 A new building: `python3 scripts/new_chronicle.py my-building --title "…" --place "…" --span "…" --lat … --lon …`,
