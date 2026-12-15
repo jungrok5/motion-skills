@@ -402,7 +402,7 @@ def build(s, what=('site', 'house', 'court', 'bronzes', 'works', 'city', 'crew')
             br.add(parts.stand(U, k).piece(), at=(x, sy * c(33), 0), birth=bt0 + 130 + 6 * k, arrive=(0, 0, 1.5), arr=6)
         a_t0, a_t1 = ph['altar']
         alt, ah = parts.altar(U)
-        br.add(alt.piece(), at=M.P['altar'], birth=a_t0 + 120, arrive=(0, 0, 0.0), arr=0)
+        br.add(alt.piece(), at=M.P['altar'], birth=a_t0 + 120, arrive=(0, 0, 1.2), arr=3)
         M.add(br)
         core = B.Batch('altar_core', m_great)                                   # the earth-and-stone core rises first
         for k in range(6):
@@ -591,7 +591,7 @@ def build(s, what=('site', 'house', 'court', 'bronzes', 'works', 'city', 'crew')
         for k in range(12):                                   # laying the foundations
             spots.append(dict(at=(Rc.uniform(c(-28), c(XP)), Rc.choice([c(-28), c(28)]) + Rc.uniform(-2, 2), 0.0),
                               poses=('lever', 'lift', 'kneel', 'point', 'haul'), T=ph['foundations'], p=0.8))
-        cr = crew.Crew('crew', spots, m_crew, dwell=0.5, seed='crew', dwell_s=1.1)
+        cr = crew.Crew('crew', spots, m_crew, seed='crew', dwell_s=1.1)
         M.crew = cr
         M.add(cr)
         if 'works' in what:

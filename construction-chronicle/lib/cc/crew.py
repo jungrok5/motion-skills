@@ -198,14 +198,17 @@ class Crew:
     """Figures at work spots as time-lapse exposures.
 
     spots: [dict(at=(x, y, z) or a function T -> (x, y, z) (on a rising wall), rz=radians, poses=('haul', 'push'), T=(t_from, t_to), p=0.8), ...]
-    dwell: how long one exposure lasts, in days (the shot sets it so an exposure holds ~10-20 frames).
+    dwell_s: how long one exposure lasts in seconds of film (default 1.0: a pose holds for a second whatever the
+    days per frame); dwell: in story days instead.
     """
 
-    def __init__(self, name, spots, material, dwell=0.1, fade=0.2, seed='crew', live=False, collection=None,
+    def __init__(self, name, spots, material, dwell=None, fade=0.2, seed='crew', live=False, collection=None,
                  dwell_s=None):
         self.name, self.spots, self.material = name, spots, material
         self.dwell, self.fade, self.seed, self.live = dwell, fade, seed, live
-        self.dwell_s = dwell_s          # seconds of film per exposure (screen time): steady whatever the days per frame
+        # seconds of film per exposure (screen time): steady whatever the days per frame. The default; `dwell` (days)
+        # only when a pose must last a stretch of story time (check.py fails one under 10 frames)
+        self.dwell_s = dwell_s if (dwell_s or dwell is not None) else 1.0
         self.collection = collection
         self.ob = None
         self._cache = {}

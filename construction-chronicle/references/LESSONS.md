@@ -53,6 +53,12 @@ Problems met while making the skill and its worked example, and how they were fi
   `ARRIVE_S` seconds of film whatever the days per frame (`build.CLOCK`, set by `Shot.apply`), stones slide in from
   the scaffold side, sledges go up loaded and down empty with their gangs walking in screen time, carriers walk the
   ramp, and work-spot poses hold for a second of film.
+- Then: "make the skill do this from the start". The example had been fixed by hand; a new project would have
+  started still. Now `Batch.add` arrives and leaves by default, `Crew` holds poses a second of film by default,
+  `works.HaulLine` makes the hauling for any building, the starter hauls and walks, `motion_preview.py` plays
+  consecutive frames before the full render, and `check.py` has a motion check (it found 35 pops and vanishings in
+  the example the first time: scaffold struck in one frame, stores and quarry stones blinking in, crews changing pose
+  every 6 frames; all fixed in the kit's defaults and the sets).
 
 ## Smoke and cloud
 

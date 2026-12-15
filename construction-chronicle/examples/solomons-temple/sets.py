@@ -93,7 +93,7 @@ def threshing_floor(s, M, at=(55.0, 0.0), T0=-3301.0, T1=-3300.0):
         r = Rp.uniform(4.2, 6.2)
         spots.append(dict(at=(x0 + math.cos(a) * r, y0 + math.sin(a) * r, z0 + 0.1), rz=a + math.pi / 2, turn=0.3,
                           poses=('stand', 'bow', 'kneel', 'stand'), T=(T0 + 0.15, T1), p=0.9))
-    s.track(crew.Crew('floor_people', spots, crew.crew_material('floor_people'), dwell=(T1 - T0) / 12, seed='fp'))
+    s.track(crew.Crew('floor_people', spots, crew.crew_material('floor_people'), dwell_s=1.6, seed='fp'))
     return (x0, y0, z0)
 
 
@@ -136,7 +136,22 @@ def stores(s, M, center=(40.0, -10.0), T0=-2950, T1=-1650):
     s.track(cu)
     spots = [dict(at=(cx + Rw.uniform(-16, 16), cy + Rw.uniform(-20, 14), z0), poses=('carry_shoulder', 'carry_head', 'dress', 'stand', 'walk'), p=0.7)
              for Rw in [rng('stw', k) for k in range(18)]]
-    s.track(crew.Crew('store_crew', spots, crew.crew_material('store_crew'), dwell=(T1 - T0) / s.n * 10, seed='stc'))
+    s.track(crew.Crew('store_crew', spots, crew.crew_material('store_crew'), dwell_s=1.0, seed='stc'))
+    # porters bringing the stores in from the road and going back for more (screen time: they walk, feet planted)
+    def on_ground(pts, step=1.5):                       # the path laid on the hill, a point every `step` metres
+        out = []
+        for (xa, ya), (xb, yb) in zip(pts[:-1], pts[1:]):
+            n = max(1, int(math.hypot(xb - xa, yb - ya) / step))
+            out += [(xa + (xb - xa) * i / n, ya + (yb - ya) * i / n) for i in range(n)]
+        out.append(pts[-1])
+        return [(x, y, float(M.dem.height(x, y))) for x, y in out]
+    road = (cx - 40, cy - 30)
+    routes = [dict(path=on_ground([road, (cx - 22, cy - 16), (cx + dx * 0.8, cy + dy * 0.8)]), n=3, gait='carry',
+                   gait_back='walk', speed=1.3, T=(T0, T1), loop='pingpong', side=1.4)
+              for dx, dy in ((-14, -6), (0, -12), (16, -6), (12, 8))]
+    routes.append(dict(path=on_ground([road, (cx - 20, cy - 24), (cx + 7, cy - 21)]), n=4, gait='carry', gait_back='walk',
+                       speed=1.2, T=(T0, T1), loop='pingpong', side=1.0))
+    s.track(crew.Walkers('store_porters', routes, crew.crew_material('store_porters'), seed='stp'))
     return (cx, cy, z0)
 
 
@@ -220,7 +235,14 @@ def quarry(s, T0, T1):
     for k in range(14):                                 # in the yard
         spots.append(dict(at=(Rc.uniform(-W / 2, W / 2 - 2), Rc.uniform(-D / 2 - 14, -D / 2 - 4), 0.0),
                           poses=('carry_shoulder', 'push', 'stand', 'haul', 'dress'), p=0.7))
-    s.track(crew.Crew('quarry_crew', spots, crew.crew_material('qcrew'), dwell=(T1 - T0) / s.n * 14, seed='qc'))
+    s.track(crew.Crew('quarry_crew', spots, crew.crew_material('qcrew'), dwell_s=1.1, seed='qc'))
+    # porters between the pit's lip and the yard, and a gang dragging blocks off towards the city road
+    routes = [dict(path=[(x, D / 2 - 1.0, 0.0), (x * 0.6, -D / 2 - 4, 0.0), (x * 0.5 - 4, -D / 2 - 16, 0.0)], n=3,
+                   gait='carry', gait_back='walk', speed=1.2, T=(T0, T1), loop='pingpong', side=1.2)
+              for x in (-W / 3, 0.0, W / 3)]
+    routes.append(dict(path=[(-W / 2 + 1, -D / 2 - 18, 0.0), (-W / 2 - 30, -D / 2 - 30, 0.0)], n=6, gait='haul',
+                       gait_back='walk', speed=0.8, T=(T0, T1), loop='pingpong', spacing=1.1))
+    s.track(crew.Walkers('quarry_porters', routes, crew.crew_material('qporters'), seed='qp'))
     return (0.0, 0.0, base_z), face
 
 
@@ -339,7 +361,7 @@ def casting(s, T0, T1):
         spots.append(dict(at=(x + 1.6, 6.8, 0.0), rz=math.pi / 2, poses=('lever', 'push'), p=0.95, turn=0.2))
     for k in range(10):
         spots.append(dict(at=(-6 + k * 1.4, -2.4, 0.0), rz=0.0, poses=('stand', 'point', 'lift', 'kneel'), p=0.8))
-    s.track(crew.Crew('casters', spots, crew.crew_material('ccrew'), dwell=(T1 - T0) / s.n * 16, seed='cast'))
+    s.track(crew.Crew('casters', spots, crew.crew_material('ccrew'), dwell_s=1.2, seed='cast'))
     return L
 
 

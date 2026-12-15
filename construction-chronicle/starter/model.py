@@ -1,5 +1,7 @@
 """The building as a function of story time T. A placeholder: a square stone tower with timber floors, built on
-procedural ground over 120 days with a scaffold and a crew. Every size comes from research/measurements.json (U.m)
+procedural ground over 120 days with a scaffold, a crew, sledges hauled up the road and porters carrying stone.
+Everything moves (SKILL.md Rules): parts arrive and leave on their own (build.Batch defaults), the hauling and the
+porters walk in seconds of film (works.HaulLine, crew.Walkers), the crew's poses hold a second of film each. Every size comes from research/measurements.json (U.m)
 and every date from research/timeline.json; write the real building the same way, part by part, verse by verse.
 
     build(s, what=...) -> Model with .update(T), .P (named points for cameras); audit(M) -> measured sizes
@@ -7,7 +9,7 @@ and every date from research/timeline.json; write the real building the same way
 import math
 import os
 
-from cc import build as B, geo, mat, site, crew
+from cc import build as B, geo, mat, site, crew, works
 from cc.units import Units
 from cc.util import load_json, clamp
 
@@ -60,7 +62,7 @@ def build(s, what=('site', 'tower', 'works', 'crew')):
         for k in range(4):
             a, b = corners[k], corners[(k + 1) % 4]
             B.ashlar_wall(walls, a, b, t, 0.0, h, wt0, wt1, course=U.m('course.height'), seed=f'w{k}',
-                          skip=(lambda s_, z: abs(s_ - w / 2 + t / 2) < 0.6 and z < 2.1) if k == 0 else None)
+                          openings=[(half - 0.6, half + 0.6, 0.0, 2.1)] if k == 0 else None)   # the door
         M.add(walls)
         floors = B.Batch('floors', mat.wood('timber'))
         f0, f1 = ph['floors']
@@ -80,11 +82,23 @@ def build(s, what=('site', 'tower', 'works', 'crew')):
         pile = B.Batch('stockpile', mat.stone('stone_yard'))
         B.stockpile(pile, (14, -6), (6, 3), 40, stone=(1.0, 0.5, 0.4), birth=-10, until=(wt0, wt1))
         M.add(pile)
+        # the stone comes up the road on sledges while the walls rise: loaded up one lane, empty back down the other
+        dem = getattr(M, 'dem', None)
+        road = [(70, -42), (40, -20), (17, -7)]
+        pts = works.on_ground(dem, road) if dem is not None else [(x, y, 0.0) for x, y in road]
+        line = works.HaulLine('road', lambda T: pts, (wt0, wt1), n=3, gang=6,
+                              mats=dict(sled=mat.wood('sledges'), load=mat.stone('stone'), rope=mat.rope(),
+                                        crew=crew.crew_material('haulers')))
+        M.add(*line.things())
     if 'crew' in what:
         spots = [dict(at=(lambda T, x=x, y=y: (x, y, wall_top(T))), poses=('lever', 'kneel', 'lift', 'stand'), T=ph['walls'], p=0.8)
                  for x, y in ((-w / 2 + t / 2, -1), (w / 2 - t / 2, 1), (0.5, w / 2 - t / 2))]
-        spots += [dict(at=(10 + k, -4 + 0.7 * k, 0.0), poses=('carry_shoulder', 'walk', 'stand', 'dress'), p=0.7) for k in range(6)]
-        M.add(crew.Crew('crew', spots, crew.crew_material(), dwell=1.0))
+        spots += [dict(at=(12 + 1.3 * k, -9 + 0.4 * k, 0.0), poses=('dress', 'stand', 'lever'), p=0.7) for k in range(3)]
+        M.add(crew.Crew('crew', spots, crew.crew_material()))        # a pose holds 1 s of film (dwell_s)
+        # porters between the pile and the foot of the scaffold, out loaded and back empty, feet planted
+        walk = [dict(path=[(13, -5, 0.0), (8, -4, 0.0), (w / 2 + 1.6, -1.0, 0.0)], n=3, gait='carry', gait_back='walk',
+                     speed=1.3, T=ph['walls'], loop='pingpong', side=0.8)]
+        M.add(crew.Walkers('porters', walk, crew.crew_material('porters')))
     return M
 
 

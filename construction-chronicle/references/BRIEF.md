@@ -63,3 +63,4 @@ Scores (below) for each shot's stills, and what was fixed.
 | Material | stone reads as that stone, timber as timber, bronze as bronze, gold as gold, never plastic, never a mirror; old things do not shine | would a builder name the material? |
 | People | small in frame, in poses of the work, feet on the ground; never a close-up mannequin | does any figure read as a doll? |
 | Captions | year big, line small, top-left, inside the safe area, English, short | can it be read in a second and a half? |
+| Motion | in the motion preview (`motion_preview.py`), consecutive frames: parts travel into place and settle, nothing pops or vanishes; sledges and porters walk with feet that do not slide; poses hold about a second | play it: is it animation, or a slideshow of states? |

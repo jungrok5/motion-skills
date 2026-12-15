@@ -10,6 +10,10 @@
   bodies       scripts/cast_sheet.py --check-only: every pose inside its joint limits, feet on the ground
   build        every shot builds, has a camera and a move, every mesh has a material, the camera stays above the
                ground, no unseeded randomness or wall-clock time in the project's code
+  motion       everything moves, nothing pops: no part set inside a shot appears without arriving (`arr` > 0, or the
+               batch is `pop_ok`: marks made in a moment), parts taken away inside a shot leave (`leave=`), people
+               at work spots hold a pose for 10+ frames, and a construction shot with people has someone walking
+               (crew.Walkers, works.HaulLine gangs)
   picture      tiny renders of each shot's first and last frame: not blank, not black, not burnt out; the world
                changes between them (a time-lapse that shows no time passing fails)
   determinism  the same frame rendered twice gives the same picture
@@ -118,6 +122,7 @@ def builds(chron, ids, render):
         bare = [o.name for o in s.scene.objects if o.type == 'MESH' and not o.data.materials]
         if bare:
             fail(f'{sid}: meshes with no material: {bare[:5]}')
+        motion(s, sid)
         dem = getattr(s._model, 'dem', None) if s._model else None
         pics = []
         for f in (1, s.n):
@@ -152,6 +157,57 @@ def builds(chron, ids, render):
                 (ok if det < 1e-4 else fail)(f'determinism: {sid} last frame rendered twice differs by {det:.2g}')
         else:
             ok(f'{sid}: builds ({len([o for o in s.scene.objects if o.type == "MESH"])} meshes)')
+
+
+def _things(objs):
+    out, seen, stack = [], set(), list(objs)
+    while stack:
+        o = stack.pop()
+        if id(o) in seen:
+            continue
+        seen.add(id(o))
+        out.append(o)
+        for attr in ('things', 'parts'):
+            stack.extend(getattr(o, attr, None) or [])
+    return out
+
+
+def motion(s, sid):
+    """The animation rules (SKILL.md: everything moves; nothing pops)."""
+    from cc import build as B, crew as C
+    objs = _things(s.tracked)
+    Ta, Tb = s.T(1), s.T(s.n)
+    T0, T1 = min(Ta, Tb), max(Ta, Tb)
+    rates = [abs(s.T(f + 0.5) - s.T(f - 0.5)) for f in range(1, s.n + 1, max(1, s.n // 24))]
+    fast = max(rates) if rates else 0.0
+    born = 0
+    bad = False
+    for o in objs:
+        if isinstance(o, B.Batch) and len(o):
+            c = o._arrays()
+            inside = (c['birth'] > T0) & (c['birth'] <= T1)
+            born += int(inside.sum())
+            if not o.pop_ok:
+                pops = int((inside & (c['arr'] <= 0)).sum())
+                if pops:
+                    bad = True
+                    fail(f"{sid}: {pops} parts of '{o.name}' appear without arriving (give them arrive= and arr=, "
+                         f"or pop_ok for marks made in a moment)")
+                gone = int(((c['death'] > T0) & (c['death'] <= T1) & ~c['leave'].any(1)).sum())
+                if gone:
+                    bad = True
+                    fail(f"{sid}: {gone} parts of '{o.name}' vanish without leaving (give them leave=)")
+        if isinstance(o, C.Crew) and not o.live and not o.dwell_s and o.dwell and fast > 0:
+            fr = o.dwell / fast
+            if fr < 10:
+                bad = True
+                fail(f"{sid}: '{o.name}' changes pose every {fr:.1f} frames (dwell_s, or a longer dwell)")
+    people = any(isinstance(o, C.Crew) and not o.live for o in objs)
+    walkers = any(isinstance(o, C.Walkers) or (isinstance(o, B.Dynamic) and o.alpha) for o in objs)
+    if born and people and not walkers and T1 - T0 > 1:
+        warn(f'{sid}: people at work but nobody walks (crew.Walkers, works.HaulLine)')
+    if not bad:
+        ok(f'{sid}: motion ({born} parts arrive in the shot{", people walking" if walkers else ""})')
 
 
 def deliverables(chron):

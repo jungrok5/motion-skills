@@ -13,6 +13,9 @@ dict(id='s07_walls', frames=240, T=(420, 1260), hour=(9.5, 9.5), time_ease='io',
   strobe; the season still moves the shadows slowly (`day0_doy + T`), which reads as time passing.
 - **A day in seconds:** a single-day shot (a ceremony, a casting) runs the hour instead (`hour=(6.0, 17.6)`).
 - **Real time:** a shot of a few minutes (`T=(-300.0, -299.97)`) for things that move (boats, a pour).
+- **Two clocks.** Story days decide what exists; seconds of film drive how it moves (`build.CLOCK`, set by
+  `Shot.apply`). A shot at days per frame still shows stones sliding in over half a second, sledges hauled and
+  people walking at their own pace: the work is sped up, not cut into states. Check with `motion_preview.py`.
 - `time_ease='io'` eases the story clock at both ends so a shot opens and closes on a held state.
 - The caption's year is the year of the shot's story days; the line names the stage and its record (verse, page).
 

@@ -43,7 +43,7 @@ the example except the kit.
 
 | path | role |
 |---|---|
-| `lib/cc/` | the kit (`references/KIT.md`): geometry in numpy, parts with birth/death days, walls in courses, beams, scaffolds, ramps, stockpiles, cords; materials; the site from a DEM; the crew; sky and sun by date; shots and story time; EXR reader; the look; captions |
+| `lib/cc/` | the kit (`references/KIT.md`): geometry in numpy, parts with birth/death days that arrive and leave in seconds of film, walls in courses, beams, scaffolds, ramps, stockpiles, cords; hauling lines and walkers (`works`, `crew.Walkers`); materials; the site from a DEM; the crew; sky and sun by date; shots and story time; EXR reader; the look; captions |
 | `lib/cc/fonts/` | Barlow Condensed and JetBrains Mono (OFL) for captions and the title |
 | `scripts/new_chronicle.py` | a new project from `starter/`, with the brief form |
 | `scripts/fetch_site.py` | the site: DEM (AWS Terrain Tiles) and a far-field DEM, Sentinel-2 cloudless picture, hillshade -> `cache/site/` |
@@ -54,9 +54,10 @@ the example except the kit.
 | `scripts/finish.py` | EXR -> frames: haze, tone, grade, bloom, grain, upscale, captions, credit, title card |
 | `scripts/encode.py` | frames -> `out/film.mp4` and a 720p preview |
 | `scripts/build_strip.py` | the whole build from one camera: n frames from bare ground to the finished work at a fixed hour, for the samples page and a schedule check -> `out/strip/` |
+| `scripts/motion_preview.py` | a few seconds of consecutive frames from chosen shots, finished and encoded -> `out/motion/<shot>.mp4`, `all.mp4`: the animation as it will play, before the full render |
 | `scripts/contact.py` | a contact sheet of every shot (from stills or from finished frames) |
-| `scripts/check.py` | structure, research, bodies, builds, pictures, determinism, deliverables |
-| `starter/` | a placeholder tower on procedural ground, two shots: runs offline, the base of a new project |
+| `scripts/check.py` | structure, research, bodies, builds, motion (nothing pops or vanishes, poses hold, someone walks), pictures, determinism, deliverables |
+| `starter/` | a placeholder tower on procedural ground, two shots: runs offline and already moves (stones slide in, sledges hauled on the road, porters walking), the base of a new project |
 | `examples/solomons-temple/` | the worked example: `BRIEF.md`, `research/` (sources, measurements, timeline, `AUDIT.md`), `model.py`, `parts.py`, `sets.py`, `chronicle.py`, `shots/` |
 | `references/BRIEF.md` | the brief form and the still review |
 | `references/RESEARCH.md` | where to look, the dossier, evidence grades, the ground of the period, unknowns |
@@ -106,7 +107,9 @@ Run from the project folder. `SKILL` = this folder.
 3. **The model, part by part.** Replace `model.py` (`references/KIT.md`): the ground of the period (sculpt back
    what is later), the surroundings, then the building in a builder's order - setting out, foundations, walls in
    courses with their openings, floors, roof, interior, fittings - every size from `U.m(...)`, every day from the
-   phases; then the temporary works and the crew. Detailed pieces in `parts.py`, places outside the building in
+   phases; then the temporary works and the crew, and the work that moves: loads hauled on sledges
+   (`works.HaulLine`, paths laid on the land with `works.on_ground`) and people walking between yard and wall
+   (`crew.Walkers`). Detailed pieces in `parts.py`, places outside the building in
    `sets.py`. Run `python3 $SKILL/scripts/audit.py`: every number sourced and graded, every measured size within
    1 % or 3 cm of the dossier. Fix the model, not the tolerance.
 4. **The crew.** `python3 $SKILL/scripts/cast_sheet.py` renders every pose turned four ways; `--check-only` must
@@ -117,11 +120,15 @@ Run from the project folder. `SKILL` = this folder.
    `python3 $SKILL/scripts/render.py --still s01:0.08,s01:0.5,s01:0.92,… --q preview`, then
    `python3 $SKILL/scripts/contact.py` and look at every frame. Then the whole build from one camera:
    `python3 $SKILL/scripts/build_strip.py --shot <wide shot> --t0 <before the first stone> --t1 <done> --n 48`, and
-   flip through it: nothing floats, appears before its support or jumps. Score them with the still review
+   flip through it: nothing floats, appears before its support or jumps. Then the motion itself:
+   `python3 $SKILL/scripts/motion_preview.py --shots <the construction shots> --seconds 3` renders consecutive
+   frames and plays them (`out/motion/all.mp4`): stones slide in and settle, sledges and porters walk with planted
+   feet, nobody snaps from pose to pose. Score the stills with the still review and the clips with the motion row
    (`references/BRIEF.md`); fix anything under 2 and render again. Write the scores in `BRIEF.md`.
-6. **Checks.** `python3 $SKILL/scripts/check.py` (structure, research, bodies, every shot builds, first and last
-   frames are pictures and differ, determinism). All pass.
-7. **Show the cut, then the film.** Show the owner the shot list, the contact sheet and the render time, and wait
+6. **Checks.** `python3 $SKILL/scripts/check.py` (structure, research, bodies, every shot builds, motion, first and
+   last frames are pictures and differ, determinism). All pass.
+7. **Show the cut, then the film.** Show the owner the shot list, the contact sheet, the motion previews and the
+   render time, and wait
    for a yes. Then render detached (it resumes): `setsid nohup python3 $SKILL/scripts/render.py --all --q final
    --scale 0.75 --spp 12 > out/render.out 2>&1 &`; `python3 $SKILL/scripts/finish.py`; `python3
    $SKILL/scripts/encode.py`; `python3 $SKILL/scripts/contact.py --from-frames`; `python3 $SKILL/scripts/check.py`
@@ -135,6 +142,11 @@ Run from the project folder. `SKILL` = this folder.
   slides in from the scaffold side and settles, a beam is slid along, a pole stood up); sledges, the gangs on their
   ropes and the carriers walk in screen time with a walk cycle whose feet plant (`crew.Walkers`, `crew.gait_figure`);
   people at work spots hold a pose for about a second of film (`Crew(dwell_s=...)`), never a new pose every frame.
+  This is the kit's default, so a project moves from its first render: `Batch.add` gives every part an arrival
+  (lowered 0.6 m) and a leaving (lifted 0.8 m) unless told otherwise, `Crew` holds poses 1 s of film, and the starter
+  already hauls and walks. `check.py` fails a part that pops in or vanishes inside a shot, a crew that changes pose
+  under 10 frames, and warns when a construction shot has people but nobody walking. Before the full render, look at
+  the motion, not at stills (`motion_preview.py`).
 - **Show the building being built (the owner, 2026-12-14).** The reference shows the whole construction; a page of
   one still per shot does not. Every construction shot shows the work rising inside it, and the samples page plays
   the whole build from one camera (`build_strip.py`, cross-faded in the demo, a scrubber for the day) before any
