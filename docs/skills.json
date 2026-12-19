@@ -4311,6 +4311,45 @@
      "url": "https://github.com/Misakago/langcore-live2d-studio"
     }
    ]
+  },
+  {
+   "id": "bestiary-folio",
+   "name": "bestiary-folio",
+   "tagline": "주제 하나를 주면 중세 동물지의 한 면이 깃펜으로 스스로 그려집니다. 테두리와 가시 덩굴, 채색 머리글자, 붉은 제목과 본문, 아치 아래 달이 윤곽선부터 채색까지 차례로 들어가고, 마지막에 그려진 동물 하나가 깨어나 숨을 모았다가 한 가지 일을 합니다. Inkloop의 Rune 화풍을 바탕으로 한 Canvas 2D 코드만으로 소리 없는 1920×1080 MP4와 라이브 페이지를 냅니다.",
+   "poster": "bestiary-folio/poster.jpg",
+   "posterAlt": "bestiary-folio의 예제 「Of the Heron」: 양피지 빛 종이에 금박 테두리와 붓꽃 덩굴, 청색 바탕의 금빛 머리글자 H와 붉은 제목, 뾰족 아치 아래 큰 달 앞에서 왜가리가 고개를 젖혀 물고기를 공중으로 던지는 순간",
+   "tags": [
+    "중세 동물지 · 깃펜 잉크",
+    "주제 → 새 면 · 새 동물",
+    "그려지는 순서가 곧 연출",
+    "MP4 · 라이브"
+   ],
+   "stats": [
+    "면 2편 · 동물 2종",
+    "에셋 0개"
+   ],
+   "page": "bestiary-folio/",
+   "source": "bestiary-folio/",
+   "absorbedFrom": {
+    "repo": "https://github.com/kevintngo/inkloop",
+    "path": "skills/rune/"
+   },
+   "workedExample": [
+    {
+     "title": "「Of the Heron」 · 예제, 24초 · 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/bestiary-folio/demo/heron/"
+    },
+    {
+     "title": "「Of the Owl」 · 시작 템플릿, 20초 · 라이브 페이지",
+     "url": "https://jungrok5.github.io/motion-skills/bestiary-folio/demo/owl/"
+    }
+   ],
+   "sources": [
+    {
+     "title": "kevintngo/inkloop — Rune · Medieval Storybook (원본 화풍과 종이 · 안료 · 펜 코드, MIT)",
+     "url": "https://github.com/kevintngo/inkloop"
+    }
+   ]
   }
  ]
 }

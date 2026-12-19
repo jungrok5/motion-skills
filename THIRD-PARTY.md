@@ -16,6 +16,7 @@ terms. Each skill's `references/SOURCE.md` says in more detail what came from wh
 | `cartoon-3d-short/` (its look, drawing and shaders, ported) | claude-animated-shorts by mromidev — https://github.com/mromidev/claude-animated-shorts | MIT | see `cartoon-3d-short/SKILL.md` |
 | `oil-paint-world/lib/paint.js` (the painter) | Oil paint by Patch — https://patch.gg/blendi/oil-paint | MIT | `oil-paint-world/lib/LICENSE-oil-paint` |
 | `colored-pencil-world/lib/pencil.js`, `page.js`, `shape.js` | Coloured pencil by Patch — https://patch.gg/blendi/coloured-pencil | MIT | `colored-pencil-world/lib/LICENSE-coloured-pencil` |
+| `bestiary-folio/lib/rune/` (paper, pigments, random, surface) and `bestiary-folio/lib/quill.js`, `folio.js` (adapted from its pen and motifs) | Inkloop · Rune "Medieval Storybook" — https://github.com/kevintngo/inkloop | MIT | `bestiary-folio/lib/rune/LICENSE` (and the copy in `docs/bestiary-folio/demo/lib/rune/`) |
 
 Skills built *after* someone's work without taking its code (its methods studied, or a post, a video, a clip) are the
 owner's own and are covered by `LICENSE.md`; their sources are credited in their `SKILL.md`, README and samples page.
